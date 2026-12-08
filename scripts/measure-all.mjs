@@ -86,7 +86,9 @@ for (const r of results) {
     b.cls == null ? '—' : b.cls,
     yes(header(r.m.headers, 'content-security-policy')),
     yes(header(r.m.headers, 'strict-transport-security')),
-    r.m.crawl?.sitemapUrls ?? (r.m.crawl?.sitemap === 200 ? 0 : '**none**'),
+    // A 404 sitemap and a sitemap with zero entries are different defects; printing "0" for both hides
+    // the one that matters. This number goes straight into a published table.
+    (r.m.crawl?.['/sitemap.xml'] === 200 ? (r.m.crawl?.sitemapUrls ?? 0) : '**none**'),
   ].join(' | ').replace(/^/, '| ').replace(/$/, ' |'))
 }
 
