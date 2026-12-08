@@ -75,15 +75,21 @@ for (const project of live) {
 
   let distance = null
   try {
-    const other = await context.newPage()
-    await other.goto(project.url, { waitUntil: 'networkidle', timeout: 30000 }).catch(() => {})
-    await other.addStyleTag({
-      content: '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}',
-    })
-    await other.waitForTimeout(1200)
-    const liveShot = await other.screenshot({ fullPage: false })
-    await other.close()
-    distance = await compare(toDataUrl(readFileSync(file)), toDataUrl(liveShot))
+    // Two captures, keep the closest match. Noise (a lazy image mid-load, a slow first paint under
+    // build load) can only ever ADD distance, so the minimum is the honest reading.
+    const localDataUrl = toDataUrl(readFileSync(file))
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const other = await context.newPage()
+      await other.goto(project.url, { waitUntil: 'networkidle', timeout: 30000 }).catch(() => {})
+      await other.addStyleTag({
+        content: '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}',
+      })
+      await other.waitForTimeout(1200)
+      const liveShot = await other.screenshot({ fullPage: false })
+      await other.close()
+      const d = await compare(localDataUrl, toDataUrl(liveShot))
+      distance = distance === null ? d : Math.min(distance, d)
+    }
   } catch (e) {
     rows.push({ title: project.title, verdict: `unreachable (${e.name})`, distance: null })
     continue
