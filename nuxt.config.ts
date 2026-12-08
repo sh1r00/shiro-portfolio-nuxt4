@@ -1,4 +1,6 @@
 import tailwindcss from '@tailwindcss/vite'
+// The blog's own data, so the prerender list cannot drift from the pages that exist.
+import { caseStudies } from './app/data/caseStudies'
 
 // One place for the canonical origin: og:image, og:url, i18n alternates and the sitemap all read it,
 // so a custom domain is a one-line change instead of four that drift apart.
@@ -40,7 +42,17 @@ export default defineNuxtConfig({
     csrf: false,
   },
   nitro: {
-    prerender: { failOnError: false },
+    prerender: {
+      failOnError: false,
+      // No crawling: from '/' it would pull pages that read the database, and freeze them at build
+      // time. The list below is the English static set only — see TODO.md for the locale variants.
+      crawlLinks: false,
+      routes: [
+        '/agent-skills',
+        '/blog',
+        ...caseStudies.map((c) => `/blog/${c.slug}`),
+      ],
+    },
 
     // @libsql/client ships a native/WASM libsql binding for `file:` mode — don't bundle it.
     externals: { external: ['@libsql/client', 'libsql'] },
