@@ -113,7 +113,9 @@ useHead(() => ({
 }
 
 .packs-back {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.5rem;
   margin-bottom: 2rem;
   color: var(--md-sys-color-primary);
   font-size: 0.85rem;

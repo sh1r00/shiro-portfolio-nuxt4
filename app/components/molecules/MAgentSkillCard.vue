@@ -10,6 +10,8 @@ export interface AgentSkill {
   featured?: boolean
 }
 
+const { locale } = useI18n()
+
 const props = withDefaults(defineProps<{
   item: AgentSkill
   href?: string
@@ -33,7 +35,7 @@ const packMailto = computed(() => {
       <span class="pack-price" :class="item.priceValue === 0 ? 'is-free' : 'is-paid'">{{ item.price }}</span>
     </header>
 
-    <p class="pack-blurb">{{ item.blurb }}</p>
+    <p class="pack-blurb" :lang="locale === 'en' ? undefined : 'en'">{{ item.blurb }}</p>
 
     <p class="pack-ships">
       <span class="pack-ships-label">{{ $t('agentSkills.ships') }}</span>
@@ -158,6 +160,11 @@ const packMailto = computed(() => {
 }
 
 .pack-link {
+  /* A text link is still a tap target: 20px tall fails WCAG 2.2 AA (24x24), and these 11 links
+     were exactly the regression the audit script caught after the CTA change. */
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   font-size: 0.82rem;
   font-weight: 700;
   color: var(--md-sys-color-primary);

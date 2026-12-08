@@ -94,7 +94,9 @@ const skills = [
 }
 
 .skill-number {
-  color: var(--md-sys-color-outline);
+  /* was --md-sys-color-outline: 4.13:1 at 11.2px, below the 4.5 AA threshold (measured, see
+     docs/agent-skills-launch-audit-2026-12-07.md). on-surface-variant clears it. */
+  color: var(--md-sys-color-on-surface-variant);
   font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: 0.12em;
