@@ -17,6 +17,7 @@ const navItems: NavItem[] = [
   { key: 'screenshots', to: '/#screenshots' },
   { key: 'skills', to: '/#skills' },
   { key: 'agentSkills', to: '/agent-skills' },
+  { key: 'caseStudies', to: '/case-studies' },
   { key: 'blog', to: '/blog' },
   { key: 'contact', to: '/#contact' },
 ]

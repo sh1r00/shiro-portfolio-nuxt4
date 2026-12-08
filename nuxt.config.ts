@@ -1,6 +1,15 @@
 import tailwindcss from '@tailwindcss/vite'
 // The blog's own data, so the prerender list cannot drift from the pages that exist.
+import { readdirSync } from 'node:fs'
 import { caseStudies } from './app/data/caseStudies'
+
+// Blog routes come from the directory, not from a module: nuxt.config is evaluated by plain Node
+// (nuxi prepare), which cannot import `?raw` markdown. Reading the folder also means a new post is
+// prerendered automatically instead of requiring a second list to remember.
+const BLOG_SLUGS = readdirSync('./app/data/blog')
+  .filter((f) => f.endsWith('.md'))
+  .map((f) => f.replace(/\.md$/, ''))
+  .sort()
 
 // One place for the canonical origin. og:image, og:url, i18n alternates, the sitemap and robots all
 // read runtimeConfig.public.siteUrl, which is this value — overridable with NUXT_PUBLIC_SITE_URL.
@@ -38,6 +47,31 @@ export default defineNuxtConfig({
     // Prerendered pages have no request, so nuxt-security cannot inject a nonce — and with
     // 'strict-dynamic' in script-src, host allowlisting is ignored too, so every inline script on a
     // prerendered page is blocked and hydration dies. Hashing them is the supported fix.
+    // Prerendered pages are served as static assets, so their CSP is written into the generated
+    // `.output/public/_headers` file — and Cloudflare rejects any line over 2000 characters. With 22
+    // prerendered pages the per-page hash list pushed that line to 2005. `object-src 'none'` is
+    // already implied by `default-src 'none'`, so it was the cheapest thing to drop.
+    // Written out explicitly rather than inherited: `_headers` has a hard 2000-character line limit
+    // and the hash list grows with every prerendered page. Two things pay for that headroom:
+    //   - font-src/style-src keep `https:` because the site really does load Google Fonts (removing it
+    //     blocked Inter and Material Symbols in production — verified, then reverted).
+    //   - frame-ancestors is dropped because nuxt-security already sends `X-Frame-Options: DENY`,
+    //     which blocks framing; the CSP duplicate cost 24 characters for the same protection.
+    // Ceiling if pages keep growing: serve HTML through the Worker so the CSP uses a runtime nonce
+    // instead of a growing hash list. See TODO.md.
+    headers: {
+      contentSecurityPolicy: {
+        'base-uri': ["'none'"],
+        'font-src': ["'self'", 'https:', 'data:'],
+        'form-action': ["'self'"],
+        'img-src': ["'self'", 'data:'],
+        'object-src': ["'none'"],
+        'script-src-attr': ["'none'"],
+        'style-src': ["'self'", 'https:', "'unsafe-inline'"],
+        'script-src': ["'self'", "'unsafe-inline'", "'strict-dynamic'", "'nonce-{{nonce}}'"],
+        'upgrade-insecure-requests': true,
+      },
+    },
     ssg: { hashScripts: true },
     // xssValidator breaks POST bodies (escapeHtml TypeError on any POST) — inputs are
     // validated server-side instead. csrf off: the admin session cookie is SameSite=lax,
@@ -58,6 +92,11 @@ export default defineNuxtConfig({
         // prerender returns 500 (it renders fine at runtime and under the node-server preset), and
         // the cause is still unknown. Served by SSR like '/'. See TODO.md.
         '/blog',
+        '/case-studies',
+        // Blog bodies are markdown files imported with ?raw, so they cannot break a template literal
+        // the way the case-study bodies did — but they are prerendered for the same reason: they are
+        // static prose and should not wait for a runtime.
+        ...BLOG_SLUGS.map((slug) => `/blog/${slug}`),
         ...caseStudies.map((c) => `/work/${c.slug}`),
       ],
     },

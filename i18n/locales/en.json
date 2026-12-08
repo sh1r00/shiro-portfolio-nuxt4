@@ -97,7 +97,8 @@
     "close_menu": "Close navigation menu",
     "language_selector": "Language",
     "language_option": "Switch to {language}",
-    "agentSkills": "Agent skills"
+    "agentSkills": "Agent skills",
+    "caseStudies": "Case studies"
   },
   "footer": {
     "made_with": "Made with ❤️ by shiro",
@@ -206,6 +207,15 @@
     "analytics_list": "a first-party visit id valid for a year, plus page, referrer, country, device and Core Web Vitals.",
     "accept": "Allow analytics",
     "necessary_only": "Necessary only",
-    "reopen": "Cookie settings"
+    "reopen": "Cookie settings",
+    "customize": "Customise",
+    "customizeTitle": "Choose what you allow",
+    "necessaryLabel": "Necessary",
+    "necessaryDesc": "The sign-in session and security token. These cannot be switched off — the site does not work without them.",
+    "alwaysOn": "Always on",
+    "analyticsLabel": "Analytics",
+    "analyticsDesc": "A first-party visit identifier for one year, plus the page, referrer, country, device and Core Web Vitals. Used only to understand which pages help people.",
+    "saveChoices": "Save my choices",
+    "cancel": "Back"
   }
 }

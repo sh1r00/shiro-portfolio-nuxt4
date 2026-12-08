@@ -97,7 +97,8 @@
     "close_menu": "Cerrar menú de navegación",
     "language_selector": "Idioma",
     "language_option": "Cambiar a {language}",
-    "agentSkills": "Skills IA"
+    "agentSkills": "Skills IA",
+    "caseStudies": "Casos de estudio"
   },
   "footer": {
     "made_with": "Hecho con ❤️ por shiro",
@@ -206,6 +207,15 @@
     "analytics_list": "un identificador propio de un año, más página, referente, país, dispositivo y métricas de rendimiento.",
     "accept": "Permitir analíticas",
     "necessary_only": "Solo necesarias",
-    "reopen": "Ajustes de cookies"
+    "reopen": "Ajustes de cookies",
+    "customize": "Personalizar",
+    "customizeTitle": "Elige qué permites",
+    "necessaryLabel": "Necesarias",
+    "necessaryDesc": "La sesión de acceso y el token de seguridad. No se pueden desactivar: el sitio no funciona sin ellas.",
+    "alwaysOn": "Siempre activas",
+    "analyticsLabel": "Analíticas",
+    "analyticsDesc": "Un identificador propio de visita durante un año, además de la página, el referente, el país, el dispositivo y las métricas web. Solo para entender qué páginas ayudan.",
+    "saveChoices": "Guardar mi elección",
+    "cancel": "Volver"
   }
 }

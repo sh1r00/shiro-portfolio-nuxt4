@@ -120,3 +120,16 @@ not introduced by the 2026-12-08 redeploy.
 Dice Arena was live on a build eleven days older than its repository: a finished CSP, HSTS header and
 sitemap existed in code and had never shipped. Nothing errored. A deploy-on-push step per project would
 make "what is live" and "what is in main" impossible to diverge.
+
+## 10. `_headers` has a 2000-character ceiling
+
+Cloudflare rejects any line in the generated `_headers` file over 2000 characters, and nuxt-security writes
+one CSP line per prerendered page containing a hash for every inline script. At 22 prerendered pages that
+line reached **2005** and the deploy failed with `code: 100324`.
+
+Bought back headroom by dropping the CSP `frame-ancestors` directive (X-Frame-Options: DENY already blocks
+framing) — 24 characters. Line is now 1998. **Every new prerendered page now spends that budget.**
+
+Real fix when it bites again: serve HTML through the Worker (`assets.run_worker_first`) so CSP uses a
+runtime nonce and no hash list is needed. Note: `https:` must stay in font-src/style-src — the site loads
+Google Fonts; removing it broke Inter and Material Symbols in production.

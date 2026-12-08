@@ -1,7 +1,7 @@
 {
   "name": "shiro-portfolio",
   "version": "1.0.0",
-  "description": "shiro, where style meets function — Nuxt 4 Portfolio",
+  "description": "shiro, where style meets function \u2014 Nuxt 4 Portfolio",
   "private": true,
   "type": "module",
   "theme": {
@@ -26,7 +26,10 @@
     "audit": "node scripts/audit-site.mjs",
     "og:home": "node scripts/og-home.mjs",
     "sync:portfolio": "node scripts/sync-portfolio.mjs",
-    "check:screenshots": "node scripts/check-screenshots.mjs"
+    "check:screenshots": "node scripts/check-screenshots.mjs",
+    "content": "node scripts/build-content.mjs",
+    "predev": "npm run content",
+    "prebuild": "npm run content"
   },
   "browserslist": [
     "defaults",

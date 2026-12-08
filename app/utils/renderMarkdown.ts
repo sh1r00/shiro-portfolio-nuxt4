@@ -81,6 +81,17 @@ export function renderMarkdown(md: string): string {
       continue
     }
 
+    // Ordered list items
+    if (/^\d+\.\s+/.test(trimmed)) {
+      const items: string[] = []
+      while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+        items.push(`<li>${inline(escapeHtml(lines[i].trim().replace(/^\d+\.\s+/, '')))}</li>`)
+        i++
+      }
+      html.push(`<ol>${items.join('')}</ol>`)
+      continue
+    }
+
     // Unordered list items
     if (/^[-*]\s+/.test(trimmed)) {
       const items: string[] = []
@@ -100,6 +111,7 @@ export function renderMarkdown(md: string): string {
       !lines[i].trim().startsWith('```') &&
       !/^(#{1,4})\s+/.test(lines[i].trim()) &&
       !/^[-*]\s+/.test(lines[i].trim()) &&
+      !/^\d+\.\s+/.test(lines[i].trim()) &&
       !lines[i].trim().startsWith('|')
     ) {
       para.push(lines[i])

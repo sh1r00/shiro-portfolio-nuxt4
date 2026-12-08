@@ -97,7 +97,8 @@
     "close_menu": "የአሰሳ ምናሌን ዝጋ",
     "language_selector": "ቋንቋ",
     "language_option": "ወደ {language} ቀይር",
-    "agentSkills": "የኤጀንት ስኪሎች"
+    "agentSkills": "የኤጀንት ስኪሎች",
+    "caseStudies": "የጉዳይ ጥናቶች"
   },
   "footer": {
     "made_with": "በ❤️ በshiro የተሰራ",
@@ -206,6 +207,15 @@
     "analytics_list": "የአንድ ዓመት የጉብኝት መለያ፣ እንዲሁም ገጽ፣ ማጣቀሻ፣ ሀገር፣ መሣሪያ እና የአፈጻጸም መለኪያዎች።",
     "accept": "ትንታኔ ፍቀድ",
     "necessary_only": "አስፈላጊ ብቻ",
-    "reopen": "የኩኪ ቅንብሮች"
+    "reopen": "የኩኪ ቅንብሮች",
+    "customize": "አብጅ",
+    "customizeTitle": "የሚፈቅዱትን ይምረጡ",
+    "necessaryLabel": "አስፈላጊ",
+    "necessaryDesc": "የመግቢያ ክፍለ ጊዜ እና የደህንነት ምልክት። እነዚህ ሊጠፉ አይችሉም — ያለነሱ ጣቢያው አይሰራም።",
+    "alwaysOn": "ሁልጊዜ በርትቶ",
+    "analyticsLabel": "ትንታኔ",
+    "analyticsDesc": "የአንድ ዓመት የጎብኚ መለያ፣ እንዲሁም ገጽ፣ ምንጭ፣ ሀገር፣ መሣሪያ እና የድር መለኪያዎች። የትኞቹ ገጾች ይረዳሉ ለማወቅ ብቻ።",
+    "saveChoices": "ምርጫዬን አስቀምጥ",
+    "cancel": "ተመለስ"
   }
 }

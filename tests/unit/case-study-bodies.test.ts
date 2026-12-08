@@ -35,6 +35,11 @@ describe('case study bodies', () => {
     }
   })
 
+  it('renders ordered and unordered lists', () => {
+    expect(renderMarkdown('1. first\n2. second')).toContain('<ol>')
+    expect(renderMarkdown('- first\n- second')).toContain('<ul>')
+  })
+
   it('renders pipe tables as real tables', () => {
     const withTable = caseStudies
       .map((s) => [s.slug, caseStudyBodies[s.slug]] as const)

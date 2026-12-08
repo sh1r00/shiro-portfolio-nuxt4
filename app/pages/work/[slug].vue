@@ -53,12 +53,55 @@ const bodyHtml = computed(() => {
   const body = cs.value ? caseStudyBodies[cs.value.slug] : ''
   return body ? renderMarkdown(body) : ''
 })
+
+// A breadcrumb describes WHERE YOU ARE — hierarchy, identical for every visitor.
+// "Back" describes WHERE YOU CAME FROM — session history, different for a visitor arriving from a
+// search result than for one arriving from the index. Overloading one control with both jobs is what
+// made the old hardcoded link feel wrong: it looked like navigation and was a fixed destination.
+//
+// So the breadcrumb is absolute and always rendered; the back button exists only when there is a
+// same-site page to return to.
+const cameFromHere = ref(false)
+const referrerLabel = ref('')
+
+onMounted(() => {
+  const ref = document.referrer
+  if (!ref) return
+  try {
+    const url = new URL(ref)
+    if (url.origin !== window.location.origin) return
+    cameFromHere.value = true
+    referrerLabel.value = url.pathname === '/' || url.pathname.startsWith('/case-studies')
+      ? 'the index'
+      : 'the previous page'
+  } catch {
+    // malformed referrer — no back button, the breadcrumb still works
+  }
+})
+
+function goBack() {
+  // history.back() preserves the visitor's actual path and scroll position; navigating to a fixed URL
+  // would not.
+  if (window.history.length > 1) window.history.back()
+  else navigateTo('/case-studies')
+}
 </script>
 
 <template>
   <div v-if="cs" class="case-study">
     <header class="cs-hero">
-      <NuxtLink to="/#works" class="cs-back">← Back to works</NuxtLink>
+      <nav class="cs-crumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><NuxtLink to="/">Home</NuxtLink></li>
+          <li aria-hidden="true">/</li>
+          <li><NuxtLink to="/case-studies">Case studies</NuxtLink></li>
+          <li aria-hidden="true">/</li>
+          <li><span aria-current="page">{{ cs.title }}</span></li>
+        </ol>
+      </nav>
+      <button v-if="cameFromHere" type="button" class="cs-back" @click="goBack">
+        ← Back to {{ referrerLabel }}
+      </button>
       <p class="cs-kicker">CASE STUDY</p>
       <h1 class="cs-title">{{ cs.title }}</h1>
       <p class="cs-subtitle">{{ cs.summary }}</p>
@@ -127,6 +170,20 @@ const bodyHtml = computed(() => {
   margin: 0 auto 3rem;
   padding: 0 1.25rem;
 }
+.cs-crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.1rem;
+  font-size: 0.8rem;
+  color: var(--md-sys-color-on-surface-variant);
+}
+.cs-crumbs a { color: var(--md-sys-color-primary); text-decoration: none; }
+.cs-crumbs a:hover { text-decoration: underline; }
+.cs-crumbs [aria-current="page"] { color: var(--md-sys-color-on-surface); font-weight: 600; }
+
 .cs-back {
   display: inline-block;
   margin-bottom: 2rem;
@@ -226,8 +283,8 @@ const bodyHtml = computed(() => {
 .cs-more-card span:last-child { color: var(--md-sys-color-primary); }
 
 /* Long-form body (markdown-rendered) */
-.cs-body h2,
-.cs-body h3 {
+.cs-body :deep(h2),
+.cs-body :deep(h3) {
   color: var(--md-sys-color-on-surface);
   font-family: Georgia, 'Times New Roman', serif;
   font-weight: 700;
@@ -235,16 +292,16 @@ const bodyHtml = computed(() => {
   line-height: 1.2;
   margin: 2.25rem 0 1rem;
 }
-.cs-body h2 { font-size: 1.55rem; }
-.cs-body h3 { font-size: 1.25rem; }
-.cs-body p {
+.cs-body :deep(h2) { font-size: 1.55rem; }
+.cs-body :deep(h3) { font-size: 1.25rem; }
+.cs-body :deep(p) {
   color: var(--md-sys-color-on-surface);
   line-height: 1.8;
   margin-bottom: 1.3rem;
   font-size: 1.02rem;
 }
-.cs-body ul,
-.cs-body ol {
+.cs-body :deep(ul),
+.cs-body :deep(ol) {
   color: var(--md-sys-color-on-surface);
   line-height: 1.75;
   padding-left: 1.35rem;
@@ -252,38 +309,38 @@ const bodyHtml = computed(() => {
   gap: 0.55rem;
   margin-bottom: 1.3rem;
 }
-.cs-body ul { list-style: disc; }
-.cs-body strong { color: var(--md-sys-color-on-surface); font-weight: 700; }
-.cs-body p > code, .cs-body li > code { color: var(--md-sys-color-on-surface); }
+.cs-body :deep(ul) { list-style: disc; }
+.cs-body :deep(strong) { color: var(--md-sys-color-on-surface); font-weight: 700; }
+.cs-body :deep(p > code), .cs-body :deep(li > code) { color: var(--md-sys-color-on-surface); }
 
 /* Tables: the case studies compare measurements, and a wall of pipes is not a comparison */
-.cs-body .md-table {
+.cs-body :deep(.md-table) {
   margin: 1.6rem 0;
   overflow-x: auto;
   border: 1px solid var(--md-sys-color-outline-variant);
   border-radius: 0.85rem;
 }
-.cs-body table {
+.cs-body :deep(table) {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.88rem;
   color: var(--md-sys-color-on-surface);
 }
-.cs-body th,
-.cs-body td {
+.cs-body :deep(th),
+.cs-body :deep(td) {
   padding: 0.6rem 0.85rem;
   text-align: left;
   border-bottom: 1px solid var(--md-sys-color-outline-variant);
   vertical-align: top;
 }
-.cs-body th {
+.cs-body :deep(th) {
   background: var(--md-sys-color-surface-container-high);
   font-weight: 700;
   white-space: nowrap;
 }
-.cs-body tbody tr:last-child td { border-bottom: none; }
-.cs-body td code { white-space: nowrap; }
-.cs-body pre {
+.cs-body :deep(tbody tr:last-child td) { border-bottom: none; }
+.cs-body :deep(td code) { white-space: nowrap; }
+.cs-body :deep(pre) {
   margin: 1.5rem 0;
   padding: 1.1rem 1.25rem;
   border-radius: 0.75rem;
@@ -294,15 +351,15 @@ const bodyHtml = computed(() => {
   line-height: 1.6;
   color: var(--md-sys-color-on-surface);
 }
-.cs-body code {
+.cs-body :deep(code) {
   font-family: ui-monospace, 'SF Mono', 'Cascadia Code', Consolas, monospace;
   font-size: 0.85em;
   background: var(--md-sys-color-surface-container-high);
   padding: 0.1em 0.35em;
   border-radius: 0.3em;
 }
-.cs-body pre code { background: transparent; padding: 0; font-size: inherit; }
-.cs-body a { color: var(--md-sys-color-primary); font-weight: 650; }
+.cs-body :deep(pre code) { background: transparent; padding: 0; font-size: inherit; }
+.cs-body :deep(a) { color: var(--md-sys-color-primary); font-weight: 650; }
 .cs-notfound { max-width: 46rem; margin: 0 auto; padding: 10rem 1.25rem; }
 @media (max-width: 640px) {
   .cs-more { grid-template-columns: minmax(0, 1fr); }
