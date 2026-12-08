@@ -103,7 +103,8 @@
   "footer": {
     "made_with": "በ❤️ በshiro የተሰራ",
     "tagline": "ቅጥ ከተግባር ጋር የሚገናኝበት",
-    "rights": "መብቱ በህግ የተጠበቀ ነው።"
+    "rights": "መብቱ በህግ የተጠበቀ ነው።",
+    "hire": "ቅጥር ይፈልጋሉ?"
   },
   "contact": {
     "title": "ያግኙኝ",
@@ -219,5 +220,26 @@
     "analyticsDesc": "የአንድ ዓመት የጎብኚ መለያ፣ እንዲሁም ገጽ፣ ምንጭ፣ ሀገር፣ መሣሪያ እና የድር መለኪያዎች። የትኞቹ ገጾች ይረዳሉ ለማወቅ ብቻ።",
     "saveChoices": "ምርጫዬን አስቀምጥ",
     "cancel": "ተመለስ"
+  },
+  "hire": {
+    "kicker": "ለቅጥር ኃላፊዎች",
+    "title": "ድረ-ገጾችን እገነባለሁ፣ ከዚያ ቁጥሮቹ እስኪስማሙ ድረስ እለካቸዋለሁ።",
+    "lede": "ከ2020 ዓ.ም ጀምሮ ሙሉ ስታክ መሐንዲስ፡ ከፊት Nuxt እና Vue ከTypeScript ጋር፣ ከኋላ Node ወይም Cloudflare Workers፣ ለውሂብ Postgres፣ MongoDB ወይም Turso። ስምንት ሥራ ላይ ያሉ ጣቢያዎች አሉ፤ ሁሉም የታተመ ኦዲት አላቸው። የሚያደርስ እና ያደረሰውን ማረጋገጥ የሚችል ሰው ከፈለጉ፣ ጉዳዩ ይህ ነው።",
+    "ctaPrimary": "ኢሜይል ይላኩልኝ",
+    "ctaSecondary": "ሲቪ አውርድ (1 ገጽ)",
+    "proofTitle": "አራት ፕሮጀክቶች፣ አራት የተለኩ ቁጥሮች",
+    "proofLink": "ልኬቱን ይመልከቱ",
+    "proofNote": "እያንዳንዱ ቁጥር ወደ ሙሉ ኦዲት ይወስዳል — ፕሮጀክቱ አሁንም የሚሳሳትበትን ጨምሮ።",
+    "factsTitle": "አጭር ስሪት",
+    "factWork": "የሥራ ፈቃድ",
+    "factWorkValue": "አሜሪካ — ለማንኛውም ቀጣሪ የተፈቀደ",
+    "factStack": "ዕለታዊ ሥራ",
+    "factLanguages": "ቋንቋዎች",
+    "factLanguagesValue": "እንግሊዝኛ (ሙያዊ) · አማርኛ (አፍ መፍቻ) · ጣልያንኛ (ውይይት)",
+    "factLocation": "አካባቢ",
+    "factLocationValue": "አሌክሳንድሪያ፣ ቨርጂኒያ · ለመሰደድ ዝግጁ፣ በርቀት ሥራ የተለመደ",
+    "footerNote": "ከሰነድ ይልቅ ውይይት ይመርጣሉ? ከላይ ያለው ኢሜይል በቀጥታ ያገኘኛል።",
+    "metaTitle": "ራስ ሚካኤልን ይቅጠሩ — ሙሉ ስታክ መሐንዲስ",
+    "metaDescription": "Nuxt፣ TypeScript፣ Node እና Cloudflare የሚገነባ ሙሉ ስታክ መሐንዲስ፣ ለእያንዳንዱ ጣቢያ የታተመ ኦዲት ያለው።"
   }
 }

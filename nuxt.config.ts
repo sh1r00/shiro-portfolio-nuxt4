@@ -93,6 +93,7 @@ export default defineNuxtConfig({
         // the cause is still unknown. Served by SSR like '/'. See TODO.md.
         '/blog',
         '/case-studies',
+        '/hire',
         // Blog bodies are markdown files imported with ?raw, so they cannot break a template literal
         // the way the case-study bodies did — but they are prerendered for the same reason: they are
         // static prose and should not wait for a runtime.

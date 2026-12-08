@@ -103,7 +103,8 @@
   "footer": {
     "made_with": "Hecho con ❤️ por shiro",
     "tagline": "donde el estilo se une a la función",
-    "rights": "Todos los derechos reservados."
+    "rights": "Todos los derechos reservados.",
+    "hire": "¿Contratando?"
   },
   "contact": {
     "title": "Ponerse en Contacto",
@@ -219,5 +220,26 @@
     "analyticsDesc": "Un identificador propio de visita durante un año, además de la página, el referente, el país, el dispositivo y las métricas web. Solo para entender qué páginas ayudan.",
     "saveChoices": "Guardar mi elección",
     "cancel": "Volver"
+  },
+  "hire": {
+    "kicker": "Para responsables de contratación",
+    "title": "Construyo aplicaciones web y después las mido hasta que los números se comportan.",
+    "lede": "Ingeniero full stack desde 2020: Nuxt y Vue con TypeScript delante, Node o Cloudflare Workers detrás, Postgres, MongoDB o Turso para los datos. Ocho sitios en producción, cada uno con su auditoría publicada. Si buscas a alguien que entrega y puede demostrar lo que entregó, eso es todo el argumento.",
+    "ctaPrimary": "Escríbeme",
+    "ctaSecondary": "Descargar el currículum (1 página)",
+    "proofTitle": "Cuatro proyectos, cuatro números medidos",
+    "proofLink": "Ver la medición",
+    "proofNote": "Cada número enlaza a la auditoría completa, incluido lo que ese proyecto todavía hace mal.",
+    "factsTitle": "La versión corta",
+    "factWork": "Autorización de trabajo",
+    "factWorkValue": "EE. UU. — autorizado para cualquier empleador",
+    "factStack": "Día a día",
+    "factLanguages": "Idiomas",
+    "factLanguagesValue": "Inglés (profesional) · Amárico (nativo) · Italiano (conversacional)",
+    "factLocation": "Ubicación",
+    "factLocationValue": "Alexandria, VA · dispuesto a mudarme, trabajo en remoto por costumbre",
+    "footerNote": "¿Prefieres una conversación a un documento? El correo de arriba me llega directamente.",
+    "metaTitle": "Contrata a Ras Mikael — Ingeniero Full Stack",
+    "metaDescription": "Ingeniero full stack de aplicaciones Nuxt, TypeScript, Node y Cloudflare, con una auditoría publicada para cada sitio en producción."
   }
 }

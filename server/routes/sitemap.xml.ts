@@ -24,6 +24,7 @@ export default defineEventHandler(async (event) => {
   // /work/<id> (numeric) is deliberately absent: those are share hops that carry `noindex`.
   const englishOnly = [
     '/case-studies',
+    '/hire',
     '/blog',
     ...blogPosts.map((p) => `/blog/${p.slug}`),
     ...caseStudies.map((c) => `/work/${c.slug}`),

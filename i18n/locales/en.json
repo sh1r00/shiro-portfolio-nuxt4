@@ -103,7 +103,8 @@
   "footer": {
     "made_with": "Made with ❤️ by shiro",
     "tagline": "where style meets function",
-    "rights": "All rights reserved."
+    "rights": "All rights reserved.",
+    "hire": "Hiring?"
   },
   "contact": {
     "title": "Get In Touch",
@@ -219,5 +220,26 @@
     "analyticsDesc": "A first-party visit identifier for one year, plus the page, referrer, country, device and Core Web Vitals. Used only to understand which pages help people.",
     "saveChoices": "Save my choices",
     "cancel": "Back"
+  },
+  "hire": {
+    "kicker": "For hiring managers",
+    "title": "I build web applications, then measure them until the numbers behave.",
+    "lede": "Full stack engineer since 2020: Nuxt and Vue with TypeScript in front, Node or Cloudflare Workers behind, Postgres, MongoDB or Turso for data. Eight production sites are live, and every one of them has a published audit. If you want someone who ships and can prove what they shipped, that is the whole pitch.",
+    "ctaPrimary": "Email me",
+    "ctaSecondary": "Download the resume (1 page)",
+    "proofTitle": "Four projects, four measured numbers",
+    "proofLink": "See the measurement",
+    "proofNote": "Each number links to the full audit — including what that project still gets wrong.",
+    "factsTitle": "The short version",
+    "factWork": "Work authorisation",
+    "factWorkValue": "US — authorised for any employer",
+    "factStack": "Day to day",
+    "factLanguages": "Languages",
+    "factLanguagesValue": "English (professional) · Amharic (native) · Italian (conversational)",
+    "factLocation": "Location",
+    "factLocationValue": "Alexandria, VA · open to relocation, remote-first by habit",
+    "footerNote": "Prefer a conversation to a document? The email above reaches me directly.",
+    "metaTitle": "Hire Ras Mikael — Full Stack Engineer",
+    "metaDescription": "Full stack engineer building Nuxt, TypeScript, Node and Cloudflare applications, with a published audit for every production site."
   }
 }
