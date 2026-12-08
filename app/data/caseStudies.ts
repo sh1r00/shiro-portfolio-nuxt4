@@ -60,22 +60,39 @@ export const caseStudies: CaseStudy[] = [
     host: 'shop-tulu.pages.dev',
     stack: 'Nuxt · Shopify Storefront · @nuxt/content · @nuxt/image · Fontaine · PWA · nuxt-security',
     summary:
-      'A Shopify Storefront e-commerce frontend with content-driven pages, image optimization, and offline-first PWA.',
+      'A Shopify-backed storefront with eight customer-facing pages. The server answers in 0.147 seconds and the page still weighs 1.63 MB — four out of five bytes are pictures, and the largest one was never given a size.',
     baseStart:
-      'Built as a headless storefront on Shopify Storefront (GraphQL), with Nuxt rendering product/category pages and `@nuxt/content` for editorial pages.',
+      'Measured against the live storefront on 2026-12-08 rather than recalled from the build: five server timings, a real browser pass for weight and layout shift, and a crawl of every route.',
     weaknesses: [
-      'Runs `ssr: false` (SPA-only) — product text is not in static HTML, so SEO depends entirely on client hydration.',
-      'Relies on prerender for SEO coverage rather than SSR.',
+      'The page weighs 1,630 KB, and 1,338 KB of it (82%) is images.',
+      'The hero image is 6,000 px wide and carries no width/height attributes, which is where the 0.0885 layout shift comes from.',
+      'The sitemap lists one URL while eight pages exist, and every page shares the same title.',
+      'Every subpage answers with a 308 redirect to its trailing-slash form before rendering.',
     ],
     fixes: [
-      '`nuxt-security` + PWA hardening for the storefront.',
-      '`@nuxtjs/fontaine` to eliminate layout shift from web fonts.',
+      'Accessibility baseline is complete: ten images, ten descriptions.',
+      'Security headers are all present — CSP, HSTS, framing denied, cross-origin opener pinned — even though two are duplicated.',
+      'Server response is genuinely fast: 0.147s median time to first byte, which is four times quicker than the analysis site.',
     ],
     problems: [
-      { problem: 'SPA-only means crawlers see an empty shell', fix: 'prerender key routes; long-term, enable SSR for catalog pages.' },
-      { problem: 'Client-side cart/persisted state hydration', fix: '`pinia-plugin-persistedstate-2` + `nuxt-lazy-hydrate` to defer non-critical JS.' },
+      {
+        problem: 'The heaviest asset on the page is also the only one without dimensions, so the layout jumps as it loads.',
+        fix: 'Resize the 6,000-pixel source, add width and height, and let the browser reserve the space before it arrives.',
+      },
+      {
+        problem: 'Search engines are told about one page out of eight, and every page shares one title.',
+        fix: 'Generate the sitemap from the route table and give each route its own title.',
+      },
+      {
+        problem: 'Two layers set security headers, so X-Frame-Options and Referrer-Policy are each sent twice.',
+        fix: 'Let one layer own them; duplication is harmless until the two disagree.',
+      },
     ],
-    lessons: ['For a commerce store, SEO = revenue — treat SSR/prerender as a launch gate, not a nicety.'],
+    lessons: [
+      'A fast first byte and a heavy page are not a contradiction — they are two different halves of the visit, and the second one decides whether a shopper stays.',
+      'The unsized image was also the heavy one: the same asset caused both the weight and the layout shift, which is why image work pays twice.',
+      'A sitemap is not decoration. Eight linked pages and a one-URL sitemap is the difference between being findable and being lucky.',
+    ],
   },
   {
     slug: 'credit-wiz',

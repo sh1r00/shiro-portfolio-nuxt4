@@ -107,82 +107,85 @@ I'd start with the Hapi backend and the Nuxt frontend in a real monorepo workspa
 - Billing logic needs atomic, conditional writes — read-then-write is a race, not a safeguard.
 `,
   'shop-tulu': `
-Shop Tulu is a headless Shopify storefront built on Nuxt. Product and category pages render through the Shopify Storefront GraphQL API, \`@nuxt/content\` powers editorial pages, and \`@nuxt/image\` handles media. The whole thing ships as a PWA behind \`nuxt-security\`.
+Shop Tulu is a storefront: a front page, a product search, and the pages a shop needs to be trusted — about, services, returns, contact, terms, privacy. It is fast in the way that matters least and heavy in the way that matters most, and the numbers below say exactly where.
 
-The storefront pattern is appealing precisely because it separates catalog data from presentation. Shopify stays the source of truth for products, prices, and inventory, and Nuxt becomes a fast, fully-controlled frontend — but that split is also where the trade-offs hide.
+**The short version**
 
-## The one decision that capped its SEO
+- The server answered in **0.147 seconds** — genuinely quick, roughly four times faster than the analysis site.
+- The page still took **1.63 MB** to finish, and **82% of that was images**.
+- One hero image was **6,000 pixels wide** and carried no size attributes.
+- The layout shifted **0.0885** while loading — just under the 0.1 line where shift counts as a failure.
+- The sitemap listed **one URL**, although the site has eight customer-facing pages.
+- Every subpage — about, help, privacy — returned the **same page title**, and each began with a **308 redirect** to its trailing-slash form.
+- Two security headers are sent twice.
 
-The app runs \`ssr: false\` — a client-rendered SPA. That is a one-way door: crawlers that don't execute JavaScript see an empty shell, so every product title, price, and description is invisible to search until hydration.
+## What the site does
 
-\`\`\`ts
-export default defineNuxtConfig({
-  ssr: false, // SPA-only — product text is not in static HTML
-})
-\`\`\`
+Someone lands on Shop Tulu to buy something. They arrive from a search, a link or an ad, on a phone, on a connection worse than the one in this test. A storefront is judged in the first seconds: does it appear, does it stop moving, and can I find the thing I came for.
 
-The mitigation was to prerender the key routes so the most important pages still ship static HTML. But the structural fix is to flip SSR on for catalog routes and opt *app* routes out with \`routeRules\` — never the reverse, because opting content routes back in with \`ssr: true\` is something Nuxt will not honor once \`ssr: false\` is set globally.
+The site is a Nuxt application deployed to Cloudflare Pages. The server-side work is quick; the browser-side work decides whether a shopper stays.
 
-## Querying the Storefront API
+## What I measured
 
-The catalog is fetched over GraphQL, which is both the strength and the footgun of headless commerce. The query below is representative — it has to be shaped carefully because Storefront punishes over-fetching with rate limits:
+| Check | Result | What it means in plain words |
+|---|---|---|
+| Reply, five attempts | 200 each time | The site was up |
+| Time to first byte | 0.127s – 0.167s, median **0.147s** | The server answers almost immediately |
+| Page source | **4,712 bytes** | A small shell; most of the page is built in the browser |
+| Requests | 38 | Files the browser had to fetch |
+| Total transfer | **1,630 KB** | The real weight of the visit |
+| Of which images | **1,338 KB (82%)** | Four out of every five bytes are pictures |
+| Of which JavaScript | 235 KB | Application code |
+| Of which CSS | 54 KB | Styling |
+| Finished loading | 587 ms | When the last resource landed |
+| Layout shift (CLS) | **0.0885** | How much the page moved while loading |
+| Largest contentful paint | not captured | The measurement failed on this build — stated, not estimated |
+| Images missing alt text | **0 of 10** | Every image is described for screen readers |
+| Sitemap | **1 URL** | Search engines are told about the homepage only |
 
-\`\`\`graphql
-query Product($handle: String!) {
-  product(handle: $handle) {
-    title
-    descriptionHtml
-    priceRange { minVariantPrice { amount currencyCode } }
-    images(first: 6) { edges { node { url altText } } }
-    variants(first: 10) {
-      edges { node { id title price { amount currencyCode } } }
-    }
-  }
-}
-\`\`\`
+## The heaviest thing on the page is a picture nobody sized
 
-On the Nuxt side the query lives in a composable so every product page shares one data path, with \`@nuxt/image\` remapping Shopify's CDN URLs through the optimizer for responsive \`srcset\` output.
+The hero image is six thousand pixels wide — a photograph sized for a billboard, delivered to a phone. It is also the only image on the page with no \`width\` and \`height\` attributes, while every other image has them.
 
-## Layout shift from web fonts
+Those two facts are the same fact. Without dimensions the browser cannot reserve space before the picture arrives, so the page renders, then jumps when the image lands. That jump is the 0.0885 — and it sits 0.0115 from failing outright.
 
-Self-hosted fonts were still causing CLS — the browser painted fallback text at one width and then reflowed when the real font arrived. \`@nuxtjs/fontaine\` was added to reserve exact font metrics up front:
+The fix is two attributes and a smaller source file. The site already sizes its product thumbnails correctly; the hero is the exception, which is how these things usually happen.
 
-\`\`\`ts
-export default defineNuxtConfig({
-  modules: ['@nuxtjs/fontaine'],
-  fontMetrics: {
-    fonts: [{ family: 'Inter', fallbacks: ['Arial'] }],
-  },
-})
-\`\`\`
+## The sitemap tells search engines about one page
 
-The shift vanished because the fallback font now occupies the same advance width as the web font before it loads.
+Eight pages exist and sit in the navigation: search, help, services, returns, contact, about, terms, privacy. The sitemap lists the homepage and nothing else.
 
-## Cart state that survived reloads
+Worse than the omission is what a crawler finds when it does follow a link. Each subpage answers with a **308 redirect** to its trailing-slash form, then serves about 958 characters of text under the title **"Shop Tulu — Your Online Store"** — the same title as the homepage and as every other page.
 
-A storefront without a persistent cart loses sales on every refresh. The cart was moved out of a plain \`ref\` into persisted Pinia state so the session survives navigation and refresh:
+Nothing is broken for a human: the redirect is instant and the navigation works. But "About" and "Privacy" arrive at a search engine looking like near-identical pages with identical titles, unlisted in the sitemap. For a shop whose acquisition depends on search, that is three cheap fixes standing between it and being found.
 
-\`\`\`ts
-// stores/cart.ts
-export const useCartStore = defineStore('cart', {
-  state: () => ({ lines: [] as CartLine[] }),
-  getters: { count: s => s.lines.reduce((n, l) => n + l.quantity, 0) },
-  persist: true, // pinia-plugin-persistedstate
-})
-\`\`\`
+A sitemap is the difference between "search engines may find these" and "search engines have been told these exist" — and a distinct title per page is the difference between being indexed and being indistinguishable.
 
-Non-critical JS was also deferred with lazy-hydration so the product image and price paint before the cart bundle.
+## What is genuinely strong
 
-## What I'd do differently
+The accessibility baseline is complete: ten images, ten descriptions, none missing.
 
-I would have made SSR-on for catalog routes a launch gate rather than a backlog item. Prerendering a handful of URLs is a band-aid; it papered over the real problem and delayed the structural fix. I'd also add a nightly CI job that hits a sample of product URLs and asserts the rendered HTML contains the product title — a crawler-simulation test that would have caught the empty shell the moment it was introduced.
+The security posture is real rather than decorative: a content policy restricting scripts, fonts, forms and frames; HTTPS enforced with a six-month memory; framing denied; cross-origin opener locked to same-origin. And a 0.147-second server response is the kind of number that usually costs money to reach.
 
-## Key takeaways
+## What it cost
 
-- For a commerce store, SEO is revenue — treat SSR/prerender as a launch gate, not a nicety.
-- Shape Storefront queries to return exactly what a page renders; over-fetching is billed in rate limits and latency.
-- Persist the cart — a storefront that forgets a customer's cart on refresh is leaving money on the table.
-- Reserve font metrics up front; CLS on a product page is a silent conversion tax.
+Serving a small shell and building the page in the browser is what makes the first byte so fast — the server does almost nothing. The bill arrives later, in 235 KB of JavaScript and a page that finishes nearly six hundred milliseconds after it started.
+
+That is a legitimate trade for an interactive shop. It only becomes a problem when the images above it are unoptimised, because then the browser is doing two expensive things at once.
+
+## What is still wrong
+
+- A 6,000-pixel hero image served without dimensions. Fix: resize, add \`width\`/\`height\`, let the layout reserve the space.
+- A sitemap with one URL. Fix: generate it from the route table, the way this site does.
+- The same \`<title>\` on every route, and a 308 on every subpage. Fix: one title per page, and serve the canonical form directly.
+- \`X-Frame-Options\` and \`Referrer-Policy\` are each sent twice, and the HTTPS header carries its value duplicated. Harmless today, but it means two layers both set security headers and neither knows about the other — the kind of duplication that becomes a contradiction later.
+- Largest Contentful Paint could not be captured on this build. Rather than quote a number from a different tool and call it the same thing, this page says so.
+
+## If you are not technical
+
+The shop answers the door instantly, then spends most of its effort carrying in the furniture. Nearly all of the weight is photographs — one of them is a billboard-sized picture delivered to a phone — and because that picture never said how big it was, the page shuffles itself around while it loads.
+
+None of this is broken. It is a shop that works, carrying a suitcase it does not need. Lighter pictures, and a note saying how big they are, would make it feel immediate.
 `,
   'credit-wiz': `
 Credit Wiz is a loan lead-gen frontend: a hero, a benefit list, and a third-party loan form, with a Nuxt/Leaflet locator for finding providers and \`vue-i18n\` on the content side. It is, in the truest sense, a site that lives or dies on one thing — whether the form actually submits and whether crawlers can find the pages.
