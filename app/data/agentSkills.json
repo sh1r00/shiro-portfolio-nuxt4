@@ -154,5 +154,42 @@
     "packSlug": "verification-gates",
     "packTitle": "Verification Gates",
     "text": "Every gate gets both fixtures:\n\n  violated   smallest input that breaks the invariant  ->  exit 1, names the offender\n  clean      the same shape, valid                    ->  exit 0\n\nBoth are load-bearing. A gate that always passes is caught by the\nviolated case; a gate hardcoded to exit 1 is caught only by the\nclean case. Ship both or you have tested half a gate.\n\nAssert the message, not just the exit code:\n  expect(output).toContain('content/guides/a.md')\n\nA gate that fails for the wrong reason passes an exit-code-only test."
+  },
+  "runtimes": {
+    "title": "What runs these",
+    "claim": "Works with any agent that can read a directory and run a command. One AGENTS.md, no vendor lock-in.",
+    "note": "A pack is markdown plus optional shell scripts. That needs an agent that can read files and execute commands — a chat window on its own cannot run the gate scripts.",
+    "items": [
+      {
+        "name": "Hermes (Desktop / CLI)",
+        "loader": "skills directory",
+        "status": "verified"
+      },
+      {
+        "name": "Claude Code",
+        "loader": "AGENTS.md and the skills folder",
+        "status": "expected"
+      },
+      {
+        "name": "Codex CLI",
+        "loader": "AGENTS.md",
+        "status": "expected"
+      },
+      {
+        "name": "GitHub Copilot (VS Code agent mode)",
+        "loader": "AGENTS.md and .github/copilot-instructions.md",
+        "status": "expected"
+      },
+      {
+        "name": "Cursor",
+        "loader": "AGENTS.md and project rules",
+        "status": "expected"
+      },
+      {
+        "name": "Kiro",
+        "loader": "steering files and specs",
+        "status": "expected"
+      }
+    ]
   }
 }

@@ -126,6 +126,21 @@ useHead(() => ({
       <p class="packs-note">{{ t('agentSkills.note') }}</p>
     </section>
 
+    <section class="packs-runtimes" aria-labelledby="packs-runtimes-title">
+      <h2 id="packs-runtimes-title" class="packs-h2">{{ catalogue.runtimes.title }}</h2>
+      <p class="runtimes-claim">{{ catalogue.runtimes.claim }}</p>
+      <ul class="runtimes-list">
+        <li v-for="rt in catalogue.runtimes.items" :key="rt.name" class="runtimes-row">
+          <span class="runtimes-name">{{ rt.name }}</span>
+          <span class="runtimes-loader">{{ rt.loader }}</span>
+          <span :class="['runtimes-status', `runtimes-status--${rt.status}`]">
+            {{ rt.status === 'verified' ? t('agentSkills.verified') : t('agentSkills.expected') }}
+          </span>
+        </li>
+      </ul>
+      <p class="runtimes-note">{{ catalogue.runtimes.note }}</p>
+    </section>
+
     <section class="packs-how">
       <h2 class="packs-h2">{{ t('agentSkills.how.title') }}</h2>
       <ol class="packs-steps">
@@ -309,6 +324,42 @@ useHead(() => ({
 
 .packs-bridge-link:hover {
   text-decoration: underline;
+}
+
+.packs-runtimes { margin: 0 auto; max-width: 62rem; padding: 0 1.25rem 3rem; }
+.runtimes-claim {
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--md-sys-color-on-surface);
+  max-width: 60ch;
+  margin: 0 0 1.5rem;
+}
+.runtimes-list { list-style: none; padding: 0; margin: 0 0 1.25rem; border-top: 1px solid var(--md-sys-color-outline-variant); }
+.runtimes-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.4fr) auto;
+  gap: 1rem;
+  align-items: baseline;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+}
+.runtimes-name { font-weight: 650; color: var(--md-sys-color-on-surface); }
+.runtimes-loader { font-size: 0.85rem; color: var(--md-sys-color-on-surface-variant); }
+.runtimes-status {
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.runtimes-status--verified { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+.runtimes-status--expected { border: 1px solid var(--md-sys-color-outline); color: var(--md-sys-color-on-surface); }
+.runtimes-note { font-size: 0.85rem; line-height: 1.65; color: var(--md-sys-color-on-surface); max-width: 62ch; margin: 0; }
+@media (max-width: 640px) {
+  .runtimes-row { grid-template-columns: 1fr auto; row-gap: 0.25rem; }
+  .runtimes-loader { grid-column: 1 / -1; }
 }
 
 .packs-excerpt {

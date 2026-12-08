@@ -191,7 +191,9 @@
       "invalid": "Añade tu nombre y un par de frases sobre lo que necesitas."
     },
     "bridge": "Estas son las puertas y barridos que corrieron sobre los proyectos de arriba.",
-    "excerptCaption": "Así se ve una puerta de verdad — de {pack}"
+    "excerptCaption": "Así se ve una puerta de verdad — de {pack}",
+    "verified": "verificado",
+    "expected": "previsto"
   },
   "common": {
     "viewMore": "Ver más",
