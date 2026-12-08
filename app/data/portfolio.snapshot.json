@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-08T06:01:39.810Z",
+  "generatedAt": "2026-12-08T14:26:49.116Z",
   "source": "turso",
   "items": [
     {
       "id": 26,
       "title": "YieldGrid Research",
       "url": "https://yieldgridresearch.com",
-      "thumbnail": null,
+      "thumbnail": "/img/yieldgrid-research.png",
       "kind": "live",
       "sortOrder": -1
     },

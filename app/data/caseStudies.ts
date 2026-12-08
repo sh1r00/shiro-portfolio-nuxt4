@@ -203,6 +203,46 @@ export const caseStudies: CaseStudy[] = [
       'Keep WebGL out of first paint: gate the scene behind a user gesture.',
     ],
   },
+  {
+    slug: 'yieldgrid-research',
+    title: 'YieldGrid Research',
+    url: 'https://yieldgridresearch.com',
+    host: 'yieldgridresearch.com',
+    stack: 'Nuxt 4 · Cloudflare Workers · separate API host · per-route edge caching',
+    summary:
+      'A betting-research site that shows live market prices, four free checkers and CLV tracking — and publishes the method instead of picks.',
+    baseStart:
+      'Every number in this case study was measured against the live site on 2026-12-08, not recalled from the build. That is the point of the exercise: the same instrument that audits client work should audit my own.',
+    weaknesses: [
+      'The homepage ships 122,717 bytes of HTML and opts out of caching entirely, so every visit re-renders the page.',
+      'A directory URL answers with a 307 before it answers with content — one avoidable hop on a link that gets shared.',
+      'Seven of the homepage\'s eight script tags are inline, which is a CSP trade-off rather than a free win.',
+    ],
+    fixes: [
+      'Security headers are complete and specific: CSP with default-src \'none\' and an explicit allowlist, HSTS for one year including subdomains, COOP and CORP both same-origin, X-Frame-Options DENY, Referrer-Policy strict-origin-when-cross-origin.',
+      'Caching is decided per route rather than globally: /tools serves public, max-age=0, s-maxage=30, stale-while-revalidate=120 from the edge.',
+      'The crawl surface exists and is honest: a 302-URL sitemap and a robots.txt, both returning 200.',
+    ],
+    problems: [
+      {
+        problem: 'No caching policy was expressed per route, so the site behaved as if nothing could be cached.',
+        fix: 'Per-route Cache-Control: tool pages are edge-cached for 30 seconds with a 120-second stale-while-revalidate window, verified in the response headers.',
+      },
+      {
+        problem: 'Security headers were framework defaults rather than decisions.',
+        fix: 'A CSP that denies everything by default and allowlists exactly what runs, plus HSTS, COOP, CORP and X-Frame-Options as explicit choices.',
+      },
+      {
+        problem: 'Nothing told a crawler what existed.',
+        fix: 'Sitemap with 302 URLs and a robots.txt, both served 200 from the apex.',
+      },
+    ],
+    lessons: [
+      'A 307 on a directory URL is invisible in a browser — you have to curl it. I found it on my own site after writing the same fix into a client project.',
+      'no-store on the homepage is the single largest TTFB cost here and it is one header. The pages that people share are the ones worth caching.',
+      'Caching per route beats caching globally: the same site can be instant on a tool page and uncacheable on the homepage, and only one of those is a decision.',
+    ],
+  },
 ]
 
 export function caseStudyBySlug(slug: string) {

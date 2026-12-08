@@ -480,4 +480,48 @@ I'd write the "harden before launch" checklist now and treat it as part of the d
 - Edge deployment and a heavy client bundle are orthogonal — split them deliberately.
 - A prototype's honest state is a feature: label it a prototype until the checklist is done.
 `,
+  'yieldgrid-research': `
+YieldGrid Research publishes live market prices, four free checkers and CLV tracking, and its editorial rule is that it publishes the method rather than picks. That rule is also the reason this case study exists: if the site is going to tell readers how to judge a market, the site itself should be measurable the same way.
+
+Everything below was measured against the live site on 2026-12-08 rather than remembered from the build. Four of the numbers were not what I expected.
+
+**What the measurements said**
+
+| Check | Result | Source |
+|---|---|---|
+| Response, five requests | 200, 200, 200, 200, 200 | curl |
+| Time to first byte | 0.31 s – 0.82 s, median ≈ 0.69 s | curl, five runs |
+| Homepage HTML | 122,717 bytes | curl |
+| Caching on the homepage | \`Cache-Control: no-store\` | response header |
+| Caching on /tools | \`public, max-age=0, s-maxage=30, stale-while-revalidate=120\` | response header |
+| Security headers | CSP \`default-src 'none'\`, HSTS 1 year + subdomains, COOP/CORP same-origin, X-Frame-Options DENY | response headers |
+| Sitemap | 302 URLs, HTTP 200 | curl |
+| Directory URL | /methodology/ answers 307 before content | curl |
+
+**The interesting defect is invisible in a browser**
+
+A directory URL on this site answers with a 307 to the slash-less version. Nobody would ever notice: the browser follows it in milliseconds and the page appears. It only shows up when you curl the URL you are about to put in a sitemap or a sales email, and it costs a round trip on exactly the links that get shared.
+
+I had written that fix into a different project a week earlier and then found it still present here. That is the argument for measuring instead of remembering.
+
+**Caching is a per-route decision, and the homepage made the wrong one**
+
+The tool pages serve a sane edge policy: thirty seconds of \`s-maxage\` with a two-minute stale-while-revalidate window. The homepage opts out entirely with \`no-store\`, which means every visit re-renders 122 KB of HTML from scratch. A median TTFB of 0.69 s is the honest cost of that choice.
+
+It is one header. It is also the page most likely to be opened from a link someone shared, which makes it the page where caching would matter most.
+
+**What is genuinely strong**
+
+The security posture is not a default — it is a set of decisions. A content policy that denies everything and allowlists exactly what runs, HSTS for a year including subdomains, COOP and CORP pinned to same-origin, framing denied outright. That combination is rare on a small research site, and it is verifiable in one command, which is the only kind of security claim worth making.
+
+The crawl surface is equally explicit: 302 URLs in the sitemap, a robots.txt, both served from the apex.
+
+**What is still on the list**
+
+- Move the homepage off \`no-store\` — the single largest performance win available here.
+- Remove the 307 by serving the directory URL directly.
+- Seven of the eight script tags are inline. That is a trade-off with the CSP rather than a free win, and it deserves a decision rather than an accident.
+
+Publishing the open list is the point. A case study that only shows finished work is a brochure, and this site's own rule — show the method — applies to it too.
+`,
 }
