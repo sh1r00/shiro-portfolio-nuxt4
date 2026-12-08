@@ -195,5 +195,17 @@
   "common": {
     "viewMore": "View more",
     "showLess": "Show less"
+  },
+  "consent": {
+    "title": "Cookies",
+    "body": "One cookie keeps you signed in. A second one recognises returning visits, and is only set if you allow it. Declining still counts your visit, anonymously.",
+    "details": "What each category does",
+    "necessary": "Necessary",
+    "analytics": "Analytics",
+    "necessary_list": "sign-in session and security token. Always on.",
+    "analytics_list": "a first-party visit id valid for a year, plus page, referrer, country, device and Core Web Vitals.",
+    "accept": "Allow analytics",
+    "necessary_only": "Necessary only",
+    "reopen": "Cookie settings"
   }
 }

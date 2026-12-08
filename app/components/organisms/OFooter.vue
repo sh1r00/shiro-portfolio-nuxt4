@@ -24,6 +24,13 @@ const currentYear = new Date().getFullYear()
             <NuxtLink to="/agent-skills" class="inline-flex min-h-6 items-center font-semibold text-[var(--md-sys-color-primary)] hover:underline">
               {{ t('nav.agentSkills') }}
             </NuxtLink>
+            <button
+              type="button"
+              class="inline-flex min-h-6 items-center text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:text-[var(--md-sys-color-primary)]"
+              @click="useConsentStore().reopen()"
+            >
+              {{ t('consent.reopen') }}
+            </button>
             <NuxtLink to="/workload" class="inline-flex min-h-6 items-center text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-primary)]">
               Status
             </NuxtLink>

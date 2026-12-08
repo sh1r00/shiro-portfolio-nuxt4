@@ -26,6 +26,11 @@ const fmt = (ts: number) => new Date(ts).toLocaleString()
     </section>
 
     <section>
+      <h2 class="mb-4 text-xl font-bold">Analytics</h2>
+      <OAdminAnalytics />
+    </section>
+
+    <section>
       <h2 class="mb-4 text-xl font-bold">Inquiries</h2>
       <p v-if="!inquiries.length" class="text-sm text-[var(--md-sys-color-on-surface-variant)]">No inquiries yet.</p>
       <ul v-else class="space-y-3">

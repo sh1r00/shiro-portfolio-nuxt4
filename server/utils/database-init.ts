@@ -71,6 +71,31 @@ async function initializeDatabase(event: H3Event): Promise<void> {
     created_at INTEGER NOT NULL
   )`)
 
+  // Analytics: one row per event. `visitor` is either a consented cookie id ("c:<uuid>") or a
+  // daily-rotating hash ("h:<sha256>"), so the table never holds an IP and the two populations
+  // can be counted separately.
+  await exec(event, `CREATE TABLE IF NOT EXISTS analytics_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    visitor TEXT NOT NULL,
+    consented INTEGER NOT NULL DEFAULT 0,
+    kind TEXT NOT NULL DEFAULT 'pageview',
+    path TEXT NOT NULL,
+    referrer_host TEXT NOT NULL DEFAULT '',
+    country TEXT NOT NULL DEFAULT '',
+    device TEXT NOT NULL DEFAULT '',
+    browser TEXT NOT NULL DEFAULT '',
+    os TEXT NOT NULL DEFAULT '',
+    lang TEXT NOT NULL DEFAULT '',
+    viewport TEXT NOT NULL DEFAULT '',
+    metric TEXT NOT NULL DEFAULT '',
+    value REAL,
+    created_at INTEGER NOT NULL
+  )`)
+
+  await exec(event, 'CREATE INDEX IF NOT EXISTS idx_analytics_created ON analytics_events (created_at)')
+  await exec(event, 'CREATE INDEX IF NOT EXISTS idx_analytics_visitor ON analytics_events (visitor, created_at)')
+  await exec(event, 'CREATE INDEX IF NOT EXISTS idx_analytics_path ON analytics_events (path, created_at)')
+
   await exec(event, `CREATE TABLE IF NOT EXISTS site_content (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL DEFAULT ''

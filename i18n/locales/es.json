@@ -195,5 +195,17 @@
   "common": {
     "viewMore": "Ver más",
     "showLess": "Ver menos"
+  },
+  "consent": {
+    "title": "Cookies",
+    "body": "Una cookie te mantiene con la sesión abierta. Otra reconoce visitas recurrentes y solo se instala si lo permites. Si la rechazas, tu visita se cuenta igual, de forma anónima.",
+    "details": "Qué hace cada categoría",
+    "necessary": "Necesarias",
+    "analytics": "Analíticas",
+    "necessary_list": "sesión y token de seguridad. Siempre activas.",
+    "analytics_list": "un identificador propio de un año, más página, referente, país, dispositivo y métricas de rendimiento.",
+    "accept": "Permitir analíticas",
+    "necessary_only": "Solo necesarias",
+    "reopen": "Ajustes de cookies"
   }
 }

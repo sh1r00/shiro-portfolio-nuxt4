@@ -21,5 +21,8 @@ onMounted(() => {
     </main>
 
     <OFooter />
+
+    <!-- Consent sits outside <main> so it never interrupts the document flow a screen reader reads -->
+    <OConsentBanner />
   </div>
 </template>
