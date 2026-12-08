@@ -22,9 +22,11 @@
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
     "typecheck": "nuxi prepare && tsc --noEmit --project .nuxt/tsconfig.server.json",
-    "deploy": "npm run build && wrangler --config .output/server/wrangler.json deploy",
+    "deploy": "npm run sync:portfolio && npm run build && node scripts/check-screenshots.mjs && wrangler --config .output/server/wrangler.json deploy",
     "audit": "node scripts/audit-site.mjs",
-    "og:home": "node scripts/og-home.mjs"
+    "og:home": "node scripts/og-home.mjs",
+    "sync:portfolio": "node scripts/sync-portfolio.mjs",
+    "check:screenshots": "node scripts/check-screenshots.mjs"
   },
   "browserslist": [
     "defaults",

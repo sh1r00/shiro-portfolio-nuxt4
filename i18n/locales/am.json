@@ -76,13 +76,7 @@
     "share": "አጋራ",
     "share_aria": "{title}ን አጋራ",
     "link_copied": "አገናኙ ተቀድቷል — ይህን ፕሮጀክት በፖርትፎሊዮው ውስጥ ይከፍታል",
-    "share_failed": "አገናኙን መቅዳት አልተቻለም",
-    "vitals_checking": "ጣቢያውን በመፈተሽ ላይ…",
-    "vitals_up": "በመስመር ላይ",
-    "vitals_down": "ምላሽ አልሰጠም",
-    "vitals_unknown": "ሁኔታው አይገኝም",
-    "vitals_timeout": "ጊዜው አልፏል",
-    "vitals_refresh": "እንደገና ፈትሽ"
+    "share_failed": "አገናኙን መቅዳት አልተቻለም"
   },
   "stats": {
     "title": "በቁጥሮች",

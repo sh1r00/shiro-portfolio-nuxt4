@@ -7,10 +7,6 @@ export interface CaseStudy {
   slug: string
   title: string
   url: string
-  /** Project screenshot, used for og:image on /work/<slug>.
-   *  Must match portfolio_items.thumbnail for the same project — the grid reads the database, the
-   *  share card reads this file, and only one of them can be the source while these pages prerender. */
-  thumbnail: string
   host: string
   stack: string
   summary: string
@@ -24,7 +20,6 @@ export interface CaseStudy {
 export const caseStudies: CaseStudy[] = [
   {
     slug: 'kphone-marketing',
-    thumbnail: '/img/kphone-marketing.png',
     title: 'kPhone Marketing',
     url: 'https://marketing-gen.pages.dev',
     host: 'marketing-gen.pages.dev',
@@ -60,7 +55,6 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: 'shop-tulu',
-    thumbnail: '/img/shop-tulu.png',
     title: 'Shop Tulu',
     url: 'https://shop-tulu.pages.dev',
     host: 'shop-tulu.pages.dev',
@@ -85,7 +79,6 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: 'credit-wiz',
-    thumbnail: '/img/credit-wizard.png',
     title: 'Credit Wiz',
     url: 'https://credit-wizard.pages.dev',
     host: 'credit-wizard.pages.dev',
@@ -109,7 +102,6 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: 'money-conversion',
-    thumbnail: '/img/trading-bot.png',
     title: 'Money Conversion SPA',
     url: 'https://trading-bot-dxt.pages.dev',
     host: 'trading-bot-dxt.pages.dev',
@@ -131,7 +123,6 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: 'mehari-global',
-    thumbnail: '/img/meti-site.png',
     title: 'Mehari Global Solutions',
     url: 'https://meti-site.onrender.com',
     host: 'meti-site.onrender.com',
@@ -155,7 +146,6 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: 'skilled-trades',
-    thumbnail: '/img/skilled-trades.png',
     title: 'Skilled Trades Marketplace',
     url: 'https://skilled-trades-marketplace.vercel.app',
     host: 'skilled-trades-marketplace.vercel.app',
@@ -186,7 +176,6 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: 'dice-arena',
-    thumbnail: '/img/dice-arena.png',
     title: 'Dice Arena',
     url: 'https://sh1r00-dice-arena.rasisg.workers.dev',
     host: 'sh1r00-dice-arena.rasisg.workers.dev',

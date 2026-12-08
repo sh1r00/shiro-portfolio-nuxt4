@@ -1,0 +1,174 @@
+{
+  "generatedAt": "2026-12-08T06:01:39.810Z",
+  "source": "turso",
+  "items": [
+    {
+      "id": 26,
+      "title": "YieldGrid Research",
+      "url": "https://yieldgridresearch.com",
+      "thumbnail": null,
+      "kind": "live",
+      "sortOrder": -1
+    },
+    {
+      "id": 5,
+      "title": "Shop Tulu",
+      "url": "https://shop-tulu.pages.dev",
+      "thumbnail": "/img/shop-tulu.png",
+      "kind": "live",
+      "sortOrder": 0
+    },
+    {
+      "id": 6,
+      "title": "kPhone Marketing",
+      "url": "https://marketing-gen.pages.dev",
+      "thumbnail": "/img/kphone-marketing.png",
+      "kind": "live",
+      "sortOrder": 1
+    },
+    {
+      "id": 7,
+      "title": "Credit Wiz",
+      "url": "https://credit-wizard.pages.dev",
+      "thumbnail": "/img/credit-wizard.png",
+      "kind": "live",
+      "sortOrder": 2
+    },
+    {
+      "id": 8,
+      "title": "Money Conversion SPA",
+      "url": "https://trading-bot-dxt.pages.dev",
+      "thumbnail": "/img/trading-bot.png",
+      "kind": "live",
+      "sortOrder": 3
+    },
+    {
+      "id": 9,
+      "title": "Mehari Global Solutions",
+      "url": "https://meti-site.onrender.com",
+      "thumbnail": "/img/meti-site.png",
+      "kind": "live",
+      "sortOrder": 4
+    },
+    {
+      "id": 10,
+      "title": "Skilled Trades Marketplace",
+      "url": "https://skilled-trades-marketplace.vercel.app",
+      "thumbnail": "/img/skilled-trades.png",
+      "kind": "live",
+      "sortOrder": 5
+    },
+    {
+      "id": 24,
+      "title": "Dice Arena",
+      "url": "https://sh1r00-dice-arena.rasisg.workers.dev/",
+      "thumbnail": "/img/dice-arena.png",
+      "kind": "live",
+      "sortOrder": 6
+    },
+    {
+      "id": 12,
+      "title": "Savora Restaurant",
+      "url": "https://restaurant-editable.netlify.app",
+      "thumbnail": "/img/restaurant-editable.png",
+      "kind": "template",
+      "sortOrder": 7
+    },
+    {
+      "id": 25,
+      "title": "Yack-Shack",
+      "url": "https://yack-shack.pages.dev",
+      "thumbnail": "/img/yak-banner.svg",
+      "kind": "upcoming",
+      "sortOrder": 7
+    },
+    {
+      "id": 13,
+      "title": "Terra & Flame",
+      "url": "https://restaurant-horizontal.netlify.app",
+      "thumbnail": "/img/restaurant-horizontal.png",
+      "kind": "template",
+      "sortOrder": 8
+    },
+    {
+      "id": 14,
+      "title": "Restaurant Vertical",
+      "url": "https://restaurant-vertical.netlify.app",
+      "thumbnail": "/img/restaurant-vertical.png",
+      "kind": "template",
+      "sortOrder": 9
+    },
+    {
+      "id": 15,
+      "title": "SH1R00 Construction",
+      "url": "https://construct-site-sh1r00-239.netlify.app",
+      "thumbnail": "/img/construction-site.png",
+      "kind": "template",
+      "sortOrder": 10
+    },
+    {
+      "id": 16,
+      "title": "Realty Creditors",
+      "url": "https://realty-creditors.netlify.app",
+      "thumbnail": "/img/realty-creditors.png",
+      "kind": "template",
+      "sortOrder": 11
+    },
+    {
+      "id": 17,
+      "title": "Sh1r00 Digital",
+      "url": "https://landing-page-sh1r00-946.netlify.app",
+      "thumbnail": "/img/editable-landing-page.png",
+      "kind": "template",
+      "sortOrder": 12
+    },
+    {
+      "id": 18,
+      "title": "Affiliate Page",
+      "url": "https://affiliate-page-sh1r00-691.netlify.app",
+      "thumbnail": "/img/affiliate-page.png",
+      "kind": "template",
+      "sortOrder": 13
+    },
+    {
+      "id": 19,
+      "title": "Medical Site",
+      "url": "https://medical-site-sh1r00-972.netlify.app",
+      "thumbnail": "/img/medical-site.png",
+      "kind": "template",
+      "sortOrder": 14
+    },
+    {
+      "id": 20,
+      "title": "Photography Site",
+      "url": "https://photo-site-sh1r00-427.netlify.app",
+      "thumbnail": "/img/photography-site.png",
+      "kind": "template",
+      "sortOrder": 15
+    },
+    {
+      "id": 21,
+      "title": "DevBlog",
+      "url": "https://your-blog-sh1r00-623.netlify.app",
+      "thumbnail": "/img/your-blog.png",
+      "kind": "template",
+      "sortOrder": 16
+    },
+    {
+      "id": 22,
+      "title": "Bael Template",
+      "url": "https://bael-template-sh1r00-814.netlify.app",
+      "thumbnail": "/img/bael-template.png",
+      "kind": "template",
+      "sortOrder": 17
+    },
+    {
+      "id": 23,
+      "title": "Urban Ride Bikes",
+      "url": "https://bike-store-sh1r00-817.netlify.app",
+      "thumbnail": "/img/bike-store.png",
+      "kind": "template",
+      "sortOrder": 18
+    }
+  ]
+}

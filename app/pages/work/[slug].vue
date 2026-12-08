@@ -17,11 +17,9 @@ const siteUrl = useRuntimeConfig().public.siteUrl
 // This page IS the project's canonical URL now: /blog/<slug> 301s here (server/middleware/
 // work-routes.ts), so it carries the share tags itself and is indexable.
 const pageUrl = computed(() => `${siteUrl}${locale.value === 'en' ? '' : '/' + locale.value}/work/${cs.value?.slug ?? ''}`)
-const ogImage = computed(() => {
-  const thumb = cs.value?.thumbnail
-  if (!thumb) return `${siteUrl}/img/og-home.png`
-  return /^https?:\/\//.test(thumb) ? thumb : `${siteUrl}${thumb}`
-})
+// Thumbnails live in the database, not in caseStudies.ts: the prerender reads the snapshot that
+// `npm run sync:portfolio` writes, so there is one source and no drift to police.
+const ogImage = computed(() => projectImage(cs.value?.title ?? '', siteUrl))
 
 const projectSchema = computed(() => ({
   '@context': 'https://schema.org',
@@ -69,7 +67,6 @@ const bodyHtml = computed(() => {
         <a :href="cs.url" target="_blank" rel="noopener noreferrer">Live site ↗</a>
       </div>
 
-      <MProjectVitals :slug="cs.slug" />
     </header>
 
     <!-- Bodies are authored in English only. Marked so a screen reader stops reading them with the
