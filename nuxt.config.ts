@@ -65,6 +65,10 @@ export default defineNuxtConfig({
       wrangler: {
         name: 'shiro-portfolio-nuxt4',
         compatibility_date: '2025-07-01',
+        // Prerendered routes are emitted as <route>/index.html, and Workers' default
+        // "auto-trailing-slash" then 307s /route -> /route/ — so every URL in the sitemap would be a
+        // redirect. Same defect documented in marketing-gen's handoff; drop the slash instead.
+        assets: { html_handling: 'drop-trailing-slash' },
       },
     },
   },
