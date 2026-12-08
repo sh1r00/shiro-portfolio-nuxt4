@@ -2,6 +2,12 @@
 // Admin analytics, v1. Aggregates only — no per-visitor lookup by design.
 const { data, error, refresh, pending } = await useFetch('/api/admin/analytics', { server: false })
 
+// Sub-tabs appear only when a sibling site has actually reported. With zero reporters this stays the
+// single page it always was, which is the whole point of deriving the list from data rather than config.
+const activeTab = ref('self')
+const sites = computed(() => (data.value as { sites?: Array<{ name: string, key: string, lastDay: string, pageviews: number, visitors: number, days: number, stale: boolean }> })?.sites ?? [])
+const activeSite = computed(() => sites.value.find((s) => s.key === activeTab.value))
+
 const fmt = (n: number | undefined) => (n ?? 0).toLocaleString()
 const pct = (n: number, total: number) => (total > 0 ? `${Math.round((n / total) * 100)}%` : '—')
 </script>
@@ -26,6 +32,56 @@ const pct = (n: number, total: number) => (total > 0 ? `${Math.round((n / total)
     <p v-if="error" class="rounded-2xl bg-[var(--md-sys-color-error-container)] p-3 text-sm">
       Could not load analytics: {{ error.message }}
     </p>
+
+    <div v-if="sites.length" class="flex flex-wrap gap-1.5 border-b border-[var(--md-sys-color-outline-variant)] pb-2">
+      <button
+        type="button"
+        class="min-h-9 rounded-full px-3 text-sm font-semibold"
+        :class="activeTab === 'self'
+          ? 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]'
+          : 'text-[var(--md-sys-color-on-surface-variant)]'"
+        @click="activeTab = 'self'"
+      >
+        This site
+      </button>
+      <button
+        v-for="s in sites"
+        :key="s.key"
+        type="button"
+        class="min-h-9 rounded-full px-3 text-sm font-semibold"
+        :class="activeTab === s.key
+          ? 'bg-[var(--md-sys-color-primary)] text-[var(--md-sys-color-on-primary)]'
+          : 'text-[var(--md-sys-color-on-surface-variant)]'"
+        @click="activeTab = s.key"
+      >
+        {{ s.name }}
+        <span v-if="s.stale" class="ml-1 text-xs" title="No report in the last two days">·  stale</span>
+      </button>
+    </div>
+
+    <div v-if="activeSite" class="space-y-4">
+      <p class="text-sm text-[var(--md-sys-color-on-surface-variant)]">
+        Reported by <code>{{ activeSite.key }}</code> — last daily summary
+        <strong>{{ activeSite.lastDay }}</strong>, {{ activeSite.days }} day(s) received in the last 30.
+      </p>
+      <p v-if="activeSite.stale" class="rounded-2xl bg-[var(--md-sys-color-error-container)] p-3 text-sm">
+        This report is stale. The numbers below are the last summary it sent, not today's.
+      </p>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div class="rounded-2xl border border-[var(--md-sys-color-outline-variant)] p-4">
+          <p class="text-xs uppercase tracking-wide text-[var(--md-sys-color-on-surface-variant)]">Pageviews, 30 days</p>
+          <p class="mt-1 text-2xl font-bold">{{ fmt(activeSite.pageviews) }}</p>
+        </div>
+        <div class="rounded-2xl border border-[var(--md-sys-color-outline-variant)] p-4">
+          <p class="text-xs uppercase tracking-wide text-[var(--md-sys-color-on-surface-variant)]">Visitors, 30 days</p>
+          <p class="mt-1 text-2xl font-bold">{{ fmt(activeSite.visitors) }}</p>
+        </div>
+      </div>
+      <p class="text-xs text-[var(--md-sys-color-on-surface-variant)]">
+        Top paths, referrers, devices and vitals for sibling sites arrive with the per-site reporting
+        endpoint (TODO §11). This tab shows what has been received.
+      </p>
+    </div>
 
     <template v-else-if="data">
       <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

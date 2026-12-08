@@ -74,6 +74,29 @@ async function initializeDatabase(event: H3Event): Promise<void> {
   // Analytics: one row per event. `visitor` is either a consented cookie id ("c:<uuid>") or a
   // daily-rotating hash ("h:<sha256>"), so the table never holds an IP and the two populations
   // can be counted separately.
+  // Federated reports: one row per site per day. Sites push a daily summary; the portfolio stores it
+  // under a name derived from the reporting origin, so adding a ninth project needs no code change
+  // and no hand-typed label that can disagree with the sender.
+  await exec(event, `
+    CREATE TABLE IF NOT EXISTS analytics_site_reports (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      site_key TEXT NOT NULL,
+      site_name TEXT NOT NULL,
+      day TEXT NOT NULL,
+      pageviews INTEGER NOT NULL DEFAULT 0,
+      visitors INTEGER NOT NULL DEFAULT 0,
+      paths TEXT NOT NULL DEFAULT '[]',
+      referrers TEXT NOT NULL DEFAULT '[]',
+      devices TEXT NOT NULL DEFAULT '[]',
+      countries TEXT NOT NULL DEFAULT '[]',
+      vitals TEXT NOT NULL DEFAULT '{}',
+      received_at TEXT NOT NULL,
+      UNIQUE (site_key, day)
+    )
+  `)
+  await exec(event, `CREATE INDEX IF NOT EXISTS idx_site_reports_day ON analytics_site_reports (day)`)
+  await exec(event, `CREATE INDEX IF NOT EXISTS idx_site_reports_site ON analytics_site_reports (site_name, day)`)
+
   await exec(event, `CREATE TABLE IF NOT EXISTS analytics_events (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     visitor TEXT NOT NULL,

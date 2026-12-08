@@ -49,8 +49,45 @@ export default defineEventHandler(async (event) => {
     ),
   ])
 
-  setHeader(event, 'cache-control', 'no-store')
+  // Federated sites. Names come from the ingest endpoint (derived from the reporting origin); this layer
+  // only groups them. `stale` is computed here rather than in the view so the rule is stated once: a
+  // report older than two days is stale, because a dashboard showing last week's number as today's is a lie.
+  const siteRows = await all<{
+    site_name: string
+    site_key: string
+    last_day: string
+    pageviews: number
+    visitors: number
+    days: number
+  }>(
+    event,
+    `SELECT site_name,
+            site_key,
+            MAX(day) AS last_day,
+            SUM(pageviews) AS pageviews,
+            SUM(visitors) AS visitors,
+            COUNT(*) AS days
+       FROM analytics_site_reports
+      WHERE day >= ?
+      GROUP BY site_name, site_key
+      ORDER BY pageviews DESC`,
+    [new Date(since30).toISOString().slice(0, 10)],
+  )
+
+  const staleBefore = new Date(now - 2 * day).toISOString().slice(0, 10)
+  const sites = siteRows.map((row) => ({
+    name: row.site_name,
+    key: row.site_key,
+    lastDay: row.last_day,
+    pageviews: Number(row.pageviews) || 0,
+    visitors: Number(row.visitors) || 0,
+    days: Number(row.days) || 0,
+    stale: row.last_day < staleBefore,
+  }))
+
+  setHeader(event, 'Cache-Control', 'private, no-store')
   return {
+    sites,
     window: { since7, since30, now },
     pageviews7: pageviews7?.n ?? 0,
     pageviews30: pageviews30?.n ?? 0,
