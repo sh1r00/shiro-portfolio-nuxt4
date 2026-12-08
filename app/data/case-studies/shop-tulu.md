@@ -6,7 +6,7 @@ Shop Tulu is a storefront: a front page, a product search, and the pages a shop 
 - The page still took **1.63 MB** to finish, and **82% of that was images**.
 - One hero image was **6,000 pixels wide** and carried no size attributes.
 - The layout shifted **0.0885** while loading — just under the 0.1 line where shift counts as a failure.
-- The sitemap listed **one URL**, although the site has eight customer-facing pages.
+- The sitemap lists **ten URLs, and every one of them points at `https://localhost:3000`** — the developer's own machine.
 - Every subpage — about, help, privacy — returned the **same page title**, and each began with a **308 redirect** to its trailing-slash form.
 - Two security headers are sent twice.
 
@@ -64,9 +64,19 @@ The image that caused both the weight and the shift needs three changes:
 
 `width` and `height` are what stop the layout shifting; `srcset` is what stops a 6,000-pixel original
 being sent to a phone. Skip the code if you like — the sentence above the block is the fix.
-## The sitemap tells search engines about one page
+## The sitemap tells search engines the site is on a laptop
 
-Eight pages exist and sit in the navigation: search, help, services, returns, contact, about, terms, privacy. The sitemap lists the homepage and nothing else.
+Ten pages are declared. Every single entry reads:
+
+```
+https://localhost:3000/about
+https://localhost:3000/contact
+https://localhost:3000/services
+```
+
+`localhost:3000` is the address of the machine the site was built on. It is not reachable from anywhere else in the world, so all ten declarations are worse than useless: they are a confident instruction to index addresses that do not exist.
+
+This happens when a sitemap module builds absolute URLs from the incoming request, and the request during a static build is not a real one — so the framework substitutes a placeholder origin. The fix is one line: give the site its real base URL in configuration rather than letting it infer one at build time.
 
 Worse than the omission is what a crawler finds when it does follow a link. Each subpage answers with a **308 redirect** to its trailing-slash form, then serves about 958 characters of text under the title **"Shop Tulu — Your Online Store"** — the same title as the homepage and as every other page.
 
@@ -89,7 +99,7 @@ That is a legitimate trade for an interactive shop. It only becomes a problem wh
 ## What is still wrong
 
 - A 6,000-pixel hero image served without dimensions. Fix: resize, add `width`/`height`, let the layout reserve the space.
-- A sitemap with one URL. Fix: generate it from the route table, the way this site does.
+- **A sitemap that advertises `localhost:3000`.** Fix: set the site's base URL explicitly so absolute URLs are built from it, then regenerate — this is the highest-value five-minute fix on the site.
 - The same `<title>` on every route, and a 308 on every subpage. Fix: one title per page, and serve the canonical form directly.
 - `X-Frame-Options` and `Referrer-Policy` are each sent twice, and the HTTPS header carries its value duplicated. Harmless today, but it means two layers both set security headers and neither knows about the other — the kind of duplication that becomes a contradiction later.
 - Largest Contentful Paint could not be captured on this build. Rather than quote a number from a different tool and call it the same thing, this page says so.

@@ -8,6 +8,16 @@ const activeTab = ref('self')
 const sites = computed(() => (data.value as { sites?: Array<{ name: string, key: string, lastDay: string, pageviews: number, visitors: number, days: number, stale: boolean }> })?.sites ?? [])
 const activeSite = computed(() => sites.value.find((s) => s.key === activeTab.value))
 
+type SiteDetail = { day: string, paths: Array<{ label: string, count: number }>, referrers: Array<{ label: string, count: number }>, devices: Array<{ label: string, count: number }>, countries: Array<{ label: string, count: number }>, vitals: Record<string, number> }
+
+// One shape for every group so the template stays a loop; order is by importance to the reader.
+const detailGroups = (d: SiteDetail) => [
+  { label: 'Top paths', items: d.paths ?? [] },
+  { label: 'Referrers', items: d.referrers ?? [] },
+  { label: 'Devices', items: d.devices ?? [] },
+  { label: 'Countries', items: d.countries ?? [] },
+]
+
 const fmt = (n: number | undefined) => (n ?? 0).toLocaleString()
 const pct = (n: number, total: number) => (total > 0 ? `${Math.round((n / total) * 100)}%` : '—')
 </script>
@@ -77,9 +87,20 @@ const pct = (n: number, total: number) => (total > 0 ? `${Math.round((n / total)
           <p class="mt-1 text-2xl font-bold">{{ fmt(activeSite.visitors) }}</p>
         </div>
       </div>
-      <p class="text-xs text-[var(--md-sys-color-on-surface-variant)]">
-        Top paths, referrers, devices and vitals for sibling sites arrive with the per-site reporting
-        endpoint (TODO §11). This tab shows what has been received.
+      <div v-if="activeSite.latest" class="grid gap-4 sm:grid-cols-2">
+        <div v-for="group in detailGroups(activeSite.latest)" :key="group.label" class="rounded-2xl border border-[var(--md-sys-color-outline-variant)] p-4">
+          <p class="text-xs uppercase tracking-wide text-[var(--md-sys-color-on-surface-variant)]">{{ group.label }}</p>
+          <ul class="mt-2 space-y-1 text-sm">
+            <li v-for="item in group.items" :key="item.label" class="flex justify-between gap-3">
+              <span class="truncate">{{ item.label }}</span>
+              <span class="font-semibold">{{ fmt(item.count) }}</span>
+            </li>
+            <li v-if="!group.items.length" class="text-[var(--md-sys-color-on-surface-variant)]">none reported</li>
+          </ul>
+        </div>
+      </div>
+      <p v-else class="text-xs text-[var(--md-sys-color-on-surface-variant)]">
+        No detailed breakdown in the last report — the sender reported totals only.
       </p>
     </div>
 

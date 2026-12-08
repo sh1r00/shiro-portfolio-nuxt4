@@ -29,7 +29,9 @@
     "check:screenshots": "node scripts/check-screenshots.mjs",
     "content": "node scripts/build-content.mjs",
     "predev": "npm run content",
-    "prebuild": "npm run content"
+    "prebuild": "npm run content",
+    "measure": "node scripts/measure-all.mjs",
+    "measure:one": "node scripts/measure-site.mjs"
   },
   "browserslist": [
     "defaults",
@@ -58,7 +60,8 @@
     "happy-dom": "^21.0.4",
     "typescript": "^6.0.3",
     "vitest": "^4.1.10",
-    "wrangler": "^4.156.1"
+    "wrangler": "^4.156.1",
+    "playwright": "^1.61.1"
   },
   "overrides": {
     "esbuild": "0.28.2",

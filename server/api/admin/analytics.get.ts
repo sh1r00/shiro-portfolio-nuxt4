@@ -74,6 +74,49 @@ export default defineEventHandler(async (event) => {
     [new Date(since30).toISOString().slice(0, 10)],
   )
 
+  // Detail for the most recent report per site. The ingest stores paths/referrers/vitals already, so the
+  // read is a projection rather than a second write path.
+  const detailRows = await all<{
+    site_key: string
+    day: string
+    paths: string
+    referrers: string
+    devices: string
+    countries: string
+    vitals: string
+  }>(
+    event,
+    `SELECT site_key, day, paths, referrers, devices, countries, vitals
+       FROM analytics_site_reports
+      WHERE day >= ?
+      ORDER BY day DESC`,
+    [new Date(since30).toISOString().slice(0, 10)],
+  )
+
+  const parseList = (raw: string) => {
+    try {
+      const parsed = JSON.parse(raw)
+      return Array.isArray(parsed) ? parsed.slice(0, 5) : []
+    } catch {
+      return []
+    }
+  }
+
+  const latestBySite = new Map<string, Record<string, unknown>>()
+  for (const row of detailRows) {
+    if (latestBySite.has(row.site_key)) continue // rows are newest-first
+    latestBySite.set(row.site_key, {
+      day: row.day,
+      paths: parseList(row.paths),
+      referrers: parseList(row.referrers),
+      devices: parseList(row.devices),
+      countries: parseList(row.countries),
+      vitals: (() => {
+        try { return JSON.parse(row.vitals) } catch { return {} }
+      })(),
+    })
+  }
+
   const staleBefore = new Date(now - 2 * day).toISOString().slice(0, 10)
   const sites = siteRows.map((row) => ({
     name: row.site_name,
@@ -83,6 +126,7 @@ export default defineEventHandler(async (event) => {
     visitors: Number(row.visitors) || 0,
     days: Number(row.days) || 0,
     stale: row.last_day < staleBefore,
+    latest: latestBySite.get(row.site_key) ?? null,
   }))
 
   setHeader(event, 'Cache-Control', 'private, no-store')

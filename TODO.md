@@ -153,6 +153,12 @@ typed by hand, so adding a ninth project needs no code change.
 zero external reporters it stays a single page, exactly as it is today, so the feature is invisible until
 it has something to show.
 
+**Status (2026-12-08):** portfolio side is built and proved — ingest with host-bound keys and a name derived
+from the origin, plus per-site detail (top paths, referrers, devices, countries) in the admin tab. What remains
+is the sender: **no sibling site collects analytics yet**, so there is nothing for them to report. Each site
+needs its own collector before its report endpoint means anything; the portfolio's `app/plugins/analytics.client.ts`
+plus `server/api/analytics/collect.post.ts` are the reference implementation to copy.
+
 **Open questions to settle before building:**
 - Push (each site cron-posts) vs pull (portfolio fetches on demand)? Push survives a site being down; pull
   gives live numbers. Current lean: push daily, pull for the on-demand refresh.
