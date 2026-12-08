@@ -210,7 +210,7 @@ export const caseStudies: CaseStudy[] = [
     host: 'yieldgridresearch.com',
     stack: 'Nuxt 4 · Cloudflare Workers · separate API host · per-route edge caching',
     summary:
-      'A betting-research site that shows live market prices, four free checkers and CLV tracking — and publishes the method instead of picks.',
+      'A betting-research site that shows live market prices, four free calculators and a closing-line-value tracker — and publishes how it thinks instead of what to bet. The interesting part turned out to be one response header.',
     baseStart:
       'Every number in this case study was measured against the live site on 2026-12-08, not recalled from the build. That is the point of the exercise: the same instrument that audits client work should audit my own.',
     weaknesses: [
@@ -238,9 +238,10 @@ export const caseStudies: CaseStudy[] = [
       },
     ],
     lessons: [
-      'A 307 on a directory URL is invisible in a browser — you have to curl it. I found it on my own site after writing the same fix into a client project.',
-      'no-store on the homepage is the single largest TTFB cost here and it is one header. The pages that people share are the ones worth caching.',
-      'Caching per route beats caching globally: the same site can be instant on a tool page and uncacheable on the homepage, and only one of those is a decision.',
+      'A directory URL that redirects is invisible in a browser — you only see it when you ask the server directly, which is exactly when you are about to put that URL in a sitemap or an email.',
+      'One header, "no-store", was worth more than any amount of tuning elsewhere: it forced every visit to rebuild 122 KB of page.',
+      'Caching is a decision per page, not per site. The same domain can be instant on a calculator and uncacheable on the front page, and only one of those is deliberate.',
+      'A security policy that denies everything by default costs more work per script — and it is the only kind of security claim a stranger can check in one command.',
     ],
   },
 ]

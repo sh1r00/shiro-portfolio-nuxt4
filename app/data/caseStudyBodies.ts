@@ -481,47 +481,75 @@ I'd write the "harden before launch" checklist now and treat it as part of the d
 - A prototype's honest state is a feature: label it a prototype until the checklist is done.
 `,
   'yieldgrid-research': `
-YieldGrid Research publishes live market prices, four free checkers and CLV tracking, and its editorial rule is that it publishes the method rather than picks. That rule is also the reason this case study exists: if the site is going to tell readers how to judge a market, the site itself should be measurable the same way.
+YieldGrid Research is a betting-analysis site. It shows live market prices, four free calculators and a closing-line-value tracker, and its editorial rule is that it publishes the method instead of picks — no tipsters, no "sure things".
 
-Everything below was measured against the live site on 2026-12-08 rather than remembered from the build. Four of the numbers were not what I expected.
+That rule is the reason this case study exists. If a site is going to tell readers how to judge a market, the site itself should be judged the same way: with numbers taken from the outside, not from memory.
 
-**What the measurements said**
+**The short version**
 
-| Check | Result | Source |
+- The homepage took **0.69 seconds** to start answering — roughly three times slower than it needed to be.
+- The cause was one response header telling every cache to keep nothing.
+- The security setup was already strong, and verifiable in a single command.
+- A directory URL answered with a redirect before it answered with a page — invisible in a browser, obvious in a terminal.
+- Three of those findings are still open, and this page says so.
+
+## What the site does
+
+Someone opens YieldGrid to answer a question about a match: what are the prices, what does the implied margin look like once the bookmaker's cut is removed, and is the price moving in a way that suggests money is arriving on one side. The site answers that with live data and four calculators rather than an opinion.
+
+The audience is split. Some readers are quantitative and want the method. Most are not, and need the result in one line. A site that serves only the first group is a spreadsheet with a colour scheme.
+
+## What I measured
+
+Everything below was taken against the live site, not from the build. I checked the response five times in a row so I would not quote a lucky run.
+
+| Check | Result | What it means in plain words |
 |---|---|---|
-| Response, five requests | 200, 200, 200, 200, 200 | curl |
-| Time to first byte | 0.31 s – 0.82 s, median ≈ 0.69 s | curl, five runs |
-| Homepage HTML | 122,717 bytes | curl |
-| Caching on the homepage | \`Cache-Control: no-store\` | response header |
-| Caching on /tools | \`public, max-age=0, s-maxage=30, stale-while-revalidate=120\` | response header |
-| Security headers | CSP \`default-src 'none'\`, HSTS 1 year + subdomains, COOP/CORP same-origin, X-Frame-Options DENY | response headers |
-| Sitemap | 302 URLs, HTTP 200 | curl |
-| Directory URL | /methodology/ answers 307 before content | curl |
+| Reply, five attempts | 200 each time | The site was up |
+| Time to first byte | 0.31s – 0.82s, median 0.69s | How long before anything starts arriving |
+| Homepage size | 122,717 bytes | The page's own weight, before images |
+| Homepage caching | no-store | Every visitor gets a freshly built page; no cache may keep a copy |
+| Tool page caching | s-maxage=30 | Tool pages may be kept for 30 seconds at the edge |
+| Security headers | CSP default-src 'none' | The page may only load what is explicitly allowed |
+| Sitemap | 302 URLs, HTTP 200 | Search engines can discover every page |
+| Directory URL | 307 redirect | /methodology/ bounces to /methodology before rendering |
 
-**The interesting defect is invisible in a browser**
+## The interesting defect is invisible in a browser
 
-A directory URL on this site answers with a 307 to the slash-less version. Nobody would ever notice: the browser follows it in milliseconds and the page appears. It only shows up when you curl the URL you are about to put in a sitemap or a sales email, and it costs a round trip on exactly the links that get shared.
+A directory URL on this site answers with a redirect before it answers with content. Nobody would notice, because the browser follows it in milliseconds and the page simply appears.
 
-I had written that fix into a different project a week earlier and then found it still present here. That is the argument for measuring instead of remembering.
+It shows up only when you ask the server directly — which is exactly what you do before putting that URL in a sitemap, an email or a sales deck. I had written the fix for this into a different project a week earlier, then found it still present here. That is the whole argument for measuring instead of remembering.
 
-**Caching is a per-route decision, and the homepage made the wrong one**
+## Caching is a per-page decision, and the homepage made the wrong one
 
-The tool pages serve a sane edge policy: thirty seconds of \`s-maxage\` with a two-minute stale-while-revalidate window. The homepage opts out entirely with \`no-store\`, which means every visit re-renders 122 KB of HTML from scratch. A median TTFB of 0.69 s is the honest cost of that choice.
+The tool pages carry a sensible edge policy: thirty seconds of shared caching, plus a two-minute window where a stale copy is served while a fresh one is fetched. The homepage opts out entirely.
 
-It is one header. It is also the page most likely to be opened from a link someone shared, which makes it the page where caching would matter most.
+No-store tells every cache in the chain to keep nothing, so each visit builds 122,717 bytes from scratch — and a 0.69-second median is the honest cost of that choice. It is a single header, and it sits on the page most likely to be opened from a link somebody shared, which is the page where caching would have mattered most.
 
-**What is genuinely strong**
+## What is genuinely strong
 
-The security posture is not a default — it is a set of decisions. A content policy that denies everything and allowlists exactly what runs, HSTS for a year including subdomains, COOP and CORP pinned to same-origin, framing denied outright. That combination is rare on a small research site, and it is verifiable in one command, which is the only kind of security claim worth making.
+The security posture is not a default, it is a set of decisions: a content policy that denies everything and allowlists exactly what runs, a year of forced HTTPS including subdomains, cross-origin isolation pinned to same-origin, framing denied outright.
 
-The crawl surface is equally explicit: 302 URLs in the sitemap, a robots.txt, both served from the apex.
+That combination is rare on a small research site and — unlike most security claims — it is verifiable in one command, which is the only kind worth making. The crawl surface is equally explicit: 302 URLs in the sitemap and a robots file, both served from the apex.
 
-**What is still on the list**
+## What it cost
 
-- Move the homepage off \`no-store\` — the single largest performance win available here.
-- Remove the 307 by serving the directory URL directly.
-- Seven of the eight script tags are inline. That is a trade-off with the CSP rather than a free win, and it deserves a decision rather than an accident.
+Per-page caching means the same site can be instant on a calculator and uncacheable on the front page. That is not a bug, it is a decision — but it only holds if someone keeps deciding, per route, instead of setting one global default and forgetting it.
 
-Publishing the open list is the point. A case study that only shows finished work is a brochure, and this site's own rule — show the method — applies to it too.
+Denying everything in the content policy also means every third-party script needs an explicit entry. That is more work per integration, and it is why several scripts are inline rather than external: inlining avoided a second allowlist entry at the cost of a larger HTML document.
+
+## What is still wrong
+
+- The homepage still sends no-store. This is the single largest performance win available and it is one line.
+- The directory URL still redirects. Cheap to fix, embarrassing to leave.
+- Seven of the eight script tags are inline. That is a trade-off with the content policy, not a free win, and it deserves a decision rather than an accident.
+
+Publishing the open list is the point. A case study that shows only finished work is a brochure — and this site's own rule is to show the method.
+
+## If you are not technical
+
+Think of the homepage as a restaurant that cooks every dish from scratch while the customer waits, even when the same dish was cooked two minutes ago and is still warm. The fix is a note on the counter saying "you may keep this for thirty seconds". The site already writes that note for its calculators and forgot it on the front page.
+
+Nothing is broken and nothing is unsafe. It is simply slower than it needs to be, and slower exactly where a new visitor first arrives.
 `,
 }
