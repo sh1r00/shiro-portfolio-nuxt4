@@ -39,7 +39,7 @@ function closeMobile() {
       <div class="flex items-center justify-between h-16">
         <!-- Logo -->
         <NuxtLink to="/" class="site-brand flex shrink-0 items-center gap-2 font-bold text-xl text-[var(--md-sys-color-on-surface)] hover:text-[var(--md-sys-color-primary)] transition-colors">
-          <AIcon name="auto_awesome" size="md" />
+          <img src="/mark.svg" alt="" width="28" height="28" class="rounded-full shrink-0" aria-hidden="true">
           <span class="bg-gradient-to-r from-[var(--md-sys-color-primary)] to-[var(--md-sys-color-tertiary)] bg-clip-text text-transparent">shiro</span>
         </NuxtLink>
 
