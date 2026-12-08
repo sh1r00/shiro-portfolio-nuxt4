@@ -133,3 +133,28 @@ framing) — 24 characters. Line is now 1998. **Every new prerendered page now s
 Real fix when it bites again: serve HTML through the Worker (`assets.run_worker_first`) so CSP uses a
 runtime nonce and no hash list is needed. Note: `https:` must stay in font-src/style-src — the site loads
 Google Fonts; removing it broke Inter and Material Symbols in production.
+
+## 11. Federated analytics: every live site reports into the portfolio
+
+The portfolio already collects and displays its own analytics in `/admin`. Every other live site in the
+portfolio should report its numbers to the same place, so one dashboard answers "how is the estate doing"
+instead of eight.
+
+**Endpoint (each site)** — `POST /api/analytics/report` on every project, sending a daily summary:
+site origin, date, pageviews, unique visitors (consented vs anonymous), top 10 paths, top referrers,
+countries, device split, and Web Vitals aggregates. Authenticated with a per-site shared secret
+(`ANALYTICS_REPORT_KEY`), so a leaked key is revocable per site rather than globally.
+
+**Ingest (this site)** — `POST /api/analytics/ingest`, storing rows tagged by site. The **site name is
+derived programmatically** from the reporting origin (strip scheme and `www.`, humanise the host) — never
+typed by hand, so adding a ninth project needs no code change.
+
+**Admin** — the analytics section gains a sub-tab per reporting site, plus the portfolio's own tab. With
+zero external reporters it stays a single page, exactly as it is today, so the feature is invisible until
+it has something to show.
+
+**Open questions to settle before building:**
+- Push (each site cron-posts) vs pull (portfolio fetches on demand)? Push survives a site being down; pull
+  gives live numbers. Current lean: push daily, pull for the on-demand refresh.
+- Where do rows expire? Raw daily summaries are small; keep indefinitely, aggregate per month after a year.
+- Does a stale report show as stale? It must — a dashboard showing last week's number as today's is a lie.

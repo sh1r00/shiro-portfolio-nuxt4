@@ -25,32 +25,42 @@ export const caseStudies: CaseStudy[] = [
     host: 'marketing-gen.pages.dev',
     stack: 'Nuxt 4 · Hapi.js · MongoDB · OpenAI · Google Ads · Stripe · Brevo · Sentry',
     summary:
-      'An AI marketing campaign generator that carries one idea through keyword research → audience personas → content → an editable campaign, monetized pay-per-run with credits.',
+      'An AI campaign generator that carries one idea through keyword research, personas and an editable campaign, paid per run in credits. The front end is fast — 0.153s to first byte, 521ms interactive — and the page still weighs 5.6 MB, because 94% of it is one icon font.',
     baseStart:
-      'Started as a client-rendered SPA on Netlify with a Hapi.js backend, a MongoDB Atlas store, and a pay-per-generation credit model. The first milestone was a working research→content pipeline with Stripe credit packs.',
+      'Measured against the live site and its API on 2026-12-08: five server timings, a real browser pass for weight and layout shift, both sitemaps, and a deliberately cold first request to the API.',
     weaknesses: [
-      'Weak homepage meta description ("AI-powered marketing campaign generator" — 13 generic words).',
-      'No hreflang cross-linking across en/es/am locales (Google saw three duplicate sites).',
-      'Auth pages (login/signup/forgot-password) were indexed and in the sitemap.',
-      'No OG image; Google Fonts CDN was render-blocking.',
-      'Fabricated trust stats/team/email on About + Legal pages.',
+      'A single icon font accounts for 5,272 KB of the 5,609 KB page — 94% of the download, to render about fifteen symbols.',
+      'The API takes 42.8 seconds to answer the first request after sitting idle, then 0.63 seconds.',
+      'No content security policy and no forced-HTTPS header on the response.',
+      'No first-party analytics on the marketing pages, so the conversion rate is unknown rather than measured.',
     ],
     fixes: [
-      'Rewrote the homepage description in all 3 locales (~150 chars, value-prop + CTA).',
-      'Added i18n `baseUrl` + locale `language`/`iso` + `useLocaleHead({ seo: true })`.',
-      '`robots: false` on auth routes; self-hosted fonts; SoftwareApplication/BreadcrumbList JSON-LD.',
-      'Flagged placeholder content via `contentFlags` + admin-dashboard banner.',
+      'Front end is genuinely quick: 0.153s median time to first byte, 521ms to interactive, content server-rendered.',
+      'Internationalisation is complete and correct: x-default, en, es and am declared, with per-language sitemaps of 13, 7 and 7 URLs.',
+      'Layout stability is good — CLS 0.0191 — and with no images there is no alt-text debt.',
     ],
     problems: [
-      { problem: 'hreflang links silently missing', fix: 'config fix alone was not enough — also merged `useLocaleHead({ seo:true })` in `app.vue`.' },
-      { problem: '5.4 MB self-hosted icon font blew past Workbox 2 MiB limit', fix: 'raised `workbox.maximumFileSizeToCacheInBytes` to 6 MiB.' },
-      { problem: '500 on every prerendered route after adding a plugin', fix: 'manual Pinia plugin sorts alphabetically — added `dependsOn: [\'pinia\']`.' },
-      { problem: '`Cannot find module bcryptjs` on Render', fix: 'moved backend deps into the `hapi-server` sub-package + `.npmrc` + `.node-version`.' },
-      { problem: 'Infinite redirect crash on `/es/` `/am/`', fix: '`detectBrowserLanguage: false` + removed `/es→/es/` redirect routeRules.' },
+      {
+        problem: 'The full icon family was shipped so the browser downloads thousands of glyphs to render a handful.',
+        fix: 'Subset the font to the icons the UI references with pyftsubset, or move the marketing pages to inline SVG.',
+      },
+      {
+        problem: 'The first request of the day hits a sleeping API and waits 42.8 seconds.',
+        fix: 'A warm-up state that says what is happening, or an always-on instance once traffic justifies it — never a bare spinner.',
+      },
+      {
+        problem: 'Two hops are advertised rather than canonical: /sitemap.xml 307s to /sitemap_index.xml, /login 308s to /login/.',
+        fix: 'Serve the canonical form directly; robots already points at the index, so discovery is not broken.',
+      },
+      {
+        problem: 'Earlier, the font exceeded the service worker cache limit and the limit was raised.',
+        fix: 'That stopped the failure without reducing the download — the measurement above is the bill. Subset instead of accommodating.',
+      },
     ],
     lessons: [
-      'The expensive bugs are the silent ones — verify output with counts (`grep -c`), not presence checks.',
-      '`ssr: false` is one-way: opt app routes out, never content routes in.',
+      'A green build and a fast server say nothing about page weight: this page answers in 0.153s and still costs five megabytes.',
+      'Raising a limit to stop an error moves the cost to the visitor, where nothing fails and nobody notices.',
+      'Measure the first request after idle. Cold starts live in exactly the gap between "it works for me" and "it works for the customer".',
     ],
   },
   {
