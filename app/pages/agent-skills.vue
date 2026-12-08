@@ -55,6 +55,15 @@ useHead(() => ({
       </dl>
     </header>
 
+    <section class="packs-why">
+      <h2>{{ t('agentSkills.why.title') }}</h2>
+      <p>{{ t('agentSkills.why.body') }}</p>
+      <AButton v-if="soon" :href="`mailto:${catalogue.inquiryEmail}?subject=${encodeURIComponent('Agent skills — question')}`" variant="outlined" size="md">
+        {{ t('agentSkills.ctaPack') }}
+      </AButton>
+      <AButton v-else :href="href" variant="filled" size="md">{{ t('agentSkills.ctaBuy') }}</AButton>
+    </section>
+
     <section class="packs-grid-wrap" aria-labelledby="packs-list">
       <h2 id="packs-list" class="packs-h2">{{ t('agentSkills.title') }}</h2>
       <div class="packs-grid">
@@ -80,15 +89,6 @@ useHead(() => ({
           <p>{{ t(`agentSkills.${step.body}`) }}</p>
         </li>
       </ol>
-    </section>
-
-    <section class="packs-why">
-      <h2>{{ t('agentSkills.why.title') }}</h2>
-      <p>{{ t('agentSkills.why.body') }}</p>
-      <AButton v-if="soon" :href="`mailto:${catalogue.inquiryEmail}?subject=${encodeURIComponent('Agent skills — question')}`" variant="outlined" size="md">
-        {{ t('agentSkills.ctaPack') }}
-      </AButton>
-      <AButton v-else :href="href" variant="filled" size="md">{{ t('agentSkills.ctaBuy') }}</AButton>
     </section>
 
     <section class="packs-inquiry">
@@ -241,9 +241,8 @@ useHead(() => ({
 }
 
 .packs-why {
-  margin-top: 4.5rem;
-  padding-top: 2.5rem;
-  border-top: 1px solid var(--md-sys-color-outline-variant);
+  /* sits directly under the hero now: the argument comes before the catalogue */
+  padding-top: 0;
 }
 
 .packs-why h2 {
