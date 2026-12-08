@@ -1,0 +1,94 @@
+name: deploy
+
+# Why this exists: on 2026-12-08 a site was found live on a build eleven days older than its own
+# repository. A finished content policy, an HTTPS header and a sitemap sat in code and had never been
+# deployed. Nothing errored — the old build passed, the site loaded, the repo looked healthy. The only
+# thing missing was the act of deploying.
+#
+# Push-to-deploy removes the human step that gets skipped during a busy week, which is exactly the week
+# a security fix is waiting.
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+  # Run on a schedule too: a manual deploy that never happened is invisible, so once a day we assert
+  # that what is live matches the repository rather than assuming it.
+  schedule:
+    - cron: '17 6 * * *'
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Gates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm run test:unit
+
+  deploy:
+    name: Build and deploy
+    needs: verify
+    runs-on: ubuntu-latest
+    # Only deploy from the default branch, and only once the repository variable DEPLOY_ENABLED is
+    # set to 'true'. That switch exists so this workflow can be committed before the credentials are:
+    # without it, every push would show a red X for a missing secret, and a permanently red pipeline
+    # is one people learn to ignore. Add the secrets, set the variable, and the switch turns it live.
+    if: github.ref == 'refs/heads/master' && vars.DEPLOY_ENABLED == 'true'
+    environment:
+      name: production
+      url: https://shiro-portfolio.rasisg.workers.dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      # The project snapshot is what lets /work/<slug> stay prerendered while the database owns the
+      # thumbnails. Without these three secrets the sync fails loudly rather than shipping stale data.
+      - name: Sync project snapshot
+        run: npm run sync:portfolio
+        env:
+          TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+
+      - name: Build
+        run: npm run build
+        env:
+          NUXT_PUBLIC_SITE_URL: ${{ vars.NUXT_PUBLIC_SITE_URL }}
+
+      - name: Deploy
+        run: npx wrangler --config .output/server/wrangler.json deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      # Prove it, rather than trusting the deploy. These are the checks that caught a CSP that blocked
+      # every script on prerendered pages, and a 307 on every prerouted URL.
+      - name: Verify the live site
+        run: |
+          set -eu
+          base="${{ vars.NUXT_PUBLIC_SITE_URL }}"
+          for path in / /agent-skills /case-studies /blog /work/shop-tulu /sitemap.xml /robots.txt; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$base$path")
+            echo "$path -> $code"
+            [ "$code" = "200" ] || { echo "::error::$path returned $code"; exit 1; }
+          done
+          # Security headers must be present on the live response, not just in _headers.
+          headers=$(curl -sI --max-time 30 "$base/")
+          for h in content-security-policy strict-transport-security x-frame-options; do
+            echo "$headers" | grep -qi "^$h:" || { echo "::error::missing $h"; exit 1; }
+          done

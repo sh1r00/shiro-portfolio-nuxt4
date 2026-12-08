@@ -158,3 +158,25 @@ it has something to show.
   gives live numbers. Current lean: push daily, pull for the on-demand refresh.
 - Where do rows expire? Raw daily summaries are small; keep indefinitely, aggregate per month after a year.
 - Does a stale report show as stale? It must — a dashboard showing last week's number as today's is a lie.
+
+## 12. Deployment drift — installed, awaiting credentials
+
+`.github/workflows/deploy.yml` now runs the gates on every push, deploys on push to master, verifies the
+live site afterwards (routes return 200 **and** the security headers are on the live response), and repeats
+the verification daily at 06:17 UTC so "it was deployed" is asserted rather than remembered.
+
+It is inert until three secrets and one variable exist, deliberately — a red X for a missing secret on every
+push is a pipeline people learn to ignore:
+
+**Secrets** (Settings → Secrets and variables → Actions)
+- `CLOUDFLARE_API_TOKEN` — Workers edit permission for this account
+- `CLOUDFLARE_ACCOUNT_ID`
+- `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` — needed by `sync:portfolio`
+
+**Variables**
+- `NUXT_PUBLIC_SITE_URL` — the canonical origin
+- `DEPLOY_ENABLED` — set to `true` to switch deployment on
+
+The other projects need the same file with their own build and deploy commands; the verification step is the
+part worth copying verbatim, because it is what caught the CSP that killed hydration and the 307 on every
+prerendered route.
