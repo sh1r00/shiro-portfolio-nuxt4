@@ -23,7 +23,10 @@ const snapshot = JSON.parse(readFileSync(resolve(ROOT, 'app/data/portfolio.snaps
 const live = snapshot.items.filter((i) => i.kind === 'live')
 
 const browser = await chromium.launch({ channel: 'chrome' })
-const page = await browser.newPage({ viewport: VIEWPORT })
+// Animations wreck an average hash: the same page 10 minutes apart can read as 28 bits different.
+// Reduced motion plus an animation kill-switch makes the comparison about layout and content.
+const context = await browser.newContext({ viewport: VIEWPORT, reducedMotion: 'reduce' })
+const page = await context.newPage()
 
 /** Hash both images inside the page: no PNG decoder needed. */
 async function compare(localDataUrl, remoteDataUrl) {
@@ -72,9 +75,12 @@ for (const project of live) {
 
   let distance = null
   try {
-    const other = await browser.newPage({ viewport: VIEWPORT })
-    await other.goto(project.url, { waitUntil: 'domcontentloaded', timeout: 30000 })
-    await other.waitForTimeout(1500)
+    const other = await context.newPage()
+    await other.goto(project.url, { waitUntil: 'networkidle', timeout: 30000 }).catch(() => {})
+    await other.addStyleTag({
+      content: '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}',
+    })
+    await other.waitForTimeout(1200)
     const liveShot = await other.screenshot({ fullPage: false })
     await other.close()
     distance = await compare(toDataUrl(readFileSync(file)), toDataUrl(liveShot))
