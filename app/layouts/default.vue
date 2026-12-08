@@ -22,7 +22,12 @@ onMounted(() => {
 
     <OFooter />
 
-    <!-- Consent sits outside <main> so it never interrupts the document flow a screen reader reads -->
-    <OConsentBanner />
+    <!-- Consent sits outside <main> so it never interrupts the document flow a screen reader reads.
+         ClientOnly is required, not cosmetic: the banner's visibility depends on a cookie the server
+         cannot see during prerender, and rendering it in one place only is what stops Vue reporting a
+         hydration mismatch. -->
+    <ClientOnly>
+      <OConsentBanner />
+    </ClientOnly>
   </div>
 </template>
