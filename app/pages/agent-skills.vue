@@ -17,7 +17,24 @@ const steps = [
   { key: 'step3', title: 'how.step3.t', body: 'how.step3.d' },
 ]
 
+// ItemList, not Product: there is no purchasable URL yet, and claiming `offers`/`availability` we
+// cannot honour is the same lie as the disabled button this page used to have.
+const itemListSchema = computed(() => ({
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: t('agentSkills.title'),
+  numberOfItems: items.length,
+  itemListElement: items.map((item, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: item.title,
+    description: item.blurb,
+    url: `${siteUrl}${locale.value === 'en' ? '' : '/' + locale.value}/agent-skills#${item.slug}`,
+  })),
+}))
+
 useHead(() => ({
+  script: [{ type: 'application/ld+json', innerHTML: JSON.stringify(itemListSchema.value) }],
   title: `${t('agentSkills.landing.kicker')} — shiro`,
   meta: [
     { name: 'description', content: t('agentSkills.subtitle') },

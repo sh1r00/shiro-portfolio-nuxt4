@@ -5,7 +5,19 @@ const siteUrl = useRuntimeConfig().public.siteUrl
 const TITLE = 'shiro — where style meets function'
 const DESCRIPTION = 'Full-stack web development portfolio — Nuxt 4, Vue 3, M3 Design, production apps and ready-to-use templates'
 
+// Structured data: who this site belongs to. No `knowsAbout` list — that copy already exists in the
+// skills section, and a second hand-maintained copy would drift.
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'shiro',
+  url: `${siteUrl}/`,
+  jobTitle: 'Full-stack developer',
+  sameAs: ['https://github.com/sh1r00'],
+}
+
 useHead(() => ({
+  script: [{ type: 'application/ld+json', innerHTML: JSON.stringify(personSchema) }],
   title: TITLE,
   meta: [
     { name: 'description', content: DESCRIPTION },
