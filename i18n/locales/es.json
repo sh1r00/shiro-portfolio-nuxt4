@@ -188,7 +188,9 @@
       "submit": "Redactar correo",
       "hint": "Abre tu cliente de correo: no se envía nada automáticamente.",
       "invalid": "Añade tu nombre y un par de frases sobre lo que necesitas."
-    }
+    },
+    "bridge": "Estas son las puertas y barridos que corrieron sobre los proyectos de arriba.",
+    "excerptCaption": "Así se ve una puerta de verdad — de {pack}"
   },
   "common": {
     "viewMore": "Ver más",

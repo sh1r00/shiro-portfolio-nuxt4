@@ -188,7 +188,9 @@
       "submit": "Compose email",
       "hint": "Opens your mail client — no message is sent automatically.",
       "invalid": "Please add your name and a sentence or two about what you need."
-    }
+    },
+    "bridge": "These are the gates and sweeps that ran on the projects above.",
+    "excerptCaption": "What a gate actually looks like — from {pack}"
   },
   "common": {
     "viewMore": "View more",

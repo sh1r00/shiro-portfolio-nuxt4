@@ -72,6 +72,11 @@ useHead(() => ({
       </dl>
     </header>
 
+    <section class="packs-excerpt">
+      <h2 class="packs-h2">{{ t('agentSkills.excerptCaption', { pack: catalogue.excerpt.packTitle }) }}</h2>
+      <pre class="packs-pre">{{ catalogue.excerpt.text }}</pre>
+    </section>
+
     <section class="packs-why">
       <h2>{{ t('agentSkills.why.title') }}</h2>
       <p>{{ t('agentSkills.why.body') }}</p>
@@ -83,6 +88,10 @@ useHead(() => ({
 
     <section class="packs-grid-wrap" aria-labelledby="packs-list">
       <h2 id="packs-list" class="packs-h2">{{ t('agentSkills.title') }}</h2>
+      <p class="packs-bridge">
+        {{ t('agentSkills.bridge') }}
+        <NuxtLink to="/#works" class="packs-bridge-link">{{ t('works.live_projects') }} ↓</NuxtLink>
+      </p>
       <div class="packs-grid">
         <MAgentSkillCard
           v-for="item in items"
@@ -260,6 +269,46 @@ useHead(() => ({
 .packs-why {
   /* sits directly under the hero now: the argument comes before the catalogue */
   padding-top: 0;
+}
+
+.packs-bridge {
+  max-width: 40rem;
+  margin: -0.5rem 0 1.25rem;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.packs-bridge-link {
+  display: inline-flex;
+  min-height: 1.5rem;
+  align-items: center;
+  color: var(--md-sys-color-primary);
+  font-weight: 700;
+}
+
+.packs-bridge-link:hover {
+  text-decoration: underline;
+}
+
+.packs-excerpt {
+  max-width: 72rem;
+  margin: 4.5rem auto 0;
+  padding: 0 1.25rem;
+}
+
+.packs-pre {
+  overflow-x: auto;
+  margin: 0;
+  padding: 1.25rem 1.35rem;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 1rem;
+  background: var(--md-sys-color-surface-container-low);
+  color: var(--md-sys-color-on-surface);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8rem;
+  line-height: 1.65;
+  tab-size: 2;
 }
 
 .packs-why h2 {

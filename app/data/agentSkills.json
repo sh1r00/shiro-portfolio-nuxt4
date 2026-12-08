@@ -149,5 +149,10 @@
       "featured": false
     }
   ],
-  "inquiryEmail": "joedoe98210@gmail.com"
+  "inquiryEmail": "joedoe98210@gmail.com",
+  "excerpt": {
+    "packSlug": "verification-gates",
+    "packTitle": "Verification Gates",
+    "text": "Every gate gets both fixtures:\n\n  violated   smallest input that breaks the invariant  ->  exit 1, names the offender\n  clean      the same shape, valid                    ->  exit 0\n\nBoth are load-bearing. A gate that always passes is caught by the\nviolated case; a gate hardcoded to exit 1 is caught only by the\nclean case. Ship both or you have tested half a gate.\n\nAssert the message, not just the exit code:\n  expect(output).toContain('content/guides/a.md')\n\nA gate that fails for the wrong reason passes an exit-code-only test."
+  }
 }
