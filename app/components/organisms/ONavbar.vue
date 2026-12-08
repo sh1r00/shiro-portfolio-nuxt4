@@ -8,14 +8,17 @@ interface NavItem {
   to?: string
 }
 
+// Section links are ABSOLUTE (`/#works`, not `#works`). A relative href on /work/shop-tulu resolves to
+// /work/shop-tulu#works — a link that goes nowhere — which is why the nav felt dead away from home.
+// On the homepage the same URLs are no-ops that just scroll, so one form serves both cases.
 const navItems: NavItem[] = [
-  { key: 'home', href: '#home' },
-  { key: 'works', href: '#works' },
-  { key: 'screenshots', href: '#screenshots' },
-  { key: 'skills', href: '#skills' },
+  { key: 'home', to: '/#home' },
+  { key: 'works', to: '/#works' },
+  { key: 'screenshots', to: '/#screenshots' },
+  { key: 'skills', to: '/#skills' },
   { key: 'agentSkills', to: '/agent-skills' },
   { key: 'blog', to: '/blog' },
-  { key: 'contact', href: '#contact' },
+  { key: 'contact', to: '/#contact' },
 ]
 
 const mobileOpen = ref(false)
