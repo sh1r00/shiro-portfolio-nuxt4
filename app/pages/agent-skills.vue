@@ -65,6 +65,7 @@ useHead(() => ({
           :href="href"
           :soon="soon"
           :featured="item.featured"
+          :email="catalogue.inquiryEmail"
         />
       </div>
       <p class="packs-note">{{ t('agentSkills.note') }}</p>
@@ -84,8 +85,14 @@ useHead(() => ({
     <section class="packs-why">
       <h2>{{ t('agentSkills.why.title') }}</h2>
       <p>{{ t('agentSkills.why.body') }}</p>
-      <AButton v-if="soon" variant="outlined" size="md" disabled>{{ t('agentSkills.soon') }}</AButton>
+      <AButton v-if="soon" :href="`mailto:${catalogue.inquiryEmail}?subject=${encodeURIComponent('Agent skills — question')}`" variant="outlined" size="md">
+        {{ t('agentSkills.ctaPack') }}
+      </AButton>
       <AButton v-else :href="href" variant="filled" size="md">{{ t('agentSkills.ctaBuy') }}</AButton>
+    </section>
+
+    <section class="packs-inquiry">
+      <MInquiryForm :email="catalogue.inquiryEmail" />
     </section>
   </div>
 </template>
@@ -223,6 +230,12 @@ useHead(() => ({
   color: var(--md-sys-color-on-surface-variant);
   font-size: 0.86rem;
   line-height: 1.6;
+}
+
+.packs-inquiry {
+  max-width: 72rem;
+  margin: 4.5rem auto 0;
+  padding: 0 1.25rem;
 }
 
 .packs-why {

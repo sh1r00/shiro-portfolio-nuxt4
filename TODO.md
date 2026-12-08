@@ -75,3 +75,24 @@ handles headings, paragraphs, code, bold, links, and lists). The long-form bodie
 therefore contain **no** image markdown to avoid broken `<img>` references. If images
 are wanted in the bodies, extend the renderer with an `<img>` branch first, then add
 real `public/img/*.png` paths.
+
+## 6. Notify-me capture on /agent-skills (blocked on payments)
+
+The pack CTA currently composes a mailto ("Email me about this pack"). When the Agensi listing — or
+any real checkout — goes live, replace it with a **notify-me field** that stores an address. That
+needs two things that do not exist yet:
+
+- a real `marketplaceUrl` in `app/data/agentSkills.json` (it is `"#"` today; the card renders a
+  mailto while it stays that way), and
+- somewhere to keep addresses: a Nitro route + KV/D1, or an existing form service. Not built, because
+  an address with nowhere to go is worse than asking for an email.
+
+Decided 2026-12-07: enquiry form ships now as mailto-compose to joedoe98210@gmail.com; notify-me waits
+for payments.
+
+## 7. Prerender the locale variants
+
+T8 prerenders English only (`/agent-skills`, `/blog`, 7 posts). `/es/**` and `/am/**` still render per
+request. Add them once the English set is proven in production, and revisit `/` — it is excluded
+because the works grid is DB-driven (`useWorks()` → `useFetch('/api/works')`), so prerendering it
+would freeze the project list at build time.

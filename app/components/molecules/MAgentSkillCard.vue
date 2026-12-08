@@ -10,12 +10,20 @@ export interface AgentSkill {
   featured?: boolean
 }
 
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   item: AgentSkill
   href?: string
   soon?: boolean
   featured?: boolean
-}>(), { href: '#', soon: true, featured: false })
+  email?: string
+}>(), { href: '#', soon: true, featured: false, email: '' })
+
+// While the store URL is a placeholder the honest action is not "buy" — it is "ask me about it".
+// Same mailto plumbing as the enquiry form, with the pack name in the subject.
+const packMailto = computed(() => {
+  const subject = encodeURIComponent(`Question about ${props.item.title}`)
+  return `mailto:${props.email}?subject=${subject}`
+})
 </script>
 
 <template>
@@ -37,7 +45,7 @@ withDefaults(defineProps<{
     </ul>
 
     <footer class="pack-foot">
-      <span v-if="soon" class="pack-soon">{{ $t('agentSkills.soon') }}</span>
+      <a v-if="soon" :href="packMailto" class="pack-link">{{ $t('agentSkills.ctaPack') }}</a>
       <a v-else :href="href" target="_blank" rel="noopener noreferrer" class="pack-link">
         {{ $t('agentSkills.ctaBuy') }} <span aria-hidden="true">→</span>
       </a>

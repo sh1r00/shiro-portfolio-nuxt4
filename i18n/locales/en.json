@@ -169,6 +169,21 @@
     "why": {
       "title": "Why buy a skill instead of a prompt",
       "body": "A prompt tells an agent what to do once. A skill is loaded every time the situation appears, carries the files it needs, and fails loudly when the rule is broken — which is the difference between advice and a gate."
+    },
+    "ctaPack": "Email me about this pack",
+    "inquiry": {
+      "title": "Need this built for you?",
+      "subtitle": "Tell me what you are trying to ship. This opens your mail app with the details filled in — nothing is sent until you send it.",
+      "name": "Your name",
+      "namePlaceholder": "Ada Lovelace",
+      "email": "Email",
+      "goal": "What do you need?",
+      "goalPlaceholder": "The site, the constraint, the deadline — a few sentences is plenty.",
+      "budget": "Budget (optional)",
+      "budgetPlaceholder": "€2–5k, or “not sure yet”",
+      "submit": "Compose email",
+      "hint": "Opens your mail client — no message is sent automatically.",
+      "invalid": "Please add your name and a sentence or two about what you need."
     }
   }
 }

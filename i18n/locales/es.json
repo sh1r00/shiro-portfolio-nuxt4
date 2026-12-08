@@ -169,6 +169,21 @@
     "why": {
       "title": "Por qué comprar una skill y no un prompt",
       "body": "Un prompt le dice a un agente qué hacer una vez. Una skill se carga cada vez que aparece la situación, lleva los archivos que necesita y falla en voz alta cuando se rompe la regla."
+    },
+    "ctaPack": "Escríbeme sobre este pack",
+    "inquiry": {
+      "title": "¿Necesitas que lo construya?",
+      "subtitle": "Cuéntame qué quieres lanzar. Esto abre tu correo con los datos ya escritos: no se envía nada hasta que pulses enviar.",
+      "name": "Tu nombre",
+      "namePlaceholder": "Ada Lovelace",
+      "email": "Correo",
+      "goal": "¿Qué necesitas?",
+      "goalPlaceholder": "El sitio, la restricción, la fecha: unas frases bastan.",
+      "budget": "Presupuesto (opcional)",
+      "budgetPlaceholder": "2–5k €, o «aún no lo sé»",
+      "submit": "Redactar correo",
+      "hint": "Abre tu cliente de correo: no se envía nada automáticamente.",
+      "invalid": "Añade tu nombre y un par de frases sobre lo que necesitas."
     }
   }
 }

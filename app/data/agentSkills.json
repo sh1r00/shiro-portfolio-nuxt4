@@ -10,7 +10,11 @@
       "price": "Free",
       "priceValue": 0,
       "blurb": "Turn “works on my machine” into one command that passes or names what broke — and prove each gate can fail.",
-      "tags": ["CI", "testing", "release"],
+      "tags": [
+        "CI",
+        "testing",
+        "release"
+      ],
       "ships": "gate scripts + 35 references",
       "featured": true
     },
@@ -20,7 +24,10 @@
       "price": "Free",
       "priceValue": 0,
       "blurb": "The folder contract and validator that get a skill listing through marketplace review.",
-      "tags": ["packaging", "marketplace"],
+      "tags": [
+        "packaging",
+        "marketplace"
+      ],
       "ships": "check-listing.mjs validator",
       "featured": false
     },
@@ -30,7 +37,10 @@
       "price": "$5",
       "priceValue": 5,
       "blurb": "Write locale files without silently overwriting live translations — a safe writer and a drift checker.",
-      "tags": ["i18n", "Vue"],
+      "tags": [
+        "i18n",
+        "Vue"
+      ],
       "ships": "i18n-set.mjs + drift checker",
       "featured": false
     },
@@ -40,7 +50,10 @@
       "price": "$9",
       "priceValue": 9,
       "blurb": "Write code and shell a secret scanner will not mangle — and tell on-disk corruption from display-only redaction.",
-      "tags": ["secrets", "CI"],
+      "tags": [
+        "secrets",
+        "CI"
+      ],
       "ships": "guidance + detection rules",
       "featured": false
     },
@@ -50,7 +63,10 @@
       "price": "$9",
       "priceValue": 9,
       "blurb": "Measure whether a site can convert — above-the-fold action, CTA density, type sizes and form friction, in a real browser.",
-      "tags": ["conversion", "audit"],
+      "tags": [
+        "conversion",
+        "audit"
+      ],
       "ships": "measurement script",
       "featured": true
     },
@@ -60,7 +76,10 @@
       "price": "$9",
       "priceValue": 9,
       "blurb": "Embed a new page without leaving orphans: dead links, missing canonical and OG tags, unreachable routes.",
-      "tags": ["SEO", "release"],
+      "tags": [
+        "SEO",
+        "release"
+      ],
       "ships": "check-embeds.mjs",
       "featured": false
     },
@@ -70,7 +89,10 @@
       "price": "$9",
       "priceValue": 9,
       "blurb": "Separate hard launch blockers from post-launch work, with a verdict you can act on.",
-      "tags": ["launch", "review"],
+      "tags": [
+        "launch",
+        "review"
+      ],
       "ships": "blocker checklist",
       "featured": false
     },
@@ -80,7 +102,10 @@
       "price": "$15",
       "priceValue": 15,
       "blurb": "Take a Nuxt 4 SSR app to Lighthouse 90+ without regressing SEO or accessibility.",
-      "tags": ["Nuxt 4", "performance"],
+      "tags": [
+        "Nuxt 4",
+        "performance"
+      ],
       "ships": "audit + fix sequence",
       "featured": true
     },
@@ -90,7 +115,10 @@
       "price": "$19",
       "priceValue": 19,
       "blurb": "Deny-by-default hardening sized to the threat model — CSP, headers, rate limits and GDPR controls.",
-      "tags": ["security", "CSP"],
+      "tags": [
+        "security",
+        "CSP"
+      ],
       "ships": "checklist + 7 references",
       "featured": true
     },
@@ -100,7 +128,10 @@
       "price": "$19",
       "priceValue": 19,
       "blurb": "Sell subscriptions through a merchant of record: the checkout slot, the webhook contract, entitlement as a lookup.",
-      "tags": ["payments", "webhooks"],
+      "tags": [
+        "payments",
+        "webhooks"
+      ],
       "ships": "reference flows",
       "featured": false
     },
@@ -110,9 +141,13 @@
       "price": "$19",
       "priceValue": 19,
       "blurb": "Know what you can and cannot stop when agents clone a site — and measure whether your blocking actually works.",
-      "tags": ["bots", "content"],
+      "tags": [
+        "bots",
+        "content"
+      ],
       "ships": "probe-bots.mjs",
       "featured": false
     }
-  ]
+  ],
+  "inquiryEmail": "joedoe98210@gmail.com"
 }
