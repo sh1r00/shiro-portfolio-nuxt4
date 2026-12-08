@@ -3,6 +3,12 @@ import { caseStudies, caseStudyBySlug } from '~/data/caseStudies'
 import { caseStudyBodies } from '~/data/caseStudyBodies'
 import { renderMarkdown } from '~/utils/renderMarkdown'
 
+// validate() runs on navigation, so an unknown slug is a real 404 rather than a 200 whose body
+// happens to say "not found" (a soft 404 is worse than no page: crawlers index the error).
+definePageMeta({
+  validate: (route) => Boolean(caseStudyBySlug(String(route.params.slug))),
+})
+
 const route = useRoute()
 const cs = computed(() => caseStudyBySlug(String(route.params.slug)))
 const { locale } = useI18n()
@@ -108,12 +114,6 @@ const bodyHtml = computed(() => {
     </section>
   </div>
 
-  <div v-else class="cs-notfound">
-    <p class="cs-kicker">CASE STUDY</p>
-    <h1 class="cs-title">Not found</h1>
-    <p class="cs-subtitle">No case study matches that slug.</p>
-    <NuxtLink to="/#works" class="cs-back">← Back to works</NuxtLink>
-  </div>
 </template>
 
 <style scoped>
