@@ -185,5 +185,9 @@
       "hint": "Opens your mail client — no message is sent automatically.",
       "invalid": "Please add your name and a sentence or two about what you need."
     }
+  },
+  "common": {
+    "viewMore": "View more",
+    "showLess": "Show less"
   }
 }

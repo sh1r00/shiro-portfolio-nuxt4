@@ -17,16 +17,14 @@ const href = catalogue.marketplaceUrl
         <p class="agent-skills-sub">{{ t('agentSkills.subtitle') }}</p>
       </div>
 
-      <div class="agent-skills-grid">
-        <MAgentSkillCard
-          v-for="item in items"
-          :key="item.slug"
-          :item="item"
-          :href="href"
-          :soon="soon"
-          :featured="item.featured"
-        />
-      </div>
+      <MExpandableGrid :items="items" :featured-count="1" size="lg" key-field="slug">
+        <template #featured="{ item }">
+          <MAgentSkillCard :item="item" :href="href" :soon="soon" :featured="true" :email="catalogue.inquiryEmail" />
+        </template>
+        <template #item="{ item }">
+          <MAgentSkillCard :item="item" :href="href" :soon="soon" :email="catalogue.inquiryEmail" />
+        </template>
+      </MExpandableGrid>
 
       <div class="agent-skills-foot">
         <p class="agent-skills-note">{{ t('agentSkills.note') }}</p>
@@ -61,12 +59,6 @@ const href = catalogue.marketplaceUrl
   color: var(--md-sys-color-on-surface-variant);
   font-size: 1rem;
   line-height: 1.65;
-}
-
-.agent-skills-grid {
-  display: grid;
-  gap: 1rem;
-  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
 }
 
 .agent-skills-foot {

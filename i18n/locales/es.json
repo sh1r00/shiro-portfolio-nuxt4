@@ -185,5 +185,9 @@
       "hint": "Abre tu cliente de correo: no se envía nada automáticamente.",
       "invalid": "Añade tu nombre y un par de frases sobre lo que necesitas."
     }
+  },
+  "common": {
+    "viewMore": "Ver más",
+    "showLess": "Ver menos"
   }
 }

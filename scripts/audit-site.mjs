@@ -96,16 +96,17 @@ const measure = () => {
   // card widths per tier — the size hierarchy is a claim that needs a number
   const tierWidth = (sel) => { const el = document.querySelector(sel); return el ? Math.round(el.getBoundingClientRect().width) : null }
   out.tiers = {
-    showcaseCard: tierWidth('#agent-skills article'),
-    liveCard: tierWidth('#works .works-projects-grid .project-card'),
-    templateCard: tierWidth('#works .works-template-grid .project-card'),
+    showcaseCard: tierWidth('#agent-skills .tier-lg article'),
+    liveCard: tierWidth('#works .tier-md .project-card'),
+    templateCard: tierWidth('#works .tier-sm .project-card'),
   }
 
   // collapsed vs expanded counts per section (T4)
   out.featured = {
-    showcaseCollapsed: document.querySelectorAll('#agent-skills article').length,
-    liveCollapsed: document.querySelectorAll('#works .works-projects-grid .project-card').length,
-    templateCollapsed: document.querySelectorAll('#works .works-template-grid .project-card').length,
+    showcaseCollapsed: document.querySelectorAll('#agent-skills .tier-lg article').length,
+    liveCollapsed: document.querySelectorAll('#works .tier-md .project-card').length,
+    templateCollapsed: document.querySelectorAll('#works .tier-sm .project-card').length,
+    viewMoreButtons: document.querySelectorAll('.expandable-toggle').length,
   }
 
   const fold = window.innerHeight

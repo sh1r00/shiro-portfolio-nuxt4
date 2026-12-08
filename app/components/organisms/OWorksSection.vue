@@ -9,13 +9,16 @@ function isMarketingGenUrl(url: string) {
   }
 }
 
+// The highlighted project. YieldGrid first — it is the only live product with a paid tier and a written
+// methodology — then the marketing generator, then whatever is first. A preference list rather than a `featured`
+// column so promoting a different project is a one-line edit, not a migration.
+const FEATURED_PREFERENCE = ['yieldgridresearch.com', 'marketing-campaign-gen.netlify.app']
 const featuredProject = computed(() =>
-  live.value.find(project => isMarketingGenUrl(project.url)) || live.value[0],
+  live.value.find(p => FEATURED_PREFERENCE.some(u => p.url.includes(u))) || live.value[0],
 )
 const isMarketingGenFeatured = computed(() => featuredProject.value
   ? isMarketingGenUrl(featuredProject.value.url)
   : false)
-const otherProjects = computed(() => live.value.filter(project => project.id !== featuredProject.value?.id))
 </script>
 
 <template>
@@ -45,25 +48,26 @@ const otherProjects = computed(() => live.value.filter(project => project.id !==
           <p>{{ t('works.live_projects_desc') }}</p>
         </div>
 
-        <div v-if="featuredProject" class="works-projects-grid">
-          <MProjectCard
-            :key="featuredProject.id"
-            :title="featuredProject.title"
-            :url="featuredProject.url"
-            :thumbnail="featuredProject.thumbnail || undefined"
-            :is-live="true"
-            :featured="true"
-            :featured-site="isMarketingGenFeatured ? 'marketing-gen.pages.dev' : undefined"
-          />
-          <MProjectCard
-            v-for="project in otherProjects"
-            :key="project.id"
-            :title="project.title"
-            :url="project.url"
-            :thumbnail="project.thumbnail || undefined"
-            :is-live="true"
-          />
-        </div>
+        <MExpandableGrid v-if="live.length" :items="live" :featured-count="3" size="md" key-field="id">
+          <template #featured="{ item }">
+            <MProjectCard
+              :title="item.title"
+              :url="item.url"
+              :thumbnail="item.thumbnail || undefined"
+              :is-live="true"
+              :featured="item.id === featuredProject?.id"
+              :featured-site="isMarketingGenFeatured && item.id === featuredProject?.id ? 'marketing-gen.pages.dev' : undefined"
+            />
+          </template>
+          <template #item="{ item }">
+            <MProjectCard
+              :title="item.title"
+              :url="item.url"
+              :thumbnail="item.thumbnail || undefined"
+              :is-live="true"
+            />
+          </template>
+        </MExpandableGrid>
         <MProjectSpotlight />
       </div>
 
@@ -87,26 +91,20 @@ const otherProjects = computed(() => live.value.filter(project => project.id !==
         </div>
       </div>
 
-      <details class="works-templates">
-        <summary>
-          <span class="works-templates-summary">
-            <span class="works-templates-label">
-              <strong>{{ t('works.templates') }}</strong>
-              <small>{{ t('works.templates_desc') }} · {{ templates.length }}</small>
-            </span>
-            <span class="works-templates-toggle">{{ t('works.browse_templates') }} <span aria-hidden="true">↓</span></span>
-          </span>
-        </summary>
-        <div class="works-template-grid">
-          <MProjectCard
-            v-for="template in templates"
-            :key="template.id"
-            :title="template.title"
-            :url="template.url"
-            :thumbnail="template.thumbnail || undefined"
-          />
+      <div v-if="templates.length" class="works-templates">
+        <div class="works-subheading">
+          <h3>{{ t('works.templates') }}</h3>
+          <p>{{ t('works.templates_desc') }} · {{ templates.length }}</p>
         </div>
-      </details>
+        <MExpandableGrid :items="templates" :featured-count="5" size="sm" key-field="id">
+          <template #featured="{ item }">
+            <MProjectCard :title="item.title" :url="item.url" :thumbnail="item.thumbnail || undefined" />
+          </template>
+          <template #item="{ item }">
+            <MProjectCard :title="item.title" :url="item.url" :thumbnail="item.thumbnail || undefined" />
+          </template>
+        </MExpandableGrid>
+      </div>
     </div>
   </section>
 </template>
