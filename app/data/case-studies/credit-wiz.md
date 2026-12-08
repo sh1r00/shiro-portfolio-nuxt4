@@ -1,73 +1,63 @@
-Credit Wiz is a loan lead-gen frontend: a hero, a benefit list, and a third-party loan form, with a Nuxt/Leaflet locator for finding providers and `vue-i18n` on the content side. It is, in the truest sense, a site that lives or dies on one thing — whether the form actually submits and whether crawlers can find the pages.
+Credit Wiz is a personal-loan lead page: enter a amount, see the real cost of borrowing before you apply, and get matched. Technically it is the cleanest site in this portfolio — and it has no sitemap, which is the one thing that stops a clean site from being found.
 
-The stack is Nuxt with `@nuxt/content` for guides, `@nuxt/image` for media, Leaflet for the map, `vue-i18n` for localization, and `nuxt-security` + PWA for hardening. What it was missing, at the time, was `@nuxtjs/seo` — and for a locator/guides site, that gap is the top-ranking problem.
+**The short version**
 
-## A CSP that silently killed the form
+- Time to first byte was **0.135 seconds** at the median, the second-fastest here.
+- The whole page weighs **299 KB** across 36 requests — a fifth of the storefront, a nineteenth of the marketing tool.
+- Layout shift was **0.0047**, effectively zero.
+- There is **no sitemap**: `/sitemap.xml` returns 404, while robots.txt correctly allows crawling.
+- Three headers are duplicated: HTTPS and framing are each sent twice, and the HSTS value repeats itself.
+- Framing is allowed from the same origin (`SAMEORIGIN`) — for a page that collects loan enquiries, `DENY` is the safer answer.
 
-The site ships a strict `nuxt-security` CSP. It correctly allowed `formrequests.com` in `script-src`, `connect-src`, and `frame-src` — but the form's submission was blocked by a single directive:
+## What the site does
 
-```ts
-'form-action': ["'self'"], // ← blocked POSTs to formrequests.com
-```
+Someone needs a small loan and does not want to hand their details to five brokers to find out what it costs. The page's promise is in its headline: know the payment before you apply. That is a trust product. The audience arrives from search, often on a phone, often worried.
 
-The form loader injects a form whose action posts to the third party, so `form-action: 'self'` prevented the submit. The fix:
+The site is server-rendered and shipped to Cloudflare Pages, which is why the numbers above look the way they do.
 
-```ts
-'form-action': ["'self'", 'https://formrequests.com'],
-```
+## What I measured
 
-This is the kind of bug that is invisible until a real lead tries to convert. Everything else on the page works, the network tab shows the script loading, and only the final POST is silently dropped by the browser. A lead-gen site with a blocked form is functionally a brochure.
+Measured against the live site on **2026-12-08**, three server timings and a real browser pass.
 
-## The token trap that broke the aesthetic layer
+| Check | Result | What it means in plain words |
+|---|---|---|
+| Reply, three attempts | 200 each time | The site was up |
+| Time to first byte | 0.127s – 0.233s, median **0.135s** | The server answers almost instantly |
+| Fully loaded | **608 ms** | The page is done before most sites have started |
+| Requests | 36 | Files fetched |
+| Total transfer | **299 KB** | Genuinely light |
+| Of which JavaScript | 146 KB | Application code |
+| Of which images | 22 KB (one image) | Almost no imagery |
+| Layout shift (CLS) | **0.0047** | Nothing moves |
+| Content security policy | present | Scripts are constrained |
+| Sitemap | **404** | Search engines are told nothing |
 
-The project uses `tailwind-material-colors`, which **bakes static colors into Tailwind utility classes** — there is no `--color-primary-container` variable at runtime. A first zeitgeist pass referenced `rgb(var(--color-primary-container))`, which silently computed to `transparent`:
+## The missing map
 
-```ts
-// WRONG — no such variable exists at runtime
-boxShadow: '0 0 2rem rgb(var(--color-primary-container) / 0.6)'
+Everything on this page is right except the part that tells search engines the page exists.
 
-// RIGHT — use the literal hex baked into the utility classes
-boxShadow: '0 0 2rem #3048c4'
-```
+Robots.txt invites crawl. Nothing is blocked. The pages render server-side, so a crawler sees real content. But `/sitemap.xml` returns 404, which means the only way in is by following links — and a lead-generation page usually has very few internal links, because it is designed to convert rather than browse.
 
-The glow, the spotlight, the accent — all of it vanished into a transparent nothing because the token lookup failed. The fix was to use the literal hex from `tailwind.config.js` everywhere a glow or accent is needed, and to skip tilt/parallax on the working loan form entirely, since those `transform`s break a form's stacking context (the field dropdowns render behind siblings and stop receiving clicks).
+That is the cheapest possible fix, and it is worth being blunt about why it matters commercially: this site's entire acquisition model is search. A page that measures 0.135 seconds and cannot be enumerated is a fast car with no road.
 
-## A map that wanted to hurt first paint
+## What is genuinely strong
 
-Leaflet is heavy and SSR-hostile — pulling the map bundle into the main chunk inflates both the JS budget and the first paint. The locator was split into a client-only component that lazy-loads:
+This is what "done properly" looks like on the performance side. **0.135 s to first byte, 608 ms to load, 299 KB total, CLS 0.0047.** Nothing on the page is waiting on anything else, and nothing moves while it loads.
 
-```vue
-<script setup lang="ts">
-// Client-only Leaflet boundary — the map chunk is fetched on demand,
-// not during first paint.
-const MapLocator = defineAsyncComponent(() =>
-  import('~/components/molecules/MLocatorMap.vue'),
-)
-</script>
+The content security policy is real, and the single image carries alt text. For a page whose job is to make a stranger comfortable entering a loan enquiry, those fundamentals matter more than any feature.
 
-<template>
-  <ClientOnly>
-    <MapLocator />
-    <template #fallback>
-      <div class="aspect-video animate-pulse rounded-xl bg-surface" aria-hidden="true" />
-    </template>
-  </ClientOnly>
-</template>
-```
+## What it cost
 
-Tiles stay client-rendered, the component never runs on the server, and the map only costs a visitor who actually scrolls to it.
+Being light is the whole strategy here — no hero photography, no third-party tag manager, almost no images. The trade is visual: there is not much to look at. For a financial comparison page that is a defensible trade, because the product is the number, not the photography.
 
-## vue-i18n is not @nuxtjs/i18n
+## What is still wrong
 
-One detail worth naming: this project uses `vue-i18n` directly rather than `@nuxtjs/i18n`. That works fine for string translation, but it means there is no automatic per-locale `hreflang`, no locale-prefixed routing, and no SEO integration out of the box. On a locator/guides site that wants to rank in multiple languages, that gap compounds with the missing SEO module.
+- **No sitemap.** Fix: generate one from the route list; it is a file, not a project.
+- **Duplicated headers.** `X-Frame-Options`, `Referrer-Policy` and the HSTS value are each sent twice. Two layers are both setting security headers and neither knows about the other.
+- **`SAMEORIGIN` framing on a lead-capture page.** Fix: `DENY` and CSP `frame-ancestors 'none'`. Clickjacking a loan form is a real attack, not a theoretical one.
 
-## What I'd do differently
+## If you are not technical
 
-I'd add `@nuxtjs/seo` (or a hand-rolled sitemap plus JSON-LD `LocalBusiness`) as the very next change, and I'd write a Cypress/Playwright test that fills and submits the loan form and asserts the third-party POST actually fires — a test that would have caught the `form-action` bug in CI instead of in production.
+This site is in good shape. It appears almost instantly, it is small, and it does not jump around while it loads — which is rarer than it should be.
 
-## Key takeaways
-
-- A lead-gen site lives or dies on its form actually submitting — a CSP that blocks it is worse than no CSP at all.
-- When a token scheme bakes static colors, there is no runtime CSS variable — use the literal hex.
-- Keep the map out of the critical path; lazy-load it behind a client-only boundary.
-- For any locator/guides site, the SEO module is not a nice-to-have — it is the product.
+The one thing missing is the index card that tells search engines which pages exist. Everything is ready to be found; nobody has handed over the list.

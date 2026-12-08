@@ -1,59 +1,68 @@
-The Skilled Trades Marketplace connects customers with trade professionals — listings, profiles, and the core flows — with a Vitest unit suite backing the important paths. It is the least flashy project in the folder and, in a real sense, the most important one to get right.
+Skilled Trades Marketplace connects people who need work done with the people who do it. It is the fastest-responding site in this portfolio and it asks the browser for **65 files** to render a page with no photographs on it at all — which for a marketplace about craftsmanship is the finding worth writing down.
 
-Unlike the marketing sites, this one has accounts, listings, and (eventually) payments. That means the attack surface is orders of magnitude larger, and the mistakes are no longer about rankings — they are about real people's data and money.
+**The short version**
 
-## Why the test suite matters first
+- Time to first byte was **0.109 seconds** at the median — the fastest of all eight projects.
+- It makes **65 requests**, more than any other site measured, for 329 KB.
+- **Zero images.** No photographs of work, no faces, no portfolio shots.
+- Security is complete: content policy, HTTPS enforcement, framing denied, referrer policy set.
+- Sitemap lists **27 URLs**; layout shift is 0.0284.
 
-The one thing this project has that the others lack is a first-class unit suite. That is not a nice-to-have in a marketplace — it is the difference between confidently shipping a change to the listing flow and shipping it on faith:
+## What the site does
 
-```ts
-// tests/unit/listing.spec.ts
-import { describe, it, expect } from 'vitest'
-import { validateListing } from '~/server/utils/validate'
+Someone needs a trade — a plumber, a roofer, an electrician — and wants to find one nearby without asking around. The marketplace is the meeting point: supply on one side, demand on the other, and trust doing the work in the middle.
 
-describe('validateListing', () => {
-  it('rejects a listing with a missing trade category', () => {
-    expect(validateListing({ title: 'Plumber' })).toEqual({
-      valid: false,
-      reason: 'category_required',
-    })
-  })
+Trust in a trades marketplace is almost entirely visual. You hire the person whose work you can see.
 
-  it('normalizes a phone number to E.164', () => {
-    expect(validateListing({ category: 'plumbing', phone: '(555) 123-4567' }).phone)
-      .toBe('+15551234567')
-  })
-})
-```
+## What I measured
 
-A marketplace has a long tail of these small, critical rules — category whitelists, phone/email normalization, price bounds — and each one is a silent data-quality or security bug if it is only exercised by hand.
+Measured against the live site on **2026-12-08**.
 
-## The security surface a marketplace owns
+| Check | Result | What it means in plain words |
+|---|---|---|
+| Reply, three attempts | 200 each time | The site was up |
+| Time to first byte | 0.091s – 0.458s, median **0.109s** | The fastest response measured here |
+| Became interactive | **637 ms** | When the page could respond |
+| Fully loaded | **687 ms** | When the last resource landed |
+| Requests | **65** | More files than any other site measured |
+| Total transfer | **329 KB** | Light in bytes, heavy in requests |
+| Of which JavaScript | 178 KB | Application code |
+| Of which images | **0 KB** | There are no images |
+| Layout shift (CLS) | 0.0284 | Good |
+| Content security policy | present | Scripts constrained |
+| Sitemap | **27 URLs** | Complete crawl surface |
 
-The checklist that matters here is the one the marketing sites never had to think about. Auth, authorization on every listing mutation (IDOR is the classic marketplace bug — "edit listing 123" must check ownership, not just login), and least-privilege database roles:
+## Sixty-five requests and nothing to look at
 
-```sql
--- Row-level security: a pro can only read/write their own listings
-ALTER TABLE listings ENABLE ROW LEVEL SECURITY;
+Two separate problems, and it is worth keeping them separate.
 
-CREATE POLICY listing_owner ON listings
-  USING (owner_id = current_setting('app.user_id')::uuid)
-  WITH CHECK (owner_id = current_setting('app.user_id')::uuid);
-```
+**65 requests** to deliver 329 KB means the average file is about five kilobytes. That is what a component-heavy front end looks like from the network's side: many small modules, each with its own round trip, mostly JavaScript. On fast wifi the page still lands in 687 ms. On a phone with high latency, request count is the number that hurts — each of those 65 is a chance to wait.
 
-The open item is wiring `nuxt-security` plus row-level security end-to-end and confirming least-privilege database roles. A marketplace's attack surface — auth, IDOR on listings, payment flows — is exactly where a missed ownership check costs real users, not just rankings.
+**Zero images** on a marketplace for trades is not a performance win, it is a product gap. Nobody chooses a plasterer from a paragraph of text. The site has the right technical profile and is missing the thing that makes a marketplace work: evidence that the people listed can actually do the job.
 
-## The stack details that still need re-verification
+The first problem is a build decision and can be fixed with less code splitting or bundling. The second is content work, and it matters more.
 
-One honest caveat this project carried from its first pass: the dependency scan returned no matched modules, so the stack details need a re-verification before any security claim is made. That is a small, unglamorous task, but it is the prerequisite to every security conclusion above. A security posture built on an unverified dependency list is a posture built on sand.
+## What is genuinely strong
 
-## What I'd do differently
+**0.109-second median time to first byte, 637 ms to interactive, 329 KB total, CLS 0.0284.** Together with complete security headers — content policy, HTTPS for six months, framing denied, referrer set — this is the best technical baseline of the four sites measured today.
 
-I'd re-verify the dependency graph first and document exactly what is running, then wire RLS and ownership checks before building any more product surface. The unit suite is the right instinct — the gap is that it does not yet cover the authorization paths, which is where a marketplace actually fails.
+And the sitemap lists 27 URLs, so the pages that exist are discoverable.
 
-## Key takeaways
+## What it cost
 
-- A marketplace is the highest-security-stakes project in the folder — audit it first.
-- Authorization is not authentication: every mutation must check ownership, or you have IDOR.
-- A unit suite is the foundation; make it cover authorization, not just happy-path validation.
-- Never trust a security claim that predates a verified dependency list.
+Choosing a JavaScript framework delivers the interactivity a marketplace needs — filtering, search, state. The bill is 178 KB of JavaScript and 65 requests for a landing page.
+
+That is a normal trade. It becomes a poor one only if the page it delivers cannot show the work, which is where the missing images turn a technical detail into a business problem.
+
+## What is still wrong
+
+- **Zero images.** Fix: photographs of completed work, faces of the tradespeople, before/after pairs. This is the highest-value change on the site and it has nothing to do with code.
+- **65 requests.** Fix: bundle the small modules, defer what is below the fold, and measure at 3G latency where request count dominates.
+- **Framing denied via header only** — keep it, but add `frame-ancestors 'none'` to the content policy so the protection survives where the header is stripped.
+- **No `hreflang`** — correct today, since the site is English-only and does not pretend otherwise.
+
+## If you are not technical
+
+The site answers faster than anything else in this portfolio and is properly locked down, so the plumbing is right.
+
+What it does not have is pictures. For a marketplace where the whole question is "can this person do the job well", there is nothing to look at — no finished work, no faces, no before-and-after. That is the thing to fix first, and it costs a photographer's afternoon rather than a developer's week.

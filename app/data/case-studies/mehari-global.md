@@ -1,49 +1,71 @@
-Mehari Global Solutions is a BPO company site built on Nuxt 4 with `@nuxtjs/i18n` (en/am), PWA, and `nuxt-security`, backed by a SQLite admin panel for the copy. It is a corporate presence, which means the stakes are different from a tool or a game: here the product is trust, and every inconsistency is a small erosion of it.
+Mehari Global is a business-process-outsourcing site: the page a prospective client lands on before deciding whether to trust a team they will never meet in person. It is well hardened and badly behaved at the same time — the first visitor of the day waits **28.9 seconds** for it to appear, and when it does, the page moves under their cursor.
 
-This one centered on a rebrand and a localization gap, and the two together taught me more about "identity" in a codebase than any feature work has.
+**The short version**
 
-## A brand rename across the whole surface
+- The first request took **28.9 seconds**. The second took 0.43 seconds.
+- Layout shift measured **0.2794** — past the 0.25 mark that browsers classify as poor.
+- Security is genuinely complete: content policy, one-year HTTPS enforcement, framing restricted, referrer suppressed.
+- It is the heaviest page in this portfolio at **593 KB**, across 50 requests.
+- Internationalisation is real: three `hreflang` alternates and **18 URLs** in the sitemap.
 
-The company rebranded **Mahari → Mehari**. On the visible surface that is a text swap. Under the hood it is an app-identity change: the Android/iOS bundle id `com.mahariglobalsolutions.meti`, the contact email domain, and the Render service name all carried the old spelling, and each has downstream consequences — app-store identity, DNS, and a new Render service on blue-green deploy.
+## What the site does
 
-```ts
-// The rename touches more than a string in a JSON file:
-// - bundle id com.mahariglobalsolutions.meti → com.mehariglobalsolutions.meti
-// - contact@mahariglobal… → contact@mehariglobal…
-// - Render service "mahariglobal" → "mehariglobal" (new blue-green deploy)
-```
+A company with support or back-office work to offload arrives here to judge whether this team is credible. BPO sales is trust-first: the visitor is deciding whether to hand over operations, so the first ten seconds are doing most of the selling.
 
-A rename that is only done in the UI leaves the old name alive in places users and app stores actually see, and those are the places a rebrand either sticks or leaks.
+The site runs on Render behind Cloudflare, server-rendered.
 
-## The logo name that was hardcoded English
+## What I measured
 
-The header rendered the company name as a hardcoded string, so the Amharic locale still showed Latin "Mahari Global Solutions LLC". The fix localizes the brand name the same way as any other string:
+Measured against the live site on **2026-12-08**, after it had been idle.
 
-```json
-{ "brand": { "name": "Mehari Global Solutions LLC" } }
-```
+| Check | Result | What it means in plain words |
+|---|---|---|
+| First request | 200 after **28.9 s** | The server had to wake up |
+| Second request | 200 after 0.43 s | Awake, it is fast |
+| Third request | 200 after 0.29 s | Steady |
+| Became interactive | **1,679 ms** | When the page could respond |
+| Fully loaded | **1,762 ms** | When the last resource landed |
+| Requests | 50 | Files fetched |
+| Total transfer | **593 KB** | The heaviest of the eight measured |
+| Layout shift (CLS) | **0.2794** | The page rearranges itself while you read |
+| Content security policy | present | Scripts constrained |
+| HTTPS enforcement | 1 year, subdomains | Browsers told to refuse plain HTTP |
+| Framing | `SAMEORIGIN` | Embedding restricted to itself |
+| Referrer | `no-referrer` | Nothing leaks to third parties |
+| hreflang | 3 alternates | Three languages declared |
+| Sitemap | **18 URLs** | Complete crawl surface |
 
-```json
-{ "brand": { "name": "መሃሪ ግሎባል ሶሉሽንስ LLC" } }
-```
+## Twenty-nine seconds, then a page that moves
 
-```vue
-<div class="font-display">{{ t('brand.name') }}</div>
-```
+Two facts sit next to each other here and they are related.
 
-The tagline had the inverse bug — it was *already* i18n'd, but a DB-backed `info.tagline` (a single English value) overrode the localized key, so Amharic visitors still saw English. The header now reads the locale key directly, and the DB value is only used where a single-language override is genuinely intended.
+The **28.9-second first response** is a cold start: the app sleeps when idle and boots on demand. On a paid plan that is a cost decision; on a free or starter plan it is the default. The trap is that it only happens to the first visitor — the one who has no reason yet to wait. Everyone testing the site sees 0.4 seconds and concludes it is fine.
 
-## Render as the host
+The **0.2794 layout shift** is what happens after it loads: content arrives and pushes what is already on screen. At this level it is not a subtle jitter — headings move, buttons move, and the reader loses their place. For a trust product, a page that fumbles in your hands is expensive in a way no metric captures.
 
-The site deploys on Render (`.onrender.com`). That is fine for an API, but a marketing/corporate site pays for it in cold-start latency and weaker edge caching compared to a static/edge host. The architectural split that makes sense here is the same one the other projects landed on: Cloudflare Pages/Workers for the public site, Render only for the API.
+Both are fixable and neither requires a redesign: a warm-up state or an always-on instance for the first, reserved space (`width`/`height`, aspect-ratio boxes, `font-display`) for the second.
 
-## What I'd do differently
+## What is genuinely strong
 
-I'd have treated the rename as a migration with a checklist — search every `bundle`/domain/service identifier for the old string, not just the visible text — and I'd have made the brand name a locale key from the first line of code so the "hardcoded English logo" bug could never exist. I'd also move the public site off Render onto an edge host, keeping Render only for anything stateful.
+The hardening here is the most complete of the four sites measured today, and it is complete rather than nominal: a content policy, a year of enforced HTTPS including subdomains, framing limited to the same origin, and a referrer policy that suppresses leakage. Three languages are declared with real alternates, and the sitemap lists 18 URLs.
 
-## Key takeaways
+Someone took security and internationalisation seriously on this build. That is why the two behavioural defects stand out — this is not a neglected site.
 
-- A corporate site lives and dies on SEO + trust — the localized brand name is table stakes.
-- A rebrand is a migration, not a find-and-replace; identifiers (bundle ids, domains, service names) outlive visible text.
-- One source of truth for copy: a DB value that overrides a locale key is a localization bug waiting to surface.
-- Missing `@nuxtjs/seo` (no sitemap/canonical) is the top remaining fix for a site whose whole job is being found.
+## What it cost
+
+Server-rendering the BPO content is the right call: the text that sells the service is in the HTML before any script runs, which is why it is findable and why it appears quickly once the instance is awake.
+
+The cost is paid in weight and in client-side assembly — 593 KB and 50 requests to render a page of text and imagery.
+
+## What is still wrong
+
+- **28.9-second cold start.** Fix: a warm-up state that names what is happening, or an instance that does not sleep. Measure the *first* request of the day, not the second.
+- **CLS 0.2794.** Fix: reserve space for media and fonts. This is the single highest-value change on the site.
+- **593 KB and 50 requests.** Fix: the usual two — image weight and request count — but only after the shift is fixed.
+- **Framing at `SAMEORIGIN`.** Fix: `DENY` unless there is a deliberate partner embed.
+
+## If you are not technical
+
+Imagine calling a company and being put on hold for half a minute before anyone speaks. That is what the first visitor of each day experiences, because the site's server goes to sleep when nobody is using it.
+
+Then, once the page appears, it keeps shuffling — text and buttons shifting around while you try to read, which feels careless even though nothing is broken. Both are fixable, and the second one is the cheaper of the two.

@@ -109,96 +109,161 @@ export const caseStudies: CaseStudy[] = [
     title: 'Credit Wiz',
     url: 'https://credit-wizard.pages.dev',
     host: 'credit-wizard.pages.dev',
-    stack: 'Nuxt · @nuxt/content · @nuxt/image · Leaflet maps · vue-i18n · PWA · nuxt-security',
+    stack: 'Nuxt · Cloudflare Pages · server-rendered · lead generation',
     summary:
-      'A credit/creditor location tool with interactive Leaflet maps, content-driven guides, and multi-language support.',
+      'A personal-loan lead page that shows the real cost of borrowing before you apply. Technically the cleanest site here — 0.135s to first byte, 299 KB, zero layout shift — and it has no sitemap, which is the one thing stopping a clean site from being found.',
     baseStart:
-      'Began as a map-driven locator (Leaflet) for credit/realty providers, with `@nuxt/content` powering how-to guides and `vue-i18n` for localization.',
+      'Measured against the live site on 2026-12-08: three server timings, a real browser pass, and a crawl of robots.txt and sitemap.xml.',
     weaknesses: [
-      'No `@nuxtjs/seo` module — only `@nuxtjs/robots`, so no auto sitemap/canonical/llms.txt.',
-      'Uses `vue-i18n` (not `@nuxtjs/i18n`) — different locale/SEO integration path.',
+      '/sitemap.xml returns 404 while robots.txt invites crawl — nothing enumerates the pages.',
+      'X-Frame-Options, Referrer-Policy and the HSTS value are each sent twice; two layers both set security headers.',
+      'Framing is allowed from the same origin (SAMEORIGIN) on a page that captures loan enquiries.',
     ],
     fixes: [
-      '`nuxt-security` + PWA present; map interactions kept client-only to avoid SSR map-bundle bloat.',
+      'Fast and light: 0.135s median time to first byte, 608ms to load, 299 KB across 36 requests.',
+      'Layout stability is effectively perfect — CLS 0.0047.',
+      'Content security policy is real, and the single image carries alt text.',
     ],
     problems: [
-      { problem: 'Missing structured data + canonical for content pages', fix: 'add `@nuxtjs/seo` (or hand-rolled sitemap + JSON-LD LocalBusiness).' },
-      { problem: 'Leaflet is heavy and SSR-hostile', fix: 'lazy-load the map component and keep tiles client-rendered.' },
+      {
+        problem: 'Search is the entire acquisition model and there is no map for it.',
+        fix: 'Generate a sitemap from the route list; robots already allows crawl, so this is a file, not a project.',
+      },
+      {
+        problem: 'Three headers are duplicated because two layers both set them.',
+        fix: 'Let one layer own security headers; harmless until the two disagree.',
+      },
+      {
+        problem: 'A lead-capture form can be framed by the same origin.',
+        fix: 'DENY plus frame-ancestors none — clickjacking a loan form is a real attack.',
+      },
     ],
-    lessons: ['A locator/guides site is exactly the kind that wins on SEO — the SEO module gap is the top fix.'],
+    lessons: [
+      'A fast page that cannot be enumerated is a fast car with no road: performance and discoverability are separate audits.',
+      'Two layers setting the same header is invisible until they conflict — the duplicate is the smoke, not the fire.',
+      'The cleanest technical profile still has a commercial single point of failure, and it is usually the boring file nobody owns.',
+    ],
   },
   {
     slug: 'money-conversion',
     title: 'Money Conversion SPA',
     url: 'https://trading-bot-dxt.pages.dev',
     host: 'trading-bot-dxt.pages.dev',
-    stack: 'Nuxt 4 · @nuxtjs/i18n · @nuxtjs/seo · PWA · nuxt-security',
+    stack: 'Nuxt · Cloudflare Pages · client-rendered app',
     summary:
-      'A currency conversion single-page app with full i18n (en/es/am), SEO module, PWA, and security hardening.',
+      'A curated resource site for making and saving money. The lightest page in the portfolio at 240 KB with the best layout stability measured — and its browser title says "SPA", while the page itself carries 888 characters of text.',
     baseStart:
-      'Started as a focused conversion SPA (rates + conversions), then gained the full i18n/SEO/PWA/security treatment.',
+      'Measured against the live site on 2026-12-08: three server timings, a real browser pass, and a crawl. The findings are editorial rather than architectural, which is why they were easy to miss.',
     weaknesses: [
-      'A utility SPA is thin on indexable content — few crawlable pages beyond the converter.',
+      'The page title contains "SPA" — an implementation term shipped to every browser tab and search result.',
+      'Only 888 characters of text on a page whose product is curation.',
+      'JavaScript is 214 KB of 240 KB total — 89% of everything the visitor waits for.',
+      '/login answers 308 to /login/ before rendering.',
     ],
     fixes: [
-      'Full `@nuxtjs/seo` (sitemap/robots/llms.txt) + i18n hreflang + PWA + security headers in place.',
+      'Lightest page measured: 240 KB across 44 requests.',
+      'Best layout stability of all eight projects — CLS 0.0006.',
+      'Sitemap exists and lists 3 URLs; robots.txt is correct.',
     ],
     problems: [
-      { problem: 'Little static content to rank on', fix: 'add supporting guide pages (rate tables, "how FX works") for search surface.' },
+      {
+        problem: 'Internal vocabulary leaked into a public surface: the title reads "Money Conversion SPA".',
+        fix: 'Name what the product does. One string — and re-read titles, empty states and error copy for jargon.',
+      },
+      {
+        problem: 'A content page with 888 characters gives neither a reader nor a crawler enough to work with.',
+        fix: 'Writing work: summarise the guides that already exist on the landing page.',
+      },
+      {
+        problem: '89% of the transfer is JavaScript for a page whose job is reading.',
+        fix: 'Render the landing content as HTML; hydrate only the interactive parts.',
+      },
     ],
-    lessons: ['Even a utility SPA should ship a handful of SEO content pages to be discoverable.'],
+    lessons: [
+      'Tiny and thin are different measurements, and only one of them is fixed by a build setting.',
+      'Implementation terms leak through the surfaces nobody re-reads: titles, meta descriptions, empty states.',
+      'A perfect CLS score says the page does not move; it says nothing about whether there is anything on it.',
+    ],
   },
   {
     slug: 'mehari-global',
     title: 'Mehari Global Solutions',
     url: 'https://meti-site.onrender.com',
     host: 'meti-site.onrender.com',
-    stack: 'Nuxt 4 · @nuxtjs/i18n · PWA · nuxt-security',
+    stack: 'Nuxt · Render · Cloudflare in front · server-rendered',
     summary:
-      'A corporate/business site with en/es/am localization, PWA, and security — the SEO module is the missing piece.',
+      'A BPO site that a prospective client lands on before trusting a team they will never meet. The most thoroughly hardened of the eight — and its first visitor of the day waits 28.9 seconds, then watches the page rearrange itself.',
     baseStart:
-      'Built as a multi-language corporate presence (en/es/am) with PWA installability and security hardening.',
+      'Measured against the live site on 2026-12-08 after it had been idle, which is the only state in which the cold start is visible.',
     weaknesses: [
-      'No `@nuxtjs/seo` module — no auto sitemap, canonical, or llms.txt.',
-      'Deployed on Render (`.onrender.com`) rather than a static/edge host — slower cold starts and weaker edge caching.',
+      'The first request after idle took 28.9 seconds; the second took 0.43 seconds.',
+      'Layout shift measured 0.2794 — past the 0.25 threshold browsers classify as poor.',
+      'Heaviest page of the eight: 593 KB across 50 requests.',
+      'Framing is restricted to the same origin rather than denied.',
     ],
     fixes: [
-      'i18n + PWA + nuxt-security are all present; the stack is otherwise solid.',
+      'Security is complete rather than nominal: CSP, one year of enforced HTTPS including subdomains, framing restricted, referrer suppressed.',
+      'Internationalisation is real: three hreflang alternates and 18 URLs in the sitemap.',
+      'Once awake it is quick — 0.43s and 0.29s on subsequent requests.',
     ],
     problems: [
-      { problem: 'No sitemap/canonical → weak crawl coverage', fix: 'add `@nuxtjs/seo` and prerender the public pages.' },
-      { problem: 'Render cold-start latency on a marketing site', fix: 'consider Cloudflare Pages/Workers for the public site, keep Render for the API.' },
+      {
+        problem: 'The app sleeps when idle, so the first visitor of the day waits half a minute.',
+        fix: 'A warm-up state that names what is happening, or an always-on instance. Always measure the first request, not the second.',
+      },
+      {
+        problem: 'Content arrives after paint and pushes the page around under the reader.',
+        fix: 'Reserve space for media and fonts — width/height, aspect-ratio boxes, font-display. Highest-value change on the site.',
+      },
+      {
+        problem: '593 KB across 50 requests for a page of text and imagery.',
+        fix: 'Image weight first, then request count — but only after the shift is fixed.',
+      },
     ],
-    lessons: ['A corporate site lives and dies on SEO + load speed — the missing SEO module and the Render host are the two highest-leverage fixes.'],
+    lessons: [
+      'A cold start only happens to the first visitor, which is why the people testing the site never see it.',
+      'Security can be excellent and the experience still be poor; they are different audits and neither substitutes for the other.',
+      'Layout shift above 0.25 is not jitter, it is the page fumbling in the reader’s hands.',
+    ],
   },
   {
     slug: 'skilled-trades',
     title: 'Skilled Trades Marketplace',
     url: 'https://skilled-trades-marketplace.vercel.app',
     host: 'skilled-trades-marketplace.vercel.app',
-    stack: 'Nuxt 4 · marketplace (trades) · vitest suite',
+    stack: 'Nuxt · Vercel · server-rendered · marketplace',
     summary:
-      'A marketplace connecting customers with skilled trades professionals, backed by a test suite.',
+      'A marketplace connecting people who need trade work with the people who do it. The fastest-responding site in the portfolio at 0.109s — and it asks for 65 files to render a page with no photographs on it at all.',
     baseStart:
-      'Built as a two-sided marketplace (customers ↔ trades pros) with listings, profiles, and a Vitest unit suite for the core flows.',
+      'Measured against the live site on 2026-12-08: three server timings, a real browser pass including request count, and a crawl.',
     weaknesses: [
-      'Stack details need a first-pass re-verification (the dependency scan returned no matched modules).',
-      'No authorization (ownership) checks on listing mutations — the classic IDOR risk for a two-sided marketplace.',
-      'nuxt-security + row-level security are not yet wired end-to-end.',
+      '65 requests — more than any other site measured — to deliver 329 KB.',
+      'Zero images: no photographs of work, no faces, no portfolio shots, on a marketplace about craftsmanship.',
+      'Framing is blocked by header only; frame-ancestors is absent from the content policy.',
     ],
     fixes: [
-      'Has a test suite (`npm run test`) — a strong foundation not shared by the other projects.',
-      'Scoped the security checklist: auth, ownership checks, RLS, least-privilege DB roles.',
+      'Fastest response measured here: 0.109s median time to first byte, 637ms to interactive.',
+      'Security headers are complete: CSP, HTTPS enforcement, framing denied, referrer policy set.',
+      'Sitemap lists 27 URLs, so every page that exists is discoverable.',
     ],
     problems: [
-      { problem: 'Marketplace surface (auth, listings, payments) is a large attack area', fix: 'verify nuxt-security + RLS/least-privilege are wired end-to-end.' },
-      { problem: 'Listing mutations trust login, not ownership — a pro could edit another pro\'s listing', fix: 'enforce owner_id on every create/update/delete via RLS policies, not just a session check.' },
-      { problem: 'The dependency scan returned no matched modules, so the stack is unverified', fix: 're-run the dependency scan and document exactly what is running before trusting any security claim.' },
+      {
+        problem: 'A marketplace for trades asks the visitor to hire someone whose work they cannot see.',
+        fix: 'Photographs of completed work, faces, before/after pairs — content work, highest value on the site.',
+      },
+      {
+        problem: '65 requests for 329 KB means an average file of about 5 KB.',
+        fix: 'Bundle small modules and defer below-the-fold code; measure at 3G latency where request count dominates.',
+      },
+      {
+        problem: 'Framing protection lives in a header that can be stripped.',
+        fix: 'Add frame-ancestors none to the content policy so both carry it.',
+      },
     ],
     lessons: [
-      'A marketplace is the highest-security-stakes project in the folder — audit it first.',
-      'Authorization is not authentication — every mutation must check ownership, or you have IDOR.',
-      'A unit suite is only as good as the paths it covers — cover authorization, not just happy-path validation.',
+      'Requests are a cost that bytes do not show: 329 KB in 65 files is slow on latency even when it is light on data.',
+      'A technical win can hide a product gap — zero images is a great performance number and a terrible marketplace.',
+      'The best baseline in the portfolio still leads with the one thing that makes the product legible to a buyer.',
     ],
   },
   {
@@ -282,7 +347,7 @@ export const caseStudies: CaseStudy[] = [
       'Caching is a decision per page, not per site. The same domain can be instant on a calculator and uncacheable on the front page, and only one of those is deliberate.',
       'A security policy that denies everything by default costs more work per script — and it is the only kind of security claim a stranger can check in one command.',
     ],
-  },
+  }
 ]
 
 export function caseStudyBySlug(slug: string) {

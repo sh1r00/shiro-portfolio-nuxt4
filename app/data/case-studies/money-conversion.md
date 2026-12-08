@@ -1,48 +1,72 @@
-The Money Conversion SPA is a Nuxt 4 utility app — a converter, an income calculator, and a handful of curated resources — that grew the full i18n/SEO/PWA/security treatment. It is small, focused, and exactly the kind of project where a temptation shows up: because there is so little content, it is easy to invent some to make it feel alive.
+Money Conversion is a curated resource site: a landing page and a set of guides pointing at ways to earn or save. It is the lightest page in this portfolio and among the fastest, and it has two problems that have nothing to do with speed: the page title is an architecture term, and there is barely any text on it.
 
-This case study is really about a decision I made twice, in opposite directions: first to fake a "live" feed to make the app feel dynamic, and then to rip the fake out and replace it with something real.
+**The short version**
 
-## The live feed that was 100% fake
+- The page weighs **240 KB**, of which **214 KB is JavaScript — 89%**.
+- Layout shift was **0.0006**, the best figure measured across all eight projects.
+- The page contains **888 characters of text** — short enough that a search engine sees it as near-empty.
+- The browser title is *"Money Conversion SPA - Curated Money-Making Resources"*. **"SPA" is a build note, not a marketing word.**
+- `/login` answers with a **308** redirect to `/login/` before rendering.
+- The sitemap lists **three URLs**.
 
-The original "live activity feed" was a seed array of invented events (`Someone in New York just explored…`) plus a `setInterval` that fabricated a new one every few seconds. Nothing real backed it — every entry was fiction, and the interval just made the fiction feel urgent.
+## What the site does
 
-The fix was to replace fabrication with a **real market feed**: a free CoinGecko endpoint, passed through a server-side filter, so the feed only ever shows genuine movement:
+Someone looking for a way to make or save money arrives at a page that curates resources and guides. The value is editorial: a human decided these links are worth your time.
 
-```ts
-// app/utils/marketFilter.ts — the "backend filter"
-export function significantMovers(snapshots, minAbs24hPct = 1) {
-  return snapshots
-    .filter((s) => Math.abs(s.change_24h_pct) >= minAbs24hPct)
-    .sort((a, b) => Math.abs(b.change_24h_pct) - Math.abs(a.change_24h_pct))
-}
+That makes this a content product, which is why the two findings below matter more than the byte count.
+
+## What I measured
+
+Measured against the live site on **2026-12-08**.
+
+| Check | Result | What it means in plain words |
+|---|---|---|
+| Reply, three attempts | 200 each time | The site was up |
+| Time to first byte | 0.149s – 0.473s, median **0.192s** | The server answers quickly |
+| Became interactive | **955 ms** | When the page could respond to a tap |
+| Fully loaded | **1,399 ms** | When the last resource landed |
+| Requests | 44 | Files fetched |
+| Total transfer | **240 KB** | The lightest page in this portfolio |
+| Of which JavaScript | **214 KB (89%)** | Almost everything the visitor waits for |
+| Layout shift (CLS) | **0.0006** | Effectively perfect |
+| Text on the page | **888 characters** | Thin for something meant to be read |
+| Sitemap | 3 URLs | A small surface, correctly listed |
+
+## "SPA" is a note to yourself that shipped
+
+The page title reads:
+
+```
+Money Conversion SPA - Curated Money-Making Resources | Money Conversion
 ```
 
-The filter's rules, each with a justification: top-N by market cap with stablecoins excluded (pegged assets never move — pure noise), keep only rendered metrics, a significance threshold so `BTC +0.02%` never shows, idempotent upserts, a freshness TTL, numeric sanitization, and the DB as the cache so the browser never hammers the upstream.
+`SPA` stands for single-page application — an implementation detail. It appears in browser tabs, in search results, and in the title of every link someone shares. To a developer it says "this is a client-rendered app". To a customer it says nothing at all, or worse, suggests a spa.
 
-## Gamification that returned nothing
+The fix is one string. The lesson is broader: internal vocabulary leaks into public surfaces through the exact places nobody re-reads — titles, meta descriptions, empty states and error messages.
 
-The daily check-in incremented a `localStorage` counter and showed a toast — no unlock, no benefit. It was gamification theater: a number that went up for no reason. It was removed entirely. Visit tracking (`markVisit`) moved to the layout so the "welcome back" greeting still works honestly, but there is no fake streak, no fake badge, and no invented reward.
+## A content page with almost no content
 
-## The honest version of a thin app
+888 characters is roughly two short paragraphs. For a page whose whole promise is curation, that is the bigger problem: there is not enough text for a search engine to decide what the page is about, and not enough for a reader to decide whether to trust it.
 
-A utility SPA is thin on content, but that is a product constraint, not a license to fabricate. The app now ships the handful of SEO content pages that a converter can legitimately support — rate tables and a "how FX works" explainer — which both help discoverability and give the search engine something real to index:
+The 240 KB is irrelevant next to this. A page can be tiny and still be thin — those are different measurements, and only one of them can be fixed with a build setting.
 
-```ts
-export default defineNuxtConfig({
-  modules: ['@nuxtjs/seo', '@nuxtjs/i18n', '@vite-pwa/nuxt', 'nuxt-security'],
-  site: { url: 'https://trading-bot-dxt.pages.dev', name: 'Money Conversion' },
-})
-```
+## What is genuinely strong
 
-The i18n is full lockstep (en/es/am), PWA and security headers are in place, and `@nuxtjs/seo` generates the sitemap, robots, and llms.txt that a utility app needs to be found at all.
+**240 KB and 0.0006 layout shift.** Nothing jumps, nothing is heavy, and the server answers in under two hundred milliseconds. As a piece of delivery engineering this is the cleanest of the eight.
 
-## What I'd do differently
+## What it cost
 
-I would not have shipped the fake feed in the first place — not because it was malicious, but because it created the exact trust problem a finance-adjacent tool must never have. If I were rebuilding it, I'd wire the real data source before writing a single line of the feed UI, and I'd gate any "live" element behind an actual backend signal rather than a `setInterval`.
+Shipping a client-rendered app keeps the HTML small and the interactivity high. The cost lands where it usually does: 89% of the transfer is JavaScript, and the page cannot be read before that JavaScript runs.
 
-## Key takeaways
+## What is still wrong
 
-- A utility SPA can be real — replace every spoofed number with either a genuine data source or nothing.
-- Fake "social proof" is a liability the moment anyone inspects it; honesty is a feature.
-- Even a converter should ship a handful of SEO content pages to be discoverable.
-- A `setInterval` is not a data source — it is a countdown to a credibility problem.
+- **The title contains "SPA".** Fix: name what the product does, not how it is built.
+- **888 characters of text.** Fix: this is writing work, not engineering — the guides that exist elsewhere on the site belong on the landing page in summary.
+- **`/login` 308s to `/login/`.** Fix: serve the canonical form directly.
+- **214 KB of JavaScript for a page whose main job is reading.** Fix: render the landing content as HTML and let the app hydrate only what needs it.
+
+## If you are not technical
+
+The page is light and stable — genuinely well built. Two things are letting it down, and neither is technical.
+
+The first is the name in the browser tab, which says the site is an "SPA" — a jargon word a customer will never recognise as meaning anything. The second is that a page designed to help you find money-making resources contains barely two paragraphs of text, so neither you nor a search engine has much to go on.
