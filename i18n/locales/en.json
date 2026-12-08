@@ -92,7 +92,8 @@
     "open_menu": "Open navigation menu",
     "close_menu": "Close navigation menu",
     "language_selector": "Language",
-    "language_option": "Switch to {language}"
+    "language_option": "Switch to {language}",
+    "agentSkills": "Agent skills"
   },
   "footer": {
     "made_with": "Made with ❤️ by shiro",
@@ -129,5 +130,45 @@
   "theme": {
     "light": "Light Mode",
     "dark": "Dark Mode"
+  },
+  "agentSkills": {
+    "eyebrow": "Agent skills",
+    "title": "Installable skills, not blog posts",
+    "subtitle": "Eleven packaged skill packs for AI coding agents — written from builds that shipped, with the failure each rule prevents.",
+    "all": "Browse all eleven",
+    "ctaBuy": "Get it on Agensi",
+    "soon": "Coming soon",
+    "ships": "Ships",
+    "note": "One-time purchase. Prices measured against 26 comparable listings (median $8.99) on 30 Nov 2026.",
+    "landing": {
+      "kicker": "Skills for sale",
+      "title": "Give your agent the lessons, not just the task",
+      "subtitle": "Each pack is a SKILL.md an agent loads on demand: the rules, the scripts, and the incident each one prevents.",
+      "back": "Back to portfolio"
+    },
+    "stats": {
+      "count": "Skills",
+      "free": "Free to try",
+      "from": "From"
+    },
+    "how": {
+      "title": "How these are built",
+      "step1": {
+        "t": "From a build, not a draft",
+        "d": "Every rule comes from something that broke in production and the check that now catches it."
+      },
+      "step2": {
+        "t": "Runnable where it matters",
+        "d": "Packs ship the script — a sweep, a validator, a probe — so the claim can be re-run instead of trusted."
+      },
+      "step3": {
+        "t": "Priced inside the band",
+        "d": "Prices sit between $5 and $19, measured against the marketplace rather than guessed."
+      }
+    },
+    "why": {
+      "title": "Why buy a skill instead of a prompt",
+      "body": "A prompt tells an agent what to do once. A skill is loaded every time the situation appears, carries the files it needs, and fails loudly when the rule is broken — which is the difference between advice and a gate."
+    }
   }
 }

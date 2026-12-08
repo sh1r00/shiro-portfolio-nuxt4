@@ -21,6 +21,7 @@ useHead(() => ({
   <OCaseStudiesSection v-reveal />
   <OScreenshotsCarousel v-reveal />
   <OSkillsSection v-reveal />
+  <OAgentSkillsSection v-reveal />
   <OAboutSection v-reveal />
   <OContactSection v-reveal />
 </template>

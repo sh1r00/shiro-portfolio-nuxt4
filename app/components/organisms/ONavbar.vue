@@ -13,6 +13,7 @@ const navItems: NavItem[] = [
   { key: 'works', href: '#works' },
   { key: 'screenshots', href: '#screenshots' },
   { key: 'skills', href: '#skills' },
+  { key: 'agentSkills', to: '/agent-skills' },
   { key: 'blog', to: '/blog' },
   { key: 'contact', href: '#contact' },
 ]

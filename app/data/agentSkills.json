@@ -1,0 +1,118 @@
+{
+  "marketplace": "Agensi",
+  "marketplaceUrl": "#",
+  "currency": "USD",
+  "priceNote": "One-time purchase. Prices measured against 26 comparable listings (median $8.99) on 2026-11-30.",
+  "items": [
+    {
+      "slug": "verification-gates",
+      "title": "Verification Gates",
+      "price": "Free",
+      "priceValue": 0,
+      "blurb": "Turn “works on my machine” into one command that passes or names what broke — and prove each gate can fail.",
+      "tags": ["CI", "testing", "release"],
+      "ships": "gate scripts + 35 references",
+      "featured": true
+    },
+    {
+      "slug": "agensi-packaging",
+      "title": "Agensi Packaging",
+      "price": "Free",
+      "priceValue": 0,
+      "blurb": "The folder contract and validator that get a skill listing through marketplace review.",
+      "tags": ["packaging", "marketplace"],
+      "ships": "check-listing.mjs validator",
+      "featured": false
+    },
+    {
+      "slug": "i18n-namespace-writes",
+      "title": "i18n Namespace Writes",
+      "price": "$5",
+      "priceValue": 5,
+      "blurb": "Write locale files without silently overwriting live translations — a safe writer and a drift checker.",
+      "tags": ["i18n", "Vue"],
+      "ships": "i18n-set.mjs + drift checker",
+      "featured": false
+    },
+    {
+      "slug": "redactor-safe-writing",
+      "title": "Redactor-Safe Writing",
+      "price": "$9",
+      "priceValue": 9,
+      "blurb": "Write code and shell a secret scanner will not mangle — and tell on-disk corruption from display-only redaction.",
+      "tags": ["secrets", "CI"],
+      "ships": "guidance + detection rules",
+      "featured": false
+    },
+    {
+      "slug": "conversion-sweep",
+      "title": "Conversion Sweep",
+      "price": "$9",
+      "priceValue": 9,
+      "blurb": "Measure whether a site can convert — above-the-fold action, CTA density, type sizes and form friction, in a real browser.",
+      "tags": ["conversion", "audit"],
+      "ships": "measurement script",
+      "featured": true
+    },
+    {
+      "slug": "site-completion-sweep",
+      "title": "Site Completion Sweep",
+      "price": "$9",
+      "priceValue": 9,
+      "blurb": "Embed a new page without leaving orphans: dead links, missing canonical and OG tags, unreachable routes.",
+      "tags": ["SEO", "release"],
+      "ships": "check-embeds.mjs",
+      "featured": false
+    },
+    {
+      "slug": "launch-readiness-review",
+      "title": "Launch Readiness Review",
+      "price": "$9",
+      "priceValue": 9,
+      "blurb": "Separate hard launch blockers from post-launch work, with a verdict you can act on.",
+      "tags": ["launch", "review"],
+      "ships": "blocker checklist",
+      "featured": false
+    },
+    {
+      "slug": "nuxt4-lighthouse-perf",
+      "title": "Nuxt 4 Lighthouse Performance",
+      "price": "$15",
+      "priceValue": 15,
+      "blurb": "Take a Nuxt 4 SSR app to Lighthouse 90+ without regressing SEO or accessibility.",
+      "tags": ["Nuxt 4", "performance"],
+      "ships": "audit + fix sequence",
+      "featured": true
+    },
+    {
+      "slug": "webapp-security-hardening",
+      "title": "Web App Security Hardening",
+      "price": "$19",
+      "priceValue": 19,
+      "blurb": "Deny-by-default hardening sized to the threat model — CSP, headers, rate limits and GDPR controls.",
+      "tags": ["security", "CSP"],
+      "ships": "checklist + 7 references",
+      "featured": true
+    },
+    {
+      "slug": "merchant-of-record-billing",
+      "title": "Merchant of Record Billing",
+      "price": "$19",
+      "priceValue": 19,
+      "blurb": "Sell subscriptions through a merchant of record: the checkout slot, the webhook contract, entitlement as a lookup.",
+      "tags": ["payments", "webhooks"],
+      "ships": "reference flows",
+      "featured": false
+    },
+    {
+      "slug": "content-copy-defense",
+      "title": "Content Copy Defense",
+      "price": "$19",
+      "priceValue": 19,
+      "blurb": "Know what you can and cannot stop when agents clone a site — and measure whether your blocking actually works.",
+      "tags": ["bots", "content"],
+      "ships": "probe-bots.mjs",
+      "featured": false
+    }
+  ]
+}

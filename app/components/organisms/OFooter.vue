@@ -20,6 +20,14 @@ const currentYear = new Date().getFullYear()
 
         <!-- Center -->
         <div class="text-center">
+          <nav class="mb-2 flex items-center justify-center gap-4 text-sm" :aria-label="t('nav.main_label')">
+            <NuxtLink to="/agent-skills" class="font-semibold text-[var(--md-sys-color-primary)] hover:underline">
+              {{ t('nav.agentSkills') }}
+            </NuxtLink>
+            <NuxtLink to="/workload" class="text-[var(--md-sys-color-on-surface-variant)] hover:text-[var(--md-sys-color-primary)]">
+              Status
+            </NuxtLink>
+          </nav>
           <p class="text-sm text-[var(--md-sys-color-on-surface-variant)]">
             © {{ currentYear }} shiro. {{ t('footer.rights') }}
           </p>

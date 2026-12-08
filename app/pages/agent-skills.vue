@@ -1,0 +1,245 @@
+<script setup lang="ts">
+import catalogue from '~/data/agentSkills.json'
+
+const { t, locale } = useI18n()
+const head = useLocaleHead({ seo: true })
+
+const items = catalogue.items
+const soon = catalogue.marketplaceUrl === '#'
+const href = catalogue.marketplaceUrl
+const freeCount = items.filter((i) => i.priceValue === 0).length
+const lowestPaid = Math.min(...items.filter((i) => i.priceValue > 0).map((i) => i.priceValue))
+
+const steps = [
+  { key: 'step1', title: 'how.step1.t', body: 'how.step1.d' },
+  { key: 'step2', title: 'how.step2.t', body: 'how.step2.d' },
+  { key: 'step3', title: 'how.step3.t', body: 'how.step3.d' },
+]
+
+useHead(() => ({
+  title: `${t('agentSkills.landing.kicker')} — shiro`,
+  meta: [
+    { name: 'description', content: t('agentSkills.subtitle') },
+    ...(head.value.meta || []),
+  ],
+  link: [...(head.value.link || [])],
+  htmlAttrs: { ...(head.value.htmlAttrs || {}), lang: locale.value },
+}))
+</script>
+
+<template>
+  <div class="packs">
+    <header class="packs-hero">
+      <NuxtLink to="/" class="packs-back">← {{ t('agentSkills.landing.back') }}</NuxtLink>
+      <p class="section-eyebrow">{{ t('agentSkills.landing.kicker') }}</p>
+      <h1>{{ t('agentSkills.landing.title') }}</h1>
+      <p class="packs-lede">{{ t('agentSkills.landing.subtitle') }}</p>
+
+      <dl class="packs-stats">
+        <div>
+          <dt>{{ t('agentSkills.stats.count') }}</dt>
+          <dd>{{ items.length }}</dd>
+        </div>
+        <div>
+          <dt>{{ t('agentSkills.stats.free') }}</dt>
+          <dd>{{ freeCount }}</dd>
+        </div>
+        <div>
+          <dt>{{ t('agentSkills.stats.from') }}</dt>
+          <dd>${{ lowestPaid }}</dd>
+        </div>
+      </dl>
+    </header>
+
+    <section class="packs-grid-wrap" aria-labelledby="packs-list">
+      <h2 id="packs-list" class="packs-h2">{{ t('agentSkills.title') }}</h2>
+      <div class="packs-grid">
+        <MAgentSkillCard
+          v-for="item in items"
+          :key="item.slug"
+          :item="item"
+          :href="href"
+          :soon="soon"
+          :featured="item.featured"
+        />
+      </div>
+      <p class="packs-note">{{ t('agentSkills.note') }}</p>
+    </section>
+
+    <section class="packs-how">
+      <h2 class="packs-h2">{{ t('agentSkills.how.title') }}</h2>
+      <ol class="packs-steps">
+        <li v-for="(step, i) in steps" :key="step.key">
+          <span class="packs-step-num">{{ String(i + 1).padStart(2, '0') }}</span>
+          <h3>{{ t(`agentSkills.${step.title}`) }}</h3>
+          <p>{{ t(`agentSkills.${step.body}`) }}</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="packs-why">
+      <h2>{{ t('agentSkills.why.title') }}</h2>
+      <p>{{ t('agentSkills.why.body') }}</p>
+      <AButton v-if="soon" variant="outlined" size="md" disabled>{{ t('agentSkills.soon') }}</AButton>
+      <AButton v-else :href="href" variant="filled" size="md">{{ t('agentSkills.ctaBuy') }}</AButton>
+    </section>
+  </div>
+</template>
+
+<style scoped>
+.packs {
+  background: var(--md-sys-color-surface);
+  padding: 6.5rem 0 5rem;
+}
+
+.packs-hero,
+.packs-grid-wrap,
+.packs-how,
+.packs-why {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+.packs-back {
+  display: inline-block;
+  margin-bottom: 2rem;
+  color: var(--md-sys-color-primary);
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.packs-hero h1 {
+  margin-top: 0.6rem;
+  max-width: 46rem;
+  color: var(--md-sys-color-on-surface);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(2.4rem, 6vw, 4rem);
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 1.02;
+}
+
+.packs-lede {
+  margin-top: 1.1rem;
+  max-width: 40rem;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 1.05rem;
+  line-height: 1.65;
+}
+
+.packs-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2.5rem;
+  margin-top: 2rem;
+  padding: 1.1rem 0;
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.packs-stats dt {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.packs-stats dd {
+  margin-top: 0.25rem;
+  color: var(--md-sys-color-on-surface);
+  font-size: 1.6rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.packs-grid-wrap {
+  margin-top: 4rem;
+}
+
+.packs-h2 {
+  margin-bottom: 1.5rem;
+  color: var(--md-sys-color-on-surface);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.packs-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(17.5rem, 1fr));
+}
+
+.packs-note {
+  margin-top: 1.25rem;
+  max-width: 40rem;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+
+.packs-how {
+  margin-top: 4.5rem;
+}
+
+.packs-steps {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.packs-steps li {
+  padding: 1.35rem 1.25rem;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 1.15rem;
+  background: var(--md-sys-color-surface-container-low);
+}
+
+.packs-step-num {
+  color: var(--md-sys-color-primary);
+  font-size: 0.75rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
+
+.packs-steps h3 {
+  margin: 0.5rem 0 0.4rem;
+  color: var(--md-sys-color-on-surface);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.packs-steps p {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+
+.packs-why {
+  margin-top: 4.5rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.packs-why h2 {
+  color: var(--md-sys-color-on-surface);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.packs-why p {
+  margin: 0.9rem 0 1.5rem;
+  max-width: 42rem;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+</style>

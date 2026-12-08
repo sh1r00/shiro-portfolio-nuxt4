@@ -92,7 +92,8 @@
     "open_menu": "Abrir menú de navegación",
     "close_menu": "Cerrar menú de navegación",
     "language_selector": "Idioma",
-    "language_option": "Cambiar a {language}"
+    "language_option": "Cambiar a {language}",
+    "agentSkills": "Skills IA"
   },
   "footer": {
     "made_with": "Hecho con ❤️ por shiro",
@@ -129,5 +130,45 @@
   "theme": {
     "light": "Modo Claro",
     "dark": "Modo Oscuro"
+  },
+  "agentSkills": {
+    "eyebrow": "Skills para agentes",
+    "title": "Skills instalables, no artículos",
+    "subtitle": "Once paquetes de skills para agentes de código — escritos desde proyectos que salieron, con el fallo que evita cada regla.",
+    "all": "Ver los once",
+    "ctaBuy": "Conseguir en Agensi",
+    "soon": "Próximamente",
+    "ships": "Incluye",
+    "note": "Pago único. Precios medidos contra 26 listados comparables (mediana $8,99) el 30 nov 2026.",
+    "landing": {
+      "kicker": "Skills en venta",
+      "title": "Dale a tu agente las lecciones, no solo la tarea",
+      "subtitle": "Cada paquete es un SKILL.md que el agente carga cuando hace falta: las reglas, los scripts y el incidente que evita.",
+      "back": "Volver al portafolio"
+    },
+    "stats": {
+      "count": "Skills",
+      "free": "Gratis para probar",
+      "from": "Desde"
+    },
+    "how": {
+      "title": "Cómo están hechos",
+      "step1": {
+        "t": "De un proyecto, no de un borrador",
+        "d": "Cada regla viene de algo que falló en producción y del chequeo que ahora lo detecta."
+      },
+      "step2": {
+        "t": "Ejecutable donde importa",
+        "d": "Los paquetes incluyen el script — un barrido, un validador, una sonda — para que la afirmación se pueda repetir."
+      },
+      "step3": {
+        "t": "Precio dentro de la banda",
+        "d": "Los precios van de $5 a $19, medidos contra el mercado en lugar de adivinados."
+      }
+    },
+    "why": {
+      "title": "Por qué comprar una skill y no un prompt",
+      "body": "Un prompt le dice a un agente qué hacer una vez. Una skill se carga cada vez que aparece la situación, lleva los archivos que necesita y falla en voz alta cuando se rompe la regla."
+    }
   }
 }
