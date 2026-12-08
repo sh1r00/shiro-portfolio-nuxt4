@@ -19,6 +19,26 @@ const featuredProject = computed(() =>
 const isMarketingGenFeatured = computed(() => featuredProject.value
   ? isMarketingGenUrl(featuredProject.value.url)
   : false)
+
+// Arriving from /work/<id>: scroll the shared card into view and ring it for a moment, so the visitor
+// sees exactly the project their friend sent.
+const route = useRoute()
+const highlightedId = ref<string | null>(null)
+let highlightTimer: ReturnType<typeof setTimeout> | null = null
+
+function applyHash() {
+  const match = /^#work-(\d+)$/.exec(route.hash || '')
+  if (!match) return
+  const id = match[1]
+  highlightedId.value = id
+  nextTick(() => document.getElementById(`work-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }))
+  if (highlightTimer) clearTimeout(highlightTimer)
+  highlightTimer = setTimeout(() => { highlightedId.value = null }, 2600)
+}
+
+onMounted(() => { if (route.hash) setTimeout(applyHash, 350) })
+watch(() => route.hash, applyHash)
+onBeforeUnmount(() => { if (highlightTimer) clearTimeout(highlightTimer) })
 </script>
 
 <template>
@@ -55,6 +75,8 @@ const isMarketingGenFeatured = computed(() => featuredProject.value
               :url="item.url"
               :thumbnail="item.thumbnail || undefined"
               :is-live="true"
+              :work-id="item.id"
+              :highlighted="highlightedId === String(item.id)"
               :featured="item.id === featuredProject?.id"
               :featured-site="isMarketingGenFeatured && item.id === featuredProject?.id ? 'marketing-gen.pages.dev' : undefined"
             />
@@ -65,6 +87,8 @@ const isMarketingGenFeatured = computed(() => featuredProject.value
               :url="item.url"
               :thumbnail="item.thumbnail || undefined"
               :is-live="true"
+              :work-id="item.id"
+              :highlighted="highlightedId === String(item.id)"
             />
           </template>
         </MExpandableGrid>

@@ -72,7 +72,11 @@
     "pause_slideshow": "የቅጽበተ-ፎቶ ማሳያውን አቁም",
     "go_to_screenshot": "ወደ {number}ኛው ቅጽበተ-ፎቶ ሂድ",
     "screenshot_status": "ስላይድ {current} ከ {total}",
-    "reduced_motion_notice": "የተቀነሰ እንቅስቃሴ ስለተመረጠ ቅጽበተ-ፎቶዎች በራስ-ሰር አይቀየሩም።"
+    "reduced_motion_notice": "የተቀነሰ እንቅስቃሴ ስለተመረጠ ቅጽበተ-ፎቶዎች በራስ-ሰር አይቀየሩም።",
+    "share": "አጋራ",
+    "share_aria": "{title}ን አጋራ",
+    "link_copied": "አገናኙ ተቀድቷል — ይህን ፕሮጀክት በፖርትፎሊዮው ውስጥ ይከፍታል",
+    "share_failed": "አገናኙን መቅዳት አልተቻለም"
   },
   "stats": {
     "title": "በቁጥሮች",

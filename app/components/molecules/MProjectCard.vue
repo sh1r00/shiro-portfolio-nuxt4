@@ -1,6 +1,10 @@
 <script setup lang="ts">
-// Molecule: Project card for works section
-defineProps<{
+// Molecule: Project card for works section.
+//
+// The card body is a link to the live site; the share control is its SIBLING, not a child. A button
+// inside an anchor is invalid HTML and breaks keyboard activation, so this is a wrapper with two
+// interactive children rather than one big <a>.
+const props = defineProps<{
   title: string
   url: string
   thumbnail?: string
@@ -8,57 +12,172 @@ defineProps<{
   isUpcoming?: boolean
   featured?: boolean
   featuredSite?: string
+  /** database id — present only for live projects, which are the ones that can be shared */
+  workId?: number | string
+  /** arrival highlight after following a share link */
+  highlighted?: boolean
 }>()
+
+const { t } = useI18n()
+const toast = useToastStore()
+const siteUrl = useRuntimeConfig().public.siteUrl
+
+const shareUrl = computed(() => (props.workId ? `${siteUrl}/work/${props.workId}` : ''))
+const anchorId = computed(() => (props.workId ? `work-${props.workId}` : undefined))
+
+async function share() {
+  if (!shareUrl.value) return
+  const payload = { title: props.title, text: `${props.title} — shiro`, url: shareUrl.value }
+
+  // The share sheet belongs on touch devices. On desktop `navigator.share` exists in some builds but
+  // never settles (nothing to show), which silently swallows the click — a copyable link is what a
+  // desktop visitor actually wants.
+  const wantsSheet = typeof window !== 'undefined'
+    && typeof navigator !== 'undefined'
+    && typeof navigator.share === 'function'
+    && window.matchMedia('(pointer: coarse)').matches
+
+  if (wantsSheet) {
+    try {
+      await navigator.share(payload)
+      return
+    } catch {
+      // dismissed or refused — fall through to copying
+    }
+  }
+
+  try {
+    await navigator.clipboard.writeText(shareUrl.value)
+    toast.success(t('works.link_copied'))
+  } catch {
+    toast.error(t('works.share_failed'))
+  }
+}
 </script>
 
 <template>
-  <a
-    :href="url"
-    target="_blank"
-    rel="noopener noreferrer"
+  <article
+    :id="anchorId"
     class="project-card group block h-full"
-    :class="{ 'project-card-featured': featured }"
+    :class="{ 'project-card-featured': featured, 'is-target': highlighted }"
   >
-    <div class="project-card-inner">
-      <div class="project-card-image">
-        <AImage v-if="thumbnail" :src="thumbnail" :alt="title" />
-        <div v-else-if="featuredSite" class="project-card-featured-art" aria-hidden="true">
-          <span class="project-card-art-label">MARKETING-GEN</span>
-          <span class="project-card-art-orbit project-card-art-orbit-one" />
-          <span class="project-card-art-orbit project-card-art-orbit-two" />
-          <span class="project-card-art-mark">M</span>
-          <span class="project-card-art-domain">{{ featuredSite }}</span>
+    <a
+      :href="url"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="project-card-hit block h-full"
+    >
+      <div class="project-card-inner">
+        <div class="project-card-image">
+          <AImage v-if="thumbnail" :src="thumbnail" :alt="title" />
+          <div v-else-if="featuredSite" class="project-card-featured-art" aria-hidden="true">
+            <span class="project-card-art-label">MARKETING-GEN</span>
+            <span class="project-card-art-orbit project-card-art-orbit-one" />
+            <span class="project-card-art-orbit project-card-art-orbit-two" />
+            <span class="project-card-art-mark">M</span>
+            <span class="project-card-art-domain">{{ featuredSite }}</span>
+          </div>
+          <div v-else class="aspect-video flex items-center justify-center">
+            <span class="opacity-20"><AIcon name="image" size="lg" /></span>
+          </div>
+          <div v-if="isLive" class="project-card-live">
+            <span class="project-card-live-dot" />
+            {{ $t('works.live_badge') }}
+          </div>
+          <div v-else-if="isUpcoming" class="project-card-upcoming">
+            <span class="project-card-upcoming-dot" />
+            {{ $t('works.upcoming_badge') }}
+          </div>
         </div>
-        <div v-else class="aspect-video flex items-center justify-center">
-          <span class="opacity-20"><AIcon name="image" size="lg" /></span>
-        </div>
-        <div v-if="isLive" class="project-card-live">
-          <span class="project-card-live-dot" />
-          {{ $t('works.live_badge') }}
-        </div>
-        <div v-else-if="isUpcoming" class="project-card-upcoming">
-          <span class="project-card-upcoming-dot" />
-          {{ $t('works.upcoming_badge') }}
-        </div>
-      </div>
 
-      <div class="project-card-copy">
-        <div>
-          <p v-if="featured" class="project-card-kicker">{{ $t('works.featured_project') }}</p>
-          <h3 class="project-card-title">{{ title }}</h3>
-          <p v-if="featuredSite" class="project-card-domain">{{ featuredSite }}</p>
-          <span class="project-card-link">
-            {{ $t('works.view_site') }}
-            <span aria-hidden="true">↗</span>
-          </span>
+        <div class="project-card-copy">
+          <div>
+            <p v-if="featured" class="project-card-kicker">{{ $t('works.featured_project') }}</p>
+            <h3 class="project-card-title">{{ title }}</h3>
+            <p v-if="featuredSite" class="project-card-domain">{{ featuredSite }}</p>
+            <span class="project-card-link">
+              {{ $t('works.view_site') }}
+              <span aria-hidden="true">↗</span>
+            </span>
+          </div>
+          <span class="project-card-arrow" aria-hidden="true">↗</span>
         </div>
-        <span class="project-card-arrow" aria-hidden="true">↗</span>
       </div>
-    </div>
-  </a>
+    </a>
+
+    <button
+      v-if="workId"
+      type="button"
+      class="project-card-share"
+      :aria-label="$t('works.share_aria', { title })"
+      @click.stop="share"
+    >
+      <AIcon name="share" size="sm" />
+      <span class="project-card-share-label">{{ $t('works.share') }}</span>
+    </button>
+  </article>
 </template>
 
 <style scoped>
+.project-card {
+  position: relative;
+}
+
+.project-card-hit:focus-visible {
+  border-radius: 1.25rem;
+  outline: 3px solid var(--md-sys-color-primary);
+  outline-offset: 4px;
+}
+
+/* arrival ring: the card someone shared is obvious for a moment, then it fades back */
+.project-card.is-target .project-card-inner {
+  border-color: var(--md-sys-color-primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--md-sys-color-primary) 32%, transparent);
+}
+
+.project-card-share {
+  position: absolute;
+  top: 0.85rem;
+  left: 0.85rem;
+  z-index: 2;
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid rgb(255 255 255 / 36%);
+  border-radius: 999px;
+  /* Solid, not translucent: this control sits over arbitrary screenshots, so its legibility must not
+     depend on what is behind it — and a semi-transparent pill cannot be contrast-measured at all. */
+  background: #101014;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 180ms ease, border-color 180ms ease;
+}
+
+.project-card-share:hover {
+  background: #1c1c22;
+  border-color: rgb(255 255 255 / 62%);
+}
+
+.project-card-share:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.project-card-share-label {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .project-card-share-label {
+    display: inline;
+  }
+}
+
 .project-card-inner {
   height: 100%;
   overflow: hidden;
@@ -72,12 +191,6 @@ defineProps<{
   transform: translateY(-5px);
   border-color: color-mix(in srgb, var(--md-sys-color-primary) 52%, var(--md-sys-color-outline-variant));
   box-shadow: 0 1.5rem 3rem -2rem color-mix(in srgb, var(--md-sys-color-on-surface) 35%, transparent);
-}
-
-.project-card:focus-visible {
-  border-radius: 1.25rem;
-  outline: 3px solid var(--md-sys-color-primary);
-  outline-offset: 4px;
 }
 
 .project-card-image {
@@ -307,14 +420,6 @@ defineProps<{
 
   .project-card-featured .project-card-image {
     aspect-ratio: 16 / 9;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .project-card-inner,
-  .project-card-image :deep(img),
-  .project-card-arrow {
-    transition: none;
   }
 }
 

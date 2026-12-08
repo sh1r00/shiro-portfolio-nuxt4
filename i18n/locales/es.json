@@ -72,7 +72,11 @@
     "pause_slideshow": "Pausar presentación",
     "go_to_screenshot": "Ir a la captura {number}",
     "screenshot_status": "Diapositiva {current} de {total}",
-    "reduced_motion_notice": "Los cambios automáticos de diapositiva están desactivados porque está activada la opción de movimiento reducido."
+    "reduced_motion_notice": "Los cambios automáticos de diapositiva están desactivados porque está activada la opción de movimiento reducido.",
+    "share": "Compartir",
+    "share_aria": "Compartir {title}",
+    "link_copied": "Enlace copiado: abre este proyecto en el portafolio",
+    "share_failed": "No se pudo copiar el enlace"
   },
   "stats": {
     "title": "En Números",

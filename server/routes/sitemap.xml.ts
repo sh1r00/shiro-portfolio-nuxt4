@@ -1,4 +1,3 @@
-import { all } from '../utils/db'
 import { caseStudies } from '~/data/caseStudies'
 
 // One list, three locales. Slugs come from the same module the blog renders from, and live project
@@ -12,25 +11,15 @@ function pathFor(path: string, locale: string): string {
   return path === '/' ? `/${locale}` : `/${locale}${path}`
 }
 
-export default defineEventHandler(async (event) => {
-  let workIds: number[] = []
-  try {
-    const rows = await all<{ id: number }>(
-      event,
-      `SELECT id FROM portfolio_items WHERE kind = 'live' ORDER BY sort_order ASC`,
-    )
-    workIds = rows.map((r) => r.id)
-  } catch {
-    // A DB hiccup must not take the sitemap down with it — static routes still ship.
-    workIds = []
-  }
-
+export default defineEventHandler((event) => {
+  // /work/<id> is deliberately absent: those pages are share hops that hand the visitor to the card
+  // in the portfolio, and they carry `noindex`. Listing them while telling crawlers not to index them
+  // is a contradiction — and their Open Graph tags work whether or not they are indexed.
   const paths = [
     '/',
     '/agent-skills',
     '/blog',
     ...caseStudies.map((c) => `/blog/${c.slug}`),
-    ...workIds.map((id) => `/work/${id}`),
   ]
 
   const urls = paths.flatMap((path) =>
