@@ -31,7 +31,8 @@
     "predev": "npm run content",
     "prebuild": "npm run content",
     "measure": "node scripts/measure-all.mjs",
-    "measure:one": "node scripts/measure-site.mjs"
+    "measure:one": "node scripts/measure-site.mjs",
+    "render:resume": "node scripts/render-resume.mjs"
   },
   "browserslist": [
     "defaults",
