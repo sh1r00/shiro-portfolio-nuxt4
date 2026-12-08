@@ -2,9 +2,10 @@ import tailwindcss from '@tailwindcss/vite'
 // The blog's own data, so the prerender list cannot drift from the pages that exist.
 import { caseStudies } from './app/data/caseStudies'
 
-// One place for the canonical origin: og:image, og:url, i18n alternates and the sitemap all read it,
-// so a custom domain is a one-line change instead of four that drift apart.
-const SITE_URL = 'https://shiro-portfolio-nuxt4.rasisg.workers.dev'
+// One place for the canonical origin. og:image, og:url, i18n alternates, the sitemap and robots all
+// read runtimeConfig.public.siteUrl, which is this value — overridable with NUXT_PUBLIC_SITE_URL.
+// Launch day is then one environment variable, not a search-and-replace across four files that drift.
+const SITE_URL = process.env.NUXT_PUBLIC_SITE_URL || 'https://shiro-portfolio.rasisg.workers.dev'
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-01',
@@ -66,7 +67,7 @@ export default defineNuxtConfig({
       deployConfig: true,
       nodeCompat: true,
       wrangler: {
-        name: 'shiro-portfolio-nuxt4',
+        name: 'shiro-portfolio',
         compatibility_date: '2025-07-01',
         // Prerendered routes are emitted as <route>/index.html, and Workers' default
         // "auto-trailing-slash" then 307s /route -> /route/ — so every URL in the sitemap would be a

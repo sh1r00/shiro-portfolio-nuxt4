@@ -8,7 +8,7 @@ from an admin panel), an About section with a DB-backed bio, a Contact page (mai
 form), an admin dashboard, and **per-project case studies** rendered as long-form blog
 posts. i18n (en/es/am), PWA, M3 dark mode.
 
-Live: **https://shiro-portfolio-nuxt4.rasisg.workers.dev**
+Live: **https://shiro-portfolio.rasisg.workers.dev**
 
 ## Functionality
 

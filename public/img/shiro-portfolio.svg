@@ -42,7 +42,7 @@
   <text x="640" y="574" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="15" font-weight="750" letter-spacing="6" fill="#ffffff" fill-opacity="0.72">SH1R00 PORTFOLIO</text>
 
   <!-- host -->
-  <text x="640" y="618" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="17" letter-spacing="1" fill="#ffffff" fill-opacity="0.60">shiro-portfolio-nuxt4.rasisg.workers.dev</text>
+  <text x="640" y="618" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="17" letter-spacing="1" fill="#ffffff" fill-opacity="0.60">shiro-portfolio.rasisg.workers.dev</text>
 
   <!-- tagline -->
   <text x="640" y="668" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-style="italic" fill="#ffffff" fill-opacity="0.82">where style meets function</text>

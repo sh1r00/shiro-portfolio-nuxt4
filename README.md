@@ -6,7 +6,7 @@ A single-page portfolio for **shiro** (sh1r00), a solo full-stack developer. It 
 skills, live production apps, and reusable templates — each backed by a long-form
 **case study** — and it is editable end-to-end through a password-protected admin panel.
 
-Live at **[shiro-portfolio-nuxt4.rasisg.workers.dev](https://shiro-portfolio-nuxt4.rasisg.workers.dev)**.
+Live at **[shiro-portfolio.rasisg.workers.dev](https://shiro-portfolio.rasisg.workers.dev)**.
 
 ---
 
