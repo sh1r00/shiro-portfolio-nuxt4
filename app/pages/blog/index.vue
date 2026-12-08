@@ -20,7 +20,7 @@ useSeoMeta({
     </header>
 
     <div class="blog-grid">
-      <NuxtLink v-for="c in caseStudies" :key="c.slug" :to="`/blog/${c.slug}`" class="blog-card">
+      <NuxtLink v-for="c in caseStudies" :key="c.slug" :to="`/work/${c.slug}`" class="blog-card">
         <h2>{{ c.title }}</h2>
         <p>{{ c.summary }}</p>
         <span class="blog-card-stack">{{ c.stack }}</span>

@@ -19,7 +19,7 @@ export default defineEventHandler((event) => {
     '/',
     '/agent-skills',
     '/blog',
-    ...caseStudies.map((c) => `/blog/${c.slug}`),
+    ...caseStudies.map((c) => `/work/${c.slug}`),
   ]
 
   const urls = paths.flatMap((path) =>

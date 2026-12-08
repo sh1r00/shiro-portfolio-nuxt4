@@ -22,7 +22,8 @@ const { t } = useI18n()
 const toast = useToastStore()
 const siteUrl = useRuntimeConfig().public.siteUrl
 
-const shareUrl = computed(() => (props.workId ? `${siteUrl}/work/${props.workId}` : ''))
+// Share the project's canonical URL: its case-study page when it has one, else the numeric hop.
+const shareUrl = computed(() => (props.workId ? `${siteUrl}${projectPath({ id: props.workId, title: props.title })}` : ''))
 const anchorId = computed(() => (props.workId ? `work-${props.workId}` : undefined))
 
 async function share() {

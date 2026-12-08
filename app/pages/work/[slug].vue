@@ -5,11 +5,43 @@ import { renderMarkdown } from '~/utils/renderMarkdown'
 
 const route = useRoute()
 const cs = computed(() => caseStudyBySlug(String(route.params.slug)))
+const { locale } = useI18n()
+const siteUrl = useRuntimeConfig().public.siteUrl
 
-useSeoMeta({
-  title: () => (cs.value ? `${cs.value.title} — Case Study` : 'Case Study'),
-  description: () => cs.value?.summary || 'Project case study',
+// This page IS the project's canonical URL now: /blog/<slug> 301s here (server/middleware/
+// work-routes.ts), so it carries the share tags itself and is indexable.
+const pageUrl = computed(() => `${siteUrl}${locale.value === 'en' ? '' : '/' + locale.value}/work/${cs.value?.slug ?? ''}`)
+const ogImage = computed(() => {
+  const thumb = cs.value?.thumbnail
+  if (!thumb) return `${siteUrl}/img/og-home.png`
+  return /^https?:\/\//.test(thumb) ? thumb : `${siteUrl}${thumb}`
 })
+
+const projectSchema = computed(() => ({
+  '@context': 'https://schema.org',
+  '@type': 'CreativeWork',
+  name: cs.value?.title,
+  description: cs.value?.summary,
+  url: pageUrl.value,
+  image: ogImage.value,
+  about: cs.value?.stack,
+}))
+
+useHead(() => ({
+  title: cs.value ? `${cs.value.title} — Case Study` : 'Case Study',
+  meta: [
+    { name: 'description', content: cs.value?.summary || 'Project case study' },
+    { property: 'og:type', content: 'article' },
+    { property: 'og:title', content: `${cs.value?.title ?? 'Project'} — shiro` },
+    { property: 'og:description', content: cs.value?.summary || '' },
+    { property: 'og:image', content: ogImage.value },
+    { property: 'og:url', content: pageUrl.value },
+    { name: 'twitter:card', content: 'summary_large_image' },
+    { tagPriority: 'low', name: 'robots', content: 'index, follow' },
+  ],
+  link: [{ rel: 'canonical', href: pageUrl.value }],
+  script: [{ type: 'application/ld+json', innerHTML: JSON.stringify(projectSchema.value) }],
+}))
 
 const others = computed(() => caseStudies.filter(c => c.slug !== cs.value?.slug))
 
@@ -66,9 +98,9 @@ const bodyHtml = computed(() => {
     </section>
 
     <section class="cs-section">
-      <h2>More case studies</h2>
+      <h2>More projects</h2>
       <div class="cs-more">
-        <NuxtLink v-for="o in others" :key="o.slug" :to="`/blog/${o.slug}`" class="cs-more-card">
+        <NuxtLink v-for="o in others" :key="o.slug" :to="`/work/${o.slug}`" class="cs-more-card">
           <span class="cs-more-title">{{ o.title }}</span>
           <span aria-hidden="true">↗</span>
         </NuxtLink>
