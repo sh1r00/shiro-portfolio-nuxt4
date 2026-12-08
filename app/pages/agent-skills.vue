@@ -3,6 +3,7 @@ import catalogue from '~/data/agentSkills.json'
 
 const { t, locale } = useI18n()
 const head = useLocaleHead({ seo: true })
+const siteUrl = useRuntimeConfig().public.siteUrl
 
 const items = catalogue.items
 const soon = catalogue.marketplaceUrl === '#'
@@ -21,6 +22,9 @@ useHead(() => ({
   meta: [
     { name: 'description', content: t('agentSkills.subtitle') },
     ...(head.value.meta || []),
+    { property: 'og:title', content: `${t('agentSkills.landing.kicker')} — shiro` },
+    { property: 'og:description', content: t('agentSkills.subtitle') },
+    { property: 'og:url', content: `${siteUrl}${locale.value === 'en' ? '' : '/' + locale.value}/agent-skills` },
   ],
   link: [...(head.value.link || [])],
   htmlAttrs: { ...(head.value.htmlAttrs || {}), lang: locale.value },

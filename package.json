@@ -23,7 +23,8 @@
     "test:e2e": "playwright test",
     "typecheck": "nuxi prepare && tsc --noEmit --project .nuxt/tsconfig.server.json",
     "deploy": "npm run build && wrangler --config .output/server/wrangler.json deploy",
-    "audit": "node scripts/audit-site.mjs"
+    "audit": "node scripts/audit-site.mjs",
+    "og:home": "node scripts/og-home.mjs"
   },
   "browserslist": [
     "defaults",

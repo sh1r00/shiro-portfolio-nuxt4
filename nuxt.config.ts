@@ -1,5 +1,9 @@
 import tailwindcss from '@tailwindcss/vite'
 
+// One place for the canonical origin: og:image, og:url, i18n alternates and the sitemap all read it,
+// so a custom domain is a one-line change instead of four that drift apart.
+const SITE_URL = 'https://shiro-portfolio-nuxt4.rasisg.workers.dev'
+
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-01',
   modules: [
@@ -15,7 +19,7 @@ export default defineNuxtConfig({
   components: [{ path: '~/components', pathPrefix: false }],
   vite: { plugins: [tailwindcss()] },
   i18n: {
-    baseUrl: 'https://shiro-portfolio-nuxt4.rasisg.workers.dev',
+    baseUrl: SITE_URL,
     strategy: 'prefix_except_default',
     defaultLocale: 'en',
     locales: [
@@ -54,10 +58,20 @@ export default defineNuxtConfig({
   },
   runtimeConfig: {
     adminSecret: '', // NUXT_ADMIN_SECRET (32+ chars) — session signing
-    public: { baseUrl: '' },
+    public: { baseUrl: '', siteUrl: SITE_URL },
   },
   app: {
     head: {
+      meta: [
+        // og:locale / og:locale:alternate come from useLocaleHead; these are the rest.
+        { property: 'og:site_name', content: 'shiro' },
+        { property: 'og:type', content: 'website' },
+        { property: 'og:image', content: `${SITE_URL}/img/og-home.png` },
+        { property: 'og:image:width', content: '1200' },
+        { property: 'og:image:height', content: '630' },
+        { property: 'og:image:alt', content: 'shiro — full-stack web development portfolio' },
+        { name: 'twitter:card', content: 'summary_large_image' },
+      ],
       link: [
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },

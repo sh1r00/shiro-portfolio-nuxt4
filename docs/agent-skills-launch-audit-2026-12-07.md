@@ -36,7 +36,7 @@ Every count below is printed with its denominator.
 
 | # | Finding | Measurement | Effort |
 |---|---|---|---|
-| 1 | **No Open Graph or Twitter meta at all** — `grep` over `app/` + `nuxt.config.ts` returns 0 hits for `og:*`/`twitter:card`. A shared link renders as bare text. | 0 tags on both pages | S |
+| 1 | **No shareable Open Graph card** — `useLocaleHead` emits `og:locale` + alternates (4 tags) and nothing else: **no `og:title`, `og:description`, `og:image`, `twitter:card`**. Corrected 2026-12-07 after the measurement script counted them: the original "0 og tags" was imprecise. | 0 card tags of 4 og tags | S |
 | 2 | **No `sitemap.xml` and no `robots.txt`** — both 404 on the dev server; no SEO module in `nuxt.config.ts`. The new page is reachable only by nav. | HTTP 404 × 2 | S |
 | 3 | **No structured data** — 0 `application/ld+json` blocks. A portfolio can carry `Person` + `ItemList`. | 0 | S |
 | 4 | **The one CTA on the landing page does nothing** — `marketplaceUrl: "#"` renders a *disabled* "Coming soon" button. Until Agensi is live there is no conversion path. | 1 disabled button | S |
