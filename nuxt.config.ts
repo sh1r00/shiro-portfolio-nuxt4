@@ -34,7 +34,10 @@ export default defineNuxtConfig({
     langDir: 'locales',
   },
   security: {
-    ssg: { hashScripts: false },
+    // Prerendered pages have no request, so nuxt-security cannot inject a nonce — and with
+    // 'strict-dynamic' in script-src, host allowlisting is ignored too, so every inline script on a
+    // prerendered page is blocked and hydration dies. Hashing them is the supported fix.
+    ssg: { hashScripts: true },
     // xssValidator breaks POST bodies (escapeHtml TypeError on any POST) — inputs are
     // validated server-side instead. csrf off: the admin session cookie is SameSite=lax,
     // which blocks cross-site POST (the primary CSRF vector for a single-user admin).
