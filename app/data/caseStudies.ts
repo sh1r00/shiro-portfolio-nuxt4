@@ -196,40 +196,40 @@ export const caseStudies: CaseStudy[] = [
     title: 'Dice Arena',
     url: 'https://sh1r00-dice-arena.rasisg.workers.dev',
     host: 'sh1r00-dice-arena.rasisg.workers.dev',
-    stack: 'Nuxt · Cloudflare Workers · drawn roster (no image assets) · pinia state',
+    stack: 'Nuxt · Cloudflare Workers · nuxt-security · drawn roster (no image assets) · pinia state',
     summary:
-      'A turn-based browser game with nine playable fighters. The landing page transfers only 414 KB and still takes three seconds to become interactive — 86% of what it ships is JavaScript, and three browser instructions are missing entirely.',
+      'A turn-based browser game with nine playable fighters. It transfers 414 KB and still takes three seconds to become interactive — and when this was measured, the deployed site was eleven days behind its own repository.',
     baseStart:
-      'Measured against the live game on 2026-12-08: five server timings, a real browser pass for weight, interactivity and layout shift, and a header audit. The duel itself is out of scope — this covers the landing page.',
+      'Measured against the live game on 2026-12-08: five server timings, a real browser pass for weight, interactivity and layout shift, and a header audit. The four missing headers were then traced to a stale deployment and fixed; the study shows both states. The duel itself is out of scope.',
     weaknesses: [
       'Interactive only after 2,852 ms, and fully loaded after 3,021 ms, for a page that transfers 414 KB.',
       '355 KB of that 414 KB is JavaScript — 86% of the weight.',
-      'No content security policy, no forced-HTTPS header, no cache directive on the response.',
-      'No sitemap: /sitemap.xml returns 404.',
+      'The deployed build was eleven days behind the repository, so a finished content policy, HSTS header and sitemap were never live.',
+      'Social sign-in is not configured in production: /api/auth/providers returns an empty list.',
     ],
     fixes: [
       'Layout stability is excellent — CLS 0.0056, effectively nothing moves.',
-      'Genuinely light: 414 KB across 30 requests, with the character roster drawn in markup rather than shipped as artwork.',
-      'Time to first byte of 0.423s median is respectable for a Workers deployment.',
+      'Genuinely light: 414 KB across 30 requests, with the fighter roster drawn in markup rather than shipped as artwork.',
+      'Redeployed: CSP, HSTS, cache directive and sitemap now all present on the live response.',
     ],
     problems: [
       {
-        problem: 'The nine characters are static content but wait for a game engine to appear.',
+        problem: 'The nine fighters are static content, but they wait for the game engine to appear.',
         fix: 'Render the roster as HTML and defer the interactive engine until a fighter is chosen.',
       },
       {
-        problem: 'The response carries no policy constraining which scripts may run.',
-        fix: 'Ship the same deny-by-default content policy the other two sites use — a header, not a refactor.',
+        problem: 'Four security and crawling headers were missing at the edge, although the repository already contained all but one.',
+        fix: 'Deploy the current build; add the cache directive, deliberately private because the CSP carries a per-request nonce.',
       },
       {
-        problem: 'Nothing tells search engines the site exists, and nothing tells browsers to keep HTTPS or cache anything.',
-        fix: 'Generate a sitemap from the route table, add the HTTPS directive and a cache directive.',
+        problem: 'Nothing forced the live site to match main, so it quietly drifted eleven days behind.',
+        fix: 'Deploy on push, and check headers against the live URL rather than the build output.',
       },
     ],
     lessons: [
       'Weight and speed are different measurements: 414 KB took three seconds because the time went into execution, not download.',
+      'The security posture visitors get is whatever was last deployed, not what is in the code — and nothing errors when those diverge.',
       'Static content should not queue behind a runtime. If a visitor can read it before interacting, it belongs in the HTML.',
-      'Missing headers are harder to notice than wrong ones — nothing errors, nothing looks broken, and the site simply asks to be trusted without instructions.',
     ],
   },
   {

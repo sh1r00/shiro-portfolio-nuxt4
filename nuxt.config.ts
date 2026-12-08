@@ -47,12 +47,16 @@ export default defineNuxtConfig({
   },
   nitro: {
     prerender: {
-      failOnError: false,
+      // true, not false: a green build that silently dropped every /work page is how a broken
+      // backtick reached a deploy during this session.
+      failOnError: true,
       // No crawling: from '/' it would pull pages that read the database, and freeze them at build
       // time. The list below is the English static set only — see TODO.md for the locale variants.
       crawlLinks: false,
       routes: [
-        '/agent-skills',
+        // /agent-skills is deliberately NOT prerendered: under the cloudflare_module preset its
+        // prerender returns 500 (it renders fine at runtime and under the node-server preset), and
+        // the cause is still unknown. Served by SSR like '/'. See TODO.md.
         '/blog',
         ...caseStudies.map((c) => `/work/${c.slug}`),
       ],

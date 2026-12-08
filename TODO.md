@@ -96,3 +96,27 @@ T8 prerenders English only (`/agent-skills`, `/blog`, 7 posts). `/es/**` and `/a
 request. Add them once the English set is proven in production, and revisit `/` — it is excluded
 because the works grid is DB-driven (`useWorks()` → `useFetch('/api/works')`), so prerendering it
 would freeze the project list at build time.
+
+## 7. /agent-skills does not prerender (unknown cause)
+
+`/agent-skills` returns **500 inside the cloudflare_module prerenderer** and renders fine at runtime and
+under the node-server preset. `negotiate` was tried (CSP script hashing off) and was not the cause. It has
+been removed from `prerender.routes` and is now SSR'd like `/`.
+
+Symptom worth knowing: with `failOnError: false` this failure was invisible — the build reported success
+while the page was silently absent from the output. `failOnError` is now `true` permanently.
+
+Next step if it matters: bisect the page's components (MAgentSkillCard + useShare, MInquiryForm, the
+`<pre>` excerpt) by prerendering each in isolation.
+
+## 8. Dice Arena: social sign-in unconfigured in production
+
+`/api/auth/providers` returns an empty list and the Worker holds only `BETTER_AUTH_SECRET`. The code
+supports Google and Discord; the deployment has neither `*_CLIENT_ID`/`*_CLIENT_SECRET` set. Pre-existing,
+not introduced by the 2026-12-08 redeploy.
+
+## 9. Deployment drift (all projects)
+
+Dice Arena was live on a build eleven days older than its repository: a finished CSP, HSTS header and
+sitemap existed in code and had never shipped. Nothing errored. A deploy-on-push step per project would
+make "what is live" and "what is in main" impossible to diverge.

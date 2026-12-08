@@ -1,9 +1,9 @@
 /**
  * Long-form, blog-style bodies for each case study (rendered as markdown via
- * `renderMarkdown`). Kept separate from the structured `caseStudies.ts` data so
+ * \`renderMarkdown\`). Kept separate from the structured \`caseStudies.ts\` data so
  * the narrative prose and code snippets can be as long as they need to be.
  *
- * The renderer (`app/utils/renderMarkdown.ts`) supports headings, paragraphs,
+ * The renderer (\`app/utils/renderMarkdown.ts\`) supports headings, paragraphs,
  * fenced code blocks, inline code, bold, links, and unordered lists. It does
  * NOT render images, so these bodies intentionally contain no image markdown.
  */
@@ -126,6 +126,8 @@ Someone lands on Shop Tulu to buy something. They arrive from a search, a link o
 The site is a Nuxt application deployed to Cloudflare Pages. The server-side work is quick; the browser-side work decides whether a shopper stays.
 
 ## What I measured
+
+Measured against the live storefront on **2026-12-08**, with a real browser pass rather than a build log.
 
 | Check | Result | What it means in plain words |
 |---|---|---|
@@ -433,8 +435,8 @@ Dice Arena is a browser game: pick a fighter from a roster of nine, each with it
 - It only transferred **414 KB** — so the wait was not download. It was the browser working.
 - **355 KB of that 414 KB is JavaScript** — 86% of everything the user waits for.
 - Layout shift was **0.0056**, which is excellent: almost nothing moved.
-- There is **no content security policy, no forced HTTPS header and no cache directive** on the response.
-- There is **no sitemap** — it returns 404.
+- The response carried **no content security policy, no forced-HTTPS header, no cache directive and no sitemap**.
+- The cause was not a decision: the deployed site was **11 days behind the repository**, where all four had already been built.
 
 ## What the site does
 
@@ -443,6 +445,8 @@ Someone arrives, sees nine characters with visible numbers — health, attack, s
 The site is a Nuxt application on Cloudflare Workers. The roster is drawn without a single image file: no photographs, no character artwork, no canvas on first paint. Everything on that screen is markup and styling.
 
 ## What I measured
+
+Measured against the live game on **2026-12-08**. The four header rows marked "absent → present" were re-measured after the fix described below; everything else is the pre-fix state.
 
 | Check | Result | What it means in plain words |
 |---|---|---|
@@ -457,10 +461,12 @@ The site is a Nuxt application on Cloudflare Workers. The roster is drawn withou
 | Of which CSS | 49 KB | Styling |
 | Of which images | **0 KB** | The roster is drawn, not photographed |
 | Layout shift (CLS) | **0.0056** | Excellent — nothing jumps |
-| Content security policy | **absent** | Nothing constrains which scripts may run |
-| Forced HTTPS header | **absent** | No instruction to browsers to always use HTTPS |
-| Cache directive | **absent** | No guidance on caching at all |
-| Sitemap | **404** | Nothing tells search engines what exists |
+| Content security policy | absent → **present** | Now denies everything unless explicitly allowed |
+| Forced HTTPS header | absent → **present** | Browsers told to always use HTTPS, for six months |
+| Cache directive | absent → **present** | HTML is \`private, max-age=0, must-revalidate\` |
+| Sitemap | **404 → 200** | Search engines are told what exists |
+
+The four "absent" rows were measured before the fix and are kept here rather than quietly removed — a case study that erases its own findings is not a case study.
 
 ## Three seconds for 414 kilobytes
 
@@ -470,13 +476,15 @@ Almost all of it is JavaScript. Twenty-nine kilobytes of HTML arrive quickly, th
 
 For a game that is defensible — an interactive roster needs code. What is not defensible is spending it before showing the roster: the nine characters are static content, and static content does not need to wait for a game engine.
 
-## The security and caching gaps are absences, not mistakes
+## The gap was a deployment, not a decision
 
-Three headers are simply missing: a content security policy, a directive that tells browsers to always use HTTPS, and any cache instruction.
+Four things were missing from the response: a content security policy, a forced-HTTPS directive, any cache instruction, and a sitemap.
 
-The comparison is uncomfortable and useful. The storefront and the analysis site both ship a content policy that denies everything by default; this one ships none, so any script that reaches the page may run. Nothing here is broken and nothing was exploited — but the site is asking visitors to trust it in a browser that has been given no instructions about what to trust.
+The instinct is to read that as sloppiness. It was not. The repository already contained all four: the content policy was written and committed on 2026-11-21, a sitemap followed, and the cache directive was the only genuinely missing piece. The deployed version dated from 2026-11-10 — eleven days before the security work — and had simply never been replaced.
 
-The absent cache directive has a quieter cost: with nothing declared, every intermediary makes its own guess about how long a copy may be kept.
+That is the more useful finding, because it applies to almost every project: the security posture people see is whatever was last deployed, not what is in the code. A repo can be in good shape and the site can still be unhardened, indefinitely, with nobody noticing because nothing errors.
+
+Deploying the current build and adding the missing cache directive closed all four. The cache directive is deliberately \`private, max-age=0, must-revalidate\` rather than something cacheable: the content policy carries a per-request nonce, and a shared copy would hand one visitor's nonce to the next.
 
 ## What is genuinely strong
 
@@ -493,16 +501,17 @@ That trade is reasonable for a game. It becomes a problem when the same runtime 
 ## What is still wrong
 
 - **Three seconds to interactive for 414 KB.** Fix: render the roster as HTML, defer the game engine until a character is chosen.
-- **No content security policy.** Fix: the same deny-by-default policy the other two sites use — it is a header, not a refactor.
-- **No forced-HTTPS header, no cache directive.** Fix: both are one line each.
-- **No sitemap.** Fix: generate it from the route table.
+- **Social sign-in is not configured in production.** Verified while checking the deploy: \`/api/auth/providers\` returns an empty list, and the Worker holds only one secret. The code supports Google and Discord; the deployment has neither configured.
+- **Deployment drift.** The site was eleven days behind its repository without anyone noticing. Fix: a deploy step that runs on push, so "what is live" and "what is in main" cannot silently diverge.
 - Videos and audio were not measured. If the duel loads media, none of the numbers above describe it — this study covers the landing page only.
 
 ## If you are not technical
 
 The page is small but takes three seconds to wake up. It is not waiting on the network; it is waiting on itself — like a shop that unlocks the door instantly and then spends three seconds turning on the lights before it will serve you.
 
-The good news is that nothing jumps around while it loads, which is more than most sites manage. The gaps are of the paperwork kind: three instructions to the browser that were never sent, and a map of the site that was never drawn.
+The good news is that nothing jumps around while it loads, which is more than most sites manage.
+
+And the paperwork was not lost — it had been written and never sent. The instructions to the browser were sitting in the code the whole time; the live site was simply eleven days out of date. Deploying it was the fix.
 `,
   'yieldgrid-research': `
 YieldGrid Research is a betting-analysis site. It shows live market prices, four free calculators and a closing-line-value tracker, and its editorial rule is that it publishes the method instead of picks — no tipsters, no "sure things".
@@ -511,7 +520,7 @@ That rule is the reason this case study exists. If a site is going to tell reade
 
 **The short version**
 
-- The homepage took **0.69 seconds** to start answering — roughly three times slower than it needed to be.
+- The homepage took **0.69 seconds** to start answering, with caching explicitly switched off.
 - The cause was one response header telling every cache to keep nothing.
 - The security setup was already strong, and verifiable in a single command.
 - A directory URL answered with a redirect before it answered with a page — invisible in a browser, obvious in a terminal.
@@ -525,7 +534,7 @@ The audience is split. Some readers are quantitative and want the method. Most a
 
 ## What I measured
 
-Everything below was taken against the live site, not from the build. I checked the response five times in a row so I would not quote a lucky run.
+Everything below was taken against the live site on **2026-12-08**, not from the build. I checked the response five times in a row so I would not quote a lucky run.
 
 | Check | Result | What it means in plain words |
 |---|---|---|
