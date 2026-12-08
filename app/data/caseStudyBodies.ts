@@ -425,63 +425,84 @@ I'd re-verify the dependency graph first and document exactly what is running, t
 - Never trust a security claim that predates a verified dependency list.
 `,
   'dice-arena': `
-Dice Arena is a 3D dice-roll game prototype built with TresJS (Three.js) on Cloudflare Workers — the most experimental project in the folder, and the one that taught me the most about what "prototype" actually means.
+Dice Arena is a browser game: pick a fighter from a roster of nine, each with its own element, stat spread and speciality, then take it into a turn-based duel. The landing page is the shop window, and it is where this study concentrates, because the numbers there are unusual.
 
-It ships i18n and an edge deployment, and it deliberately does not ship \`nuxt-security\`, PWA, or SEO. That is a defensible position for a prototype and a liability for a launch — and the line between the two is the whole point.
+**The short version**
 
-## 3D that ships heavy
+- The page took **three seconds** to finish loading, and was not interactive until **2.85 seconds**.
+- It only transferred **414 KB** — so the wait was not download. It was the browser working.
+- **355 KB of that 414 KB is JavaScript** — 86% of everything the user waits for.
+- Layout shift was **0.0056**, which is excellent: almost nothing moved.
+- There is **no content security policy, no forced HTTPS header and no cache directive** on the response.
+- There is **no sitemap** — it returns 404.
 
-A WebGL scene pulls a large bundle and can hurt LCP if it renders eagerly. The right pattern is to lazy-load the scene and gate it behind a user gesture so first paint stays fast:
+## What the site does
 
-\`\`\`ts
-// Client-only 3D boundary, mounted on demand — not during first paint
-const showArena = ref(false)
+Someone arrives, sees nine characters with visible numbers — health, attack, speed — and taps one. The appeal is legible in one screen: this is a duel, these are the fighters, pick yours. That is a good landing page for a game, because it answers the only question a new player has before investing time: what will I be doing?
 
-const Arena = defineAsyncComponent(() =>
-  import('~/components/organisms/OArena.vue'),
-)
-\`\`\`
+The site is a Nuxt application on Cloudflare Workers. The roster is drawn without a single image file: no photographs, no character artwork, no canvas on first paint. Everything on that screen is markup and styling.
 
-\`\`\`vue
-<template>
-  <button v-if="!showArena" @click="showArena = true">
-    Roll the dice
-  </button>
-  <ClientOnly v-else>
-    <Arena />
-  </ClientOnly>
-</template>
-\`\`\`
+## What I measured
 
-The scene itself is a TresJS \`<TresCanvas>\` with a couple of dice meshes and a physics-ish roll animation. Keeping it behind a click means the initial page is a normal static HTML page with a button, not a WebGL boot.
+| Check | Result | What it means in plain words |
+|---|---|---|
+| Reply, five attempts | 200 each time | The site was up |
+| Time to first byte | 0.205s – 0.542s, median **0.423s** | The server's answer time |
+| Page source | 29,317 bytes | The HTML itself |
+| Became interactive | **2,852 ms** | When the page could respond to a tap |
+| Finished loading | **3,021 ms** | When the last resource landed |
+| Requests | 30 | Files fetched |
+| Total transfer | **414 KB** | Genuinely light |
+| Of which JavaScript | **355 KB (86%)** | Almost everything the user waits for |
+| Of which CSS | 49 KB | Styling |
+| Of which images | **0 KB** | The roster is drawn, not photographed |
+| Layout shift (CLS) | **0.0056** | Excellent — nothing jumps |
+| Content security policy | **absent** | Nothing constrains which scripts may run |
+| Forced HTTPS header | **absent** | No instruction to browsers to always use HTTPS |
+| Cache directive | **absent** | No guidance on caching at all |
+| Sitemap | **404** | Nothing tells search engines what exists |
 
-## A prototype, not a product
+## Three seconds for 414 kilobytes
 
-It ships i18n and edge deployment but **no \`nuxt-security\`, no PWA, no SEO** — acceptable for a prototype, not for a launch. Before treating it as shipped, the cheap retrofits are \`nuxt-security\` for headers and a sitemap; both are far cheaper now than they will be after the game has players and content.
+This is the interesting one, because the usual advice does not apply. The page is not heavy — 414 KB is less than a quarter of the storefront's weight. It is slow because of what the browser has to *do* with what it downloaded.
 
-## Deploying 3D to the edge
+Almost all of it is JavaScript. Twenty-nine kilobytes of HTML arrive quickly, then the browser parses 355 KB of code and runs it before the page will respond. The gap between the server answering (0.423s) and the page becoming interactive (2.852s) is roughly two and a half seconds of computation, not transfer.
 
-The Cloudflare Workers deployment is the quiet win here. A 3D prototype that boots on the edge with Nitro's generated Wrangler config means the static shell and the WebGL asset both get served from close to the player:
+For a game that is defensible — an interactive roster needs code. What is not defensible is spending it before showing the roster: the nine characters are static content, and static content does not need to wait for a game engine.
 
-\`\`\`toml
-# .output/server/wrangler.json (generated)
-name = "sh1r00-dice-arena"
-compatibility_date = "2025-07-01"
-main = "server/index.mjs"
-\`\`\`
+## The security and caching gaps are absences, not mistakes
 
-The lesson that matters is not the config itself — it is that edge deployment and a heavy client bundle are orthogonal concerns, and you can have both if you keep the 3D out of the critical path.
+Three headers are simply missing: a content security policy, a directive that tells browsers to always use HTTPS, and any cache instruction.
 
-## What I'd do differently
+The comparison is uncomfortable and useful. The storefront and the analysis site both ship a content policy that denies everything by default; this one ships none, so any script that reaches the page may run. Nothing here is broken and nothing was exploited — but the site is asking visitors to trust it in a browser that has been given no instructions about what to trust.
 
-I'd write the "harden before launch" checklist now and treat it as part of the definition of done for the next milestone. Specifically: add \`nuxt-security\`, a sitemap, and a PWA manifest, and gate the 3D scene behind a user gesture from the first commit rather than retrofitting it. A prototype with a hardening checklist attached is a roadmap; a prototype without one is a surprise later.
+The absent cache directive has a quieter cost: with nothing declared, every intermediary makes its own guess about how long a copy may be kept.
 
-## Key takeaways
+## What is genuinely strong
 
-- Prototypes need a "harden before launch" checklist — security + SEO can be added cheaply and later cost much more.
-- Keep WebGL out of first paint: lazy-load the scene and gate it behind a user gesture.
-- Edge deployment and a heavy client bundle are orthogonal — split them deliberately.
-- A prototype's honest state is a feature: label it a prototype until the checklist is done.
+Layout stability is close to ideal: 0.0056 means the page essentially never moves. That is rare, and it is the number users feel most without knowing its name.
+
+The page is also light in the way that matters for data plans and slow connections — 414 KB is a modest visit, and drawing the characters rather than shipping artwork keeps it that way.
+
+## What it cost
+
+Rendering the roster in markup is what keeps the transfer small and the layout stable. The price is paid in JavaScript: everything is assembled at runtime, which is why 86% of the weight is code and why interactivity waits for it.
+
+That trade is reasonable for a game. It becomes a problem when the same runtime is also carrying the landing page's static content — nine names and nine stat lines that could have arrived as HTML.
+
+## What is still wrong
+
+- **Three seconds to interactive for 414 KB.** Fix: render the roster as HTML, defer the game engine until a character is chosen.
+- **No content security policy.** Fix: the same deny-by-default policy the other two sites use — it is a header, not a refactor.
+- **No forced-HTTPS header, no cache directive.** Fix: both are one line each.
+- **No sitemap.** Fix: generate it from the route table.
+- Videos and audio were not measured. If the duel loads media, none of the numbers above describe it — this study covers the landing page only.
+
+## If you are not technical
+
+The page is small but takes three seconds to wake up. It is not waiting on the network; it is waiting on itself — like a shop that unlocks the door instantly and then spends three seconds turning on the lights before it will serve you.
+
+The good news is that nothing jumps around while it loads, which is more than most sites manage. The gaps are of the paperwork kind: three instructions to the browser that were never sent, and a map of the site that was never drawn.
 `,
   'yieldgrid-research': `
 YieldGrid Research is a betting-analysis site. It shows live market prices, four free calculators and a closing-line-value tracker, and its editorial rule is that it publishes the method instead of picks — no tipsters, no "sure things".

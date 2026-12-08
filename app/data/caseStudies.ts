@@ -196,28 +196,40 @@ export const caseStudies: CaseStudy[] = [
     title: 'Dice Arena',
     url: 'https://sh1r00-dice-arena.rasisg.workers.dev',
     host: 'sh1r00-dice-arena.rasisg.workers.dev',
-    stack: 'Nuxt · TresJS (3D) · @nuxtjs/i18n · wrangler',
+    stack: 'Nuxt · Cloudflare Workers · drawn roster (no image assets) · pinia state',
     summary:
-      'A 3D dice-roll game prototype built with TresJS on Cloudflare Workers — the most experimental project in the folder.',
+      'A turn-based browser game with nine playable fighters. The landing page transfers only 414 KB and still takes three seconds to become interactive — 86% of what it ships is JavaScript, and three browser instructions are missing entirely.',
     baseStart:
-      'Started as a 3D (TresJS/Three.js) interactive prototype deployed to Cloudflare Workers, with i18n wired in.',
+      'Measured against the live game on 2026-12-08: five server timings, a real browser pass for weight, interactivity and layout shift, and a header audit. The duel itself is out of scope — this covers the landing page.',
     weaknesses: [
-      'No `nuxt-security`, no PWA, no SEO module — it is a prototype, not a hardened production site.',
-      'The 3D scene (TresJS) is heavy and, if rendered eagerly, would hurt LCP.',
+      'Interactive only after 2,852 ms, and fully loaded after 3,021 ms, for a page that transfers 414 KB.',
+      '355 KB of that 414 KB is JavaScript — 86% of the weight.',
+      'No content security policy, no forced-HTTPS header, no cache directive on the response.',
+      'No sitemap: /sitemap.xml returns 404.',
     ],
     fixes: [
-      'i18n + edge deployment (Workers) in place; 3D rendering kept client-side.',
-      'The WebGL scene is lazy-loaded and gated behind a user gesture so first paint stays fast.',
+      'Layout stability is excellent — CLS 0.0056, effectively nothing moves.',
+      'Genuinely light: 414 KB across 30 requests, with the character roster drawn in markup rather than shipped as artwork.',
+      'Time to first byte of 0.423s median is respectable for a Workers deployment.',
     ],
     problems: [
-      { problem: '3D bundle + WebGL is heavy and can hurt LCP', fix: 'lazy-load the 3D scene and gate it behind a user gesture.' },
-      { problem: 'No security/SEO at all', fix: 'add nuxt-security + a sitemap before treating it as a shipped product.' },
-      { problem: 'A WebGL boot on the critical path blocks first paint on mid-range phones', fix: 'keep the static shell light and only mount the canvas after a tap.' },
+      {
+        problem: 'The nine characters are static content but wait for a game engine to appear.',
+        fix: 'Render the roster as HTML and defer the interactive engine until a fighter is chosen.',
+      },
+      {
+        problem: 'The response carries no policy constraining which scripts may run.',
+        fix: 'Ship the same deny-by-default content policy the other two sites use — a header, not a refactor.',
+      },
+      {
+        problem: 'Nothing tells search engines the site exists, and nothing tells browsers to keep HTTPS or cache anything.',
+        fix: 'Generate a sitemap from the route table, add the HTTPS directive and a cache directive.',
+      },
     ],
     lessons: [
-      'Prototypes need a "harden before launch" checklist — security + SEO can be added cheaply and later cost much more.',
-      'Edge deployment and a heavy client bundle are orthogonal — split them deliberately.',
-      'Keep WebGL out of first paint: gate the scene behind a user gesture.',
+      'Weight and speed are different measurements: 414 KB took three seconds because the time went into execution, not download.',
+      'Static content should not queue behind a runtime. If a visitor can read it before interacting, it belongs in the HTML.',
+      'Missing headers are harder to notice than wrong ones — nothing errors, nothing looks broken, and the site simply asks to be trusted without instructions.',
     ],
   },
   {
