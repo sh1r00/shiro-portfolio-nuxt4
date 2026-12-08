@@ -76,7 +76,13 @@
     "share": "Compartir",
     "share_aria": "Compartir {title}",
     "link_copied": "Enlace copiado: abre este proyecto en el portafolio",
-    "share_failed": "No se pudo copiar el enlace"
+    "share_failed": "No se pudo copiar el enlace",
+    "vitals_checking": "Comprobando el sitio…",
+    "vitals_up": "En línea",
+    "vitals_down": "Sin respuesta",
+    "vitals_unknown": "Estado no disponible",
+    "vitals_timeout": "tiempo agotado",
+    "vitals_refresh": "Revisar"
   },
   "stats": {
     "title": "En Números",

@@ -76,7 +76,13 @@
     "share": "Share",
     "share_aria": "Share {title}",
     "link_copied": "Link copied — it opens this project in the portfolio",
-    "share_failed": "Could not copy the link"
+    "share_failed": "Could not copy the link",
+    "vitals_checking": "Checking the live site…",
+    "vitals_up": "Live",
+    "vitals_down": "Not answering",
+    "vitals_unknown": "Status unavailable",
+    "vitals_timeout": "timed out",
+    "vitals_refresh": "Re-check"
   },
   "stats": {
     "title": "By the Numbers",

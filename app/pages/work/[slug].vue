@@ -68,9 +68,13 @@ const bodyHtml = computed(() => {
         <span>{{ cs.stack }}</span>
         <a :href="cs.url" target="_blank" rel="noopener noreferrer">Live site ↗</a>
       </div>
+
+      <MProjectVitals :slug="cs.slug" />
     </header>
 
-    <section v-if="bodyHtml" class="cs-section cs-body" v-html="bodyHtml"></section>
+    <!-- Bodies are authored in English only. Marked so a screen reader stops reading them with the
+         page's locale phonetics; see TODO.md #4 for translating the chrome. -->
+    <section v-if="bodyHtml" class="cs-section cs-body" lang="en" v-html="bodyHtml"></section>
 
     <section class="cs-section">
       <h2>Weaknesses</h2>
