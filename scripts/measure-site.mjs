@@ -73,21 +73,37 @@ const sitemapBody = sh('curl', ['-s', '--max-time', '25', `${origin}/sitemap.xml
 const sitemapUrls = (sitemapBody.match(/<loc>/g) || []).length
 
 // --------------------------------------------------------------- browser pass
+//
+// Two runs, because one is a sample and not a fact. On 2026-12-08 the same site measured 65 requests /
+// CLS 0.0284 on one run and 59 / 0.0016 on the next — same site, same hour. Publishing the lucky run is
+// how a case study ends up wrong without anyone lying.
+//
+// Which value survives depends on what the metric means:
+//   - layout shift and transfer size: take the WORST of the two. A published claim should never be the
+//     best case.
+//   - timing (DOMContentLoaded, load): take the median of the runs, because timing noise is symmetric.
 let browser = null
 let browserSkipped = null
-const browserMetrics = {}
-try {
-  const { chromium } = await import('playwright')
-  browser = await chromium.launch({ channel: 'chrome' })
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' })
-  const page = await ctx.newPage()
+let browserMetrics = {}
 
+const medianOf = (xs) => {
+  const s = [...xs].filter((x) => typeof x === 'number').sort((a, b) => a - b)
+  if (!s.length) return null
+  return s[Math.floor(s.length / 2)]
+}
+
+async function collectPass(browserRef, url, waitMs) {
+  const ctx = await browserRef.newContext({
+    viewport: { width: 1280, height: 900 },
+    reducedMotion: 'reduce',
+  })
+  const page = await ctx.newPage()
   const t0 = Date.now()
   await page.goto(url, { waitUntil: 'load', timeout: 45_000 })
   const loadMs = Date.now() - t0
-  await page.waitForTimeout(2500) // hydration + late images
+  await page.waitForTimeout(waitMs)
 
-  Object.assign(browserMetrics, await page.evaluate(() => {
+  const metrics = await page.evaluate(() => {
     const res = performance.getEntriesByType('resource')
     const kb = (f) => Math.round(res.filter(f).reduce((a, r) => a + (r.transferSize || 0), 0) / 1024)
     const isJs = (r) => r.initiatorType === 'script' || /\.m?js($|\?)/.test(r.name)
@@ -114,9 +130,9 @@ try {
       bodyTextChars: document.body.innerText.trim().length,
       navLinks: [...new Set([...document.querySelectorAll('a[href^="/"]')].map((a) => a.getAttribute('href')))].slice(0, 20),
     }
-  }))
+  })
 
-  browserMetrics.cls = await page.evaluate(() => new Promise((resolve) => {
+  metrics.cls = await page.evaluate(() => new Promise((resolve) => {
     let total = 0
     try {
       new PerformanceObserver((l) => {
@@ -126,7 +142,36 @@ try {
     setTimeout(() => resolve(Number(total.toFixed(4))), 600)
   }))
 
-  browserMetrics.wallClockLoadMs = loadMs
+  metrics.wallClockLoadMs = loadMs
+  await ctx.close().catch(() => {})
+  return metrics
+}
+
+try {
+  const { chromium } = await import('playwright')
+  browser = await chromium.launch({ channel: 'chrome' })
+
+  const runs = []
+  runs.push(await collectPass(browser, url, 2500))
+  runs.push(await collectPass(browser, url, 2500)) // second run, fresh context: cache state differs
+
+  const worst = (key) => (runs.map((r) => r[key]).filter((v) => typeof v === 'number').length
+    ? Math.max(...runs.map((r) => r[key]).filter((v) => typeof v === 'number'))
+    : null)
+
+  // identity/content fields come from the first run — they do not vary between runs
+  browserMetrics = { ...runs[0] }
+  browserMetrics.runs = runs.length
+  browserMetrics.cls = worst('cls')
+  browserMetrics.clsBest = Math.min(...runs.map((r) => r.cls ?? Infinity))
+  browserMetrics.totalKB = worst('totalKB')
+  browserMetrics.requests = worst('requests')
+  browserMetrics.jsKB = worst('jsKB')
+  browserMetrics.imgKB = worst('imgKB')
+  browserMetrics.domContentLoadedMs = medianOf(runs.map((r) => r.domContentLoadedMs))
+  browserMetrics.loadEventMs = medianOf(runs.map((r) => r.loadEventMs))
+  browserMetrics.perRun = runs.map((r) => ({ cls: r.cls, requests: r.requests, totalKB: r.totalKB, dclMs: r.domContentLoadedMs }))
+
   // LCP is deliberately not reported: the buffered entry is often absent, and a substitute number from a
   // different tool would not be the same measurement.
 } catch (error) {
