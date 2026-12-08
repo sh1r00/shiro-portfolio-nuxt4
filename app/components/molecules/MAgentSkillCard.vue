@@ -26,13 +26,27 @@ const packMailto = computed(() => {
   const subject = encodeURIComponent(`Question about ${props.item.title}`)
   return `mailto:${props.email}?subject=${subject}`
 })
+
+// A pack has no page of its own, so the share target is the landing page plus this pack's anchor.
+// The recipient lands scrolled to the same card, which is the thing being recommended.
+const siteUrl = useRuntimeConfig().public.siteUrl
+const shareUrl = computed(() => `${siteUrl}/agent-skills#pack-${props.item.slug}`)
+const { share } = useShare()
 </script>
 
 <template>
-  <article class="pack" :class="{ 'pack--featured': featured }">
+  <article :id="`pack-${item.slug}`" class="pack" :class="{ 'pack--featured': featured }">
     <header class="pack-top">
       <h3 class="pack-title">{{ item.title }}</h3>
       <span class="pack-price" :class="item.priceValue === 0 ? 'is-free' : 'is-paid'">{{ item.price }}</span>
+      <button
+        type="button"
+        class="pack-share"
+        :aria-label="$t('works.share_aria', { title: item.title })"
+        @click="share(item.title, shareUrl)"
+      >
+        <AIcon name="share" size="sm" />
+      </button>
     </header>
 
     <p class="pack-blurb" :lang="locale === 'en' ? undefined : 'en'">{{ item.blurb }}</p>
@@ -71,6 +85,29 @@ const packMailto = computed(() => {
   border-color: var(--md-sys-color-primary);
   transform: translateY(-2px);
 }
+
+.pack-share {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-left: auto;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+  cursor: pointer;
+}
+
+.pack-share:hover { border-color: var(--md-sys-color-primary); color: var(--md-sys-color-primary); }
+
+/* arrival ring after following a shared /agent-skills#pack-<slug> link */
+.pack.is-target {
+  border-color: var(--md-sys-color-primary);
+  box-shadow: 0 0 0 3px var(--md-sys-color-primary-container);
+}
+.pack-share:focus-visible { outline: 2px solid var(--md-sys-color-primary); outline-offset: 2px; }
 
 .pack--featured {
   background: var(--md-sys-color-surface-container);

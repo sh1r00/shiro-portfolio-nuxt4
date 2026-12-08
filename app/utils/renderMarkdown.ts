@@ -59,6 +59,28 @@ export function renderMarkdown(md: string): string {
       continue
     }
 
+    // GFM pipe table: a header row followed by a separator row made of dashes and pipes.
+    const following = (lines[i + 1] ?? '').trim()
+    if (trimmed.includes('|') && following.includes('-') && /^\|?[\s:|-]+\|?$/.test(following)) {
+      const splitRow = (row: string) =>
+        row.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim())
+      const head = splitRow(trimmed)
+      i += 2
+      const rows: string[][] = []
+      while (i < lines.length && lines[i].trim() !== '' && lines[i].trim().includes('|')) {
+        rows.push(splitRow(lines[i].trim()))
+        i++
+      }
+      html.push(
+        '<div class="md-table"><table><thead><tr>'
+        + head.map((c) => `<th>${inline(escapeHtml(c))}</th>`).join('')
+        + '</tr></thead><tbody>'
+        + rows.map((r) => `<tr>${r.map((c) => `<td>${inline(escapeHtml(c))}</td>`).join('')}</tr>`).join('')
+        + '</tbody></table></div>',
+      )
+      continue
+    }
+
     // Unordered list items
     if (/^[-*]\s+/.test(trimmed)) {
       const items: string[] = []
@@ -77,7 +99,8 @@ export function renderMarkdown(md: string): string {
       lines[i].trim() !== '' &&
       !lines[i].trim().startsWith('```') &&
       !/^(#{1,4})\s+/.test(lines[i].trim()) &&
-      !/^[-*]\s+/.test(lines[i].trim())
+      !/^[-*]\s+/.test(lines[i].trim()) &&
+      !lines[i].trim().startsWith('|')
     ) {
       para.push(lines[i])
       i++

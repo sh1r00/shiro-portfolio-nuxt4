@@ -4,6 +4,26 @@ import catalogue from '~/data/agentSkills.json'
 const { t, locale } = useI18n()
 const head = useLocaleHead({ seo: true })
 const siteUrl = useRuntimeConfig().public.siteUrl
+const route = useRoute()
+
+// Shared packs arrive as /agent-skills#pack-<slug>. The page is prerendered, so the browser's own
+// hash scrolling is unreliable on hydration — scroll and highlight deliberately instead.
+function applyPackHash() {
+  const match = /^#pack-(.+)$/.exec(route.hash || '')
+  if (!match) return
+  nextTick(() => {
+    const el = document.getElementById(`pack-${match[1]}`)
+    if (!el) return
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    el.classList.add('is-target')
+    setTimeout(() => el.classList.remove('is-target'), 2600)
+  })
+}
+
+onMounted(() => {
+  applyPackHash()
+  watch(() => route.hash, applyPackHash)
+})
 
 const items = catalogue.items
 const soon = catalogue.marketplaceUrl === '#'

@@ -111,6 +111,7 @@ onBeforeUnmount(() => { if (highlightTimer) clearTimeout(highlightTimer) })
             :url="project.url"
             :thumbnail="project.thumbnail || undefined"
             :is-upcoming="true"
+                      :work-id="project.id"
           />
         </div>
       </div>
@@ -122,10 +123,10 @@ onBeforeUnmount(() => { if (highlightTimer) clearTimeout(highlightTimer) })
         </div>
         <MExpandableGrid :items="templates" :featured-count="5" size="sm" key-field="id">
           <template #featured="{ item }">
-            <MProjectCard :title="item.title" :url="item.url" :thumbnail="item.thumbnail || undefined" />
+            <MProjectCard :title="item.title" :url="item.url" :thumbnail="item.thumbnail || undefined" :work-id="item.id" />
           </template>
           <template #item="{ item }">
-            <MProjectCard :title="item.title" :url="item.url" :thumbnail="item.thumbnail || undefined" />
+            <MProjectCard :title="item.title" :url="item.url" :thumbnail="item.thumbnail || undefined" :work-id="item.id" />
           </template>
         </MExpandableGrid>
       </div>

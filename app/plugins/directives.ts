@@ -10,16 +10,19 @@ export default defineNuxtPlugin((nuxtApp) => {
       if (prefersReduced()) return
       el.classList.add('reveal')
       if (binding.value) el.style.transitionDelay = `${binding.value}ms`
+      // Replay on re-entry (the effect comes back when you scroll away and return), implemented
+      // SAFELY: threshold 0 means `isIntersecting` stays true while ANY part is on screen, so a
+      // section that grows — "View more", an accordion, a lazy image — can never fall below a ratio
+      // and fade itself out. The bottom rootMargin is what makes it feel triggered rather than
+      // already-finished: the class lands when the element is 60px into the viewport, not at 1px.
       const io = new IntersectionObserver(
         (entries) => {
           for (const e of entries) {
-            if (e.isIntersecting) {
-              el.classList.add('is-revealed')
-              io.disconnect()
-            }
+            if (e.isIntersecting) el.classList.add('is-revealed')
+            else el.classList.remove('is-revealed')
           }
         },
-        { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
+        { threshold: 0, rootMargin: '0px 0px -60px 0px' },
       )
       io.observe(el)
       el._revealIO = io

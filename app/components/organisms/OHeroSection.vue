@@ -27,8 +27,8 @@ const featuredVisuals = [
         </h1>
         <p class="hero-subtitle">{{ t('hero.subtitle') }}</p>
         <div class="hero-actions">
-          <AButton v-magnetic href="#works" variant="filled" size="lg">{{ t('hero.cta_works') }} <span aria-hidden="true">↗</span></AButton>
-          <AButton v-magnetic href="#contact" variant="outlined" size="lg">{{ t('hero.cta_contact') }}</AButton>
+          <AButton v-magnetic to="/#works" variant="filled" size="lg">{{ t('hero.cta_works') }} <span aria-hidden="true">↗</span></AButton>
+          <AButton v-magnetic to="/#contact" variant="outlined" size="lg">{{ t('hero.cta_contact') }}</AButton>
         </div>
         <div class="hero-proof" aria-hidden="true">
           <span>Nuxt 4</span>
@@ -63,10 +63,10 @@ const featuredVisuals = [
       </div>
     </div>
 
-    <a href="#works" class="hero-scroll-cue" :aria-label="t('hero.scroll')">
+    <NuxtLink to="/#works" class="hero-scroll-cue" :aria-label="t('hero.scroll')">
       <span>{{ t('hero.scroll') }}</span>
       <span class="hero-scroll-cue-chevron" aria-hidden="true">↓</span>
-    </a>
+    </NuxtLink>
   </section>
 </template>
 
@@ -159,7 +159,9 @@ const featuredVisuals = [
   margin: 0;
   color: var(--md-sys-color-on-surface);
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(3.5rem, 7.3vw, 6.9rem);
+  /* Capped by viewport HEIGHT as well as width: on a 1366x625 laptop the width-driven size pushed
+     the call-to-action buttons below the fold (measured: CTA bottom 660px in a 625px viewport). */
+  font-size: clamp(2.9rem, min(7.3vw, 9vh), 6.9rem);
   font-weight: 700;
   letter-spacing: -0.075em;
   line-height: 0.94;
@@ -249,7 +251,7 @@ const featuredVisuals = [
 
 .hero-art-collage {
   position: relative;
-  min-height: clamp(17rem, 35vw, 27rem);
+  min-height: clamp(13rem, min(35vw, 34vh), 27rem);
   margin: 1rem 0;
 }
 

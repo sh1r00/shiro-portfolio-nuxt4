@@ -165,7 +165,8 @@ const bodyHtml = computed(() => {
 }
 .cs-meta a { color: var(--md-sys-color-primary); font-weight: 650; }
 .cs-section {
-  max-width: 46rem;
+  /* 46rem is ~95 characters at this size — too wide to read. 68ch is the upper end of comfortable. */
+  max-width: 68ch;
   margin: 0 auto 3rem;
   padding: 0 1.25rem;
 }
@@ -236,8 +237,52 @@ const bodyHtml = computed(() => {
 }
 .cs-body h2 { font-size: 1.55rem; }
 .cs-body h3 { font-size: 1.25rem; }
-.cs-body p { color: var(--md-sys-color-on-surface-variant); line-height: 1.8; margin-bottom: 1.25rem; }
-.cs-body ul { color: var(--md-sys-color-on-surface-variant); line-height: 1.7; padding-left: 1.25rem; display: grid; gap: 0.5rem; margin-bottom: 1.25rem; }
+.cs-body p {
+  color: var(--md-sys-color-on-surface);
+  line-height: 1.8;
+  margin-bottom: 1.3rem;
+  font-size: 1.02rem;
+}
+.cs-body ul,
+.cs-body ol {
+  color: var(--md-sys-color-on-surface);
+  line-height: 1.75;
+  padding-left: 1.35rem;
+  display: grid;
+  gap: 0.55rem;
+  margin-bottom: 1.3rem;
+}
+.cs-body ul { list-style: disc; }
+.cs-body strong { color: var(--md-sys-color-on-surface); font-weight: 700; }
+.cs-body p > code, .cs-body li > code { color: var(--md-sys-color-on-surface); }
+
+/* Tables: the case studies compare measurements, and a wall of pipes is not a comparison */
+.cs-body .md-table {
+  margin: 1.6rem 0;
+  overflow-x: auto;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 0.85rem;
+}
+.cs-body table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  color: var(--md-sys-color-on-surface);
+}
+.cs-body th,
+.cs-body td {
+  padding: 0.6rem 0.85rem;
+  text-align: left;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  vertical-align: top;
+}
+.cs-body th {
+  background: var(--md-sys-color-surface-container-high);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.cs-body tbody tr:last-child td { border-bottom: none; }
+.cs-body td code { white-space: nowrap; }
 .cs-body pre {
   margin: 1.5rem 0;
   padding: 1.1rem 1.25rem;
