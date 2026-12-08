@@ -76,3 +76,50 @@ Every count below is printed with its denominator.
 7. **`lang="en"` on the blurb** (7) — one attribute, fixes pronunciation without pretending the
    product copy is translated.
 8. **Prerender the marketing routes** (9) — cheapest TTFB win on Workers.
+
+## 7. Status — what closed, and what the numbers say now
+
+All eleven plan tasks landed. Final measurement, same instrument, same two viewports, light + dark:
+
+| Check | Audit (before) | Now |
+|---|---|---|
+| OG/Twitter tags | 0 card tags (4 og:locale only) | **13** on both pages, `og:image` absolute |
+| `sitemap.xml` / `robots.txt` | 404 / 404 | **200 / 200**, 30 URLs (10 paths x 3 locales) |
+| JSON-LD | 0 | **1** per page (`Person`, `ItemList` of 11) |
+| Disabled CTAs on the landing page | 1 | **0** — enquiry form + 12 mailto links |
+| Tap targets < 24x24 | 4 home / 5 landing | **0 / 0** |
+| Home contrast failures | 9 (8 real) | **1** — the carousel caption over a photo, i.e. the false positive in §4 |
+| `#agent-skills` height, mobile | 3,337 px | **858 px** |
+| Home page height, mobile | 15,421 px | **13,016 px** (Contact 14,367 -> 11,944) |
+| Card tiers at 1440 | n/a | **395 / 292 / 230 px** (showcase > live > templates) |
+| Prerendered pages | 0 | **9** (`/agent-skills`, `/blog`, 7 posts) |
+| Console errors | 0 | **0** |
+
+Findings and where each closed:
+
+| # | Finding | Closed by |
+|---|---|---|
+| 1 | No shareable card | T1 `17ee449` — og:title/description/image + twitter:card, homepage image is a screenshot of the site |
+| 2 | No sitemap / robots | T2 `156751d` |
+| 3 | No structured data | T10 `9a8d1d7` |
+| 4 | Disabled CTA | T3 `86abf61` — enquiry form composes a mailto; packs get "Email me about this pack" |
+| 5 | 3 tap targets < 24x24 | T6 `883d4ab` |
+| 6 | 8 numerals at 4.13:1 | T6 `883d4ab` |
+| 7 | English copy without `lang` on /es + /am | T6 `883d4ab` (12 `lang="en"` in /es HTML) |
+| 8 | Section pushes Contact 17 screens down | T4 `fa44a30` — 1 / 3 / 5 featured with the rest behind View more |
+| 9 | Nothing prerendered | T8 `f6cc002` — 9 English static routes; `/` intentionally still SSR (DB-driven) |
+| 10 | No credibility bridge | T9 `29bf4f0` — excerpt + "these are the gates that ran on the projects above" |
+
+Additions beyond the original findings, from the user's answers:
+
+- **Per-project sharing** (T7 `270d388`): `/work/<id>` carries that project's screenshot as `og:image`
+  and hands the visitor to `/#work-<id>`, scrolled and ringed. The share control is a sibling of the
+  card link, not a child — a button inside an anchor is invalid HTML.
+- **Two CTAs** (T3): services enquiry now, notify-me parked in `TODO.md` until payments exist.
+
+Corrections to this document, kept rather than deleted:
+
+- §3 finding 1 originally said "no OG tags at all". There were 4 (`og:locale` + alternates from
+  `useLocaleHead`). The finding was "no card tags". Caught by the measurement script in T0.
+- §3 finding 2 and the plan said 9 case studies; there are **7**. The sitemap and prerender both read
+  `app/data/caseStudies`, so neither inherited the miscount.
