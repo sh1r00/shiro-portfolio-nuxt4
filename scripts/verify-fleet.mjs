@@ -46,7 +46,6 @@ const KNOWN_NOT_REPORTING = new Set(['shop-tulu', 'trading-bot'])
 // is the defect its own case study is about, so the guard should keep saying so without turning the pipeline
 // red every push. Removing an entry here is the signal that the gap was closed.
 const KNOWN_GAPS = {
-  'credit-wizard': ['sitemap'],
   'trading-bot': ['sitemap'],
 }
 

@@ -1,15 +1,17 @@
-Credit Wiz is a personal-loan lead page: enter an amount, see the real cost of borrowing before you apply, and get matched. Technically it is the cleanest site in this portfolio — and it has no sitemap, which is the one thing that stops a clean site from being found.
+Credit Wiz is a personal-loan lead page: enter an amount, see the real cost of borrowing before you apply, and get matched. Technically it is the cleanest site in this portfolio — and until 9 December 2026 it had no sitemap, which was the one thing stopping a clean site from being found. That is fixed now: fifteen URLs, generated from the build, live and returning 200.
 
 **The short version**
 
 - Time to first byte was **0.135 seconds** at the median, the second-fastest here.
 - The whole page weighs **299 KB** across 36 requests — a fifth of the storefront, a nineteenth of the marketing tool.
 - Layout shift was **0.0047**, effectively zero.
-- There is **no sitemap**: `/sitemap.xml` returns 404, while robots.txt correctly allows crawling.
+- There **was no sitemap**: `/sitemap.xml` returned 404 while robots.txt correctly allowed crawling. Fixed on 9 December 2026 — see below for why the obvious fix does not work on this stack.
 - Three headers are duplicated: HTTPS and framing are each sent twice, and the HSTS value repeats itself.
 - Framing is allowed from the same origin (`SAMEORIGIN`) — for a page that collects loan enquiries, `DENY` is the safer answer.
 
-**Re-measured** the same day with a two-run probe: Time to first byte re-measured at a median **0.153204 s** (published: 0.135 s); the page weight is unchanged at 299 KB and `/sitemap.xml` still returns nothing.
+**Re-measured** the same day with a two-run probe: Time to first byte re-measured at a median **0.153204 s** (published: 0.135 s) and the page weight is unchanged at 299 KB.
+
+**Fixed on 9 December 2026:** `/sitemap.xml` now returns **200** with **15 URLs**, and robots.txt points at it. The absence recorded in this study is history, not the current state.
 
 ## What the site does
 
@@ -38,7 +40,7 @@ Measured against the live site on **2026-12-08**, three server timings and a rea
 
 Everything on this page is right except the part that tells search engines the page exists.
 
-Robots.txt invites crawl. Nothing is blocked. The pages render server-side, so a crawler sees real content. But `/sitemap.xml` returns 404, which means the only way in is by following links — and a lead-generation page usually has very few internal links, because it is designed to convert rather than browse.
+Robots.txt invites crawl. Nothing is blocked. The pages render server-side, so a crawler sees real content. But `/sitemap.xml` returned 404, which meant the only way in was by following links — and a lead-generation page usually has very few internal links, because it is designed to convert rather than browse. It now serves 15 URLs.
 
 That is the cheapest possible fix, and it is worth being blunt about why it matters commercially: this site's entire acquisition model is search. A page that measures 0.135 seconds and cannot be enumerated is a fast car with no road.
 
@@ -54,27 +56,45 @@ Being light is the whole strategy here — no hero photography, no third-party t
 
 ## The fix, concretely
 
-A sitemap is not a document you write by hand and forget; on a Nuxt site it is generated from the routes you
-already have, which is why its absence here is an oversight rather than a decision. Two lines and a
-verification:
+A sitemap is not a document you write by hand and forget; it should be generated from the routes that actually
+exist. That is what the fix does — with one correction worth recording, because the obvious answer fails here.
 
-```ts
-// nuxt.config.ts
-export default defineNuxtConfig({
-  modules: ['@nuxtjs/sitemap'],
-  site: { url: 'https://credit-wizard.pages.dev' },
-})
+**`@nuxtjs/sitemap` does not work on this stack.** Version 7 requires `@nuxtjs/robots >= 7`, which requires
+`@nuxtjs/content >= 3`; and on Nuxt 4.4.8 with Nitro 2.13.4 and the `cloudflare_pages` preset the v7 modules
+fail the build outright:
+
+```
+ERROR  Package import specifier "#site-config/server/composables/useSiteConfig" is not defined
+       imported from .nuxt/prerender/chunks/_/nitro.mjs
+```
+
+Registering `nuxt-site-config` explicitly does not help. A sitemap must not become a Nuxt/Nitro upgrade, so the
+generator below reads the **built output** instead of the route table — which also means it cannot list a page
+that does not exist:
+
+```js
+// scripts/gen-sitemap.mjs — walks the publish directory for index.html, writes absolute URLs
+const DIST = ['dist', '.output/public'].find((d) => existsSync(join(d, 'index.html')))
+```
+
+```json
+// package.json — both hooks, because the host may run either
+"postbuild": "node scripts/gen-sitemap.mjs",
+"postgenerate": "node scripts/gen-sitemap.mjs"
 ```
 
 ```bash
 curl -s -o /dev/null -w '%{http_code}\n' https://credit-wizard.pages.dev/sitemap.xml   # want 200
 ```
 
-Skip the code if you like: the sentence above it is the whole fix.
+Two delivery traps caught while shipping this, both invisible from a successful build: the site is
+**git-connected**, so direct `wrangler pages deploy` uploads never reach the domain; and the project has both a
+`build` and a `generate` script, so a single hook only fires half the time. The first symptom was a sitemap that
+went from 500 (no route) to 404 (built, never generated) to 200.
 
 ## What is still wrong
 
-- **No sitemap.** Fix: generate one from the route list; it is a file, not a project.
+- ~~**No sitemap.**~~ Fixed 9 December 2026: 15 URLs, generated from the build, robots.txt updated. Recorded here because the *obvious* fix breaks this stack.
 - **Duplicated headers.** `X-Frame-Options`, `Referrer-Policy` and the HSTS value are each sent twice. Two layers are both setting security headers and neither knows about the other.
 - **`SAMEORIGIN` framing on a lead-capture page.** Fix: `DENY` and CSP `frame-ancestors 'none'`. Clickjacking a loan form is a real attack, not a theoretical one.
 
