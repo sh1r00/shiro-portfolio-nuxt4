@@ -40,7 +40,7 @@ const SITES = [
 ]
 
 // Sites known to serve but not to report. Kept explicit and dated rather than silently skipped.
-const KNOWN_NOT_REPORTING = new Set(['shop-tulu', 'trading-bot', 'meti-site', 'trades-app'])
+const KNOWN_NOT_REPORTING = new Set(['shop-tulu', 'trading-bot'])
 
 // Documented product gaps, as opposed to build or deploy breakage. credit-wizard has no sitemap at all — that
 // is the defect its own case study is about, so the guard should keep saying so without turning the pipeline
@@ -92,14 +92,25 @@ for (const site of SITES) {
 let beacons = null
 if (withBrowser) {
   beacons = new Map()
-  const browser = await chromium.launch({ channel: 'chrome' })
+  // Identified so the collector can drop these visits — the guard must let beacons send to observe them, but
+  // its own traffic must never appear as a visitor.
+  const browser = await chromium.launch({
+    channel: 'chrome',
+    args: ['--user-agent=Mozilla/5.0 (compatible; hermes-verify/1.0)'],
+  })
   for (const site of SITES) {
     const page = await browser.newPage()
     let count = 0
     page.on('request', (r) => { if (r.url().includes('/api/analytics/beacon')) count += 1 })
     try {
       await page.goto(site.url + '/', { waitUntil: 'load', timeout: 60000 })
-      await page.waitForTimeout(5000)
+      await page.waitForTimeout(6000)
+      // One retry before calling it a failure: a slow first paint on a sleeping host (Render free spins down)
+      // produced a false "no beacon" reading on a site that fires reliably. A flaky guard gets ignored.
+      if (count === 0) {
+        await page.reload({ waitUntil: 'load', timeout: 60000 })
+        await page.waitForTimeout(6000)
+      }
     } catch {
       // a nav failure is reported through the status column already
     }

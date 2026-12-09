@@ -28,6 +28,11 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 503, statusMessage: 'Beacon collection is not configured' })
   }
 
+  // The deploy guard must load real pages to observe a beacon, which would otherwise count as a visit on every
+  // run and quietly inflate every site's numbers. It identifies itself in the user-agent and is dropped here —
+  // after the allowlist check, so a forged UA still cannot write for a host it does not control.
+  const isHarness = String(getHeader(event, 'user-agent') || '').includes('hermes-verify')
+
   const origin = String(getHeader(event, 'origin') || '').toLowerCase()
   const referer = String(getHeader(event, 'referer') || '')
   let host = ''
@@ -39,6 +44,11 @@ export default defineEventHandler(async (event) => {
 
   if (!allow.includes(host)) {
     throw createError({ statusCode: 403, statusMessage: 'Origin not allowed' })
+  }
+
+  if (isHarness) {
+    setResponseStatus(event, 204)
+    return null
   }
 
   let body: { path?: unknown } = {}
