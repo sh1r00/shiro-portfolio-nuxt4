@@ -142,34 +142,37 @@ Google Fonts; removing it broke Inter and Material Symbols in production.
 
 ## 11. Federated analytics: every live site reports into the portfolio
 
-The portfolio already collects and displays its own analytics in `/admin`. Every other live site in the
-portfolio should report its numbers to the same place, so one dashboard answers "how is the estate doing"
-instead of eight.
+The portfolio collects and displays its own analytics in `/admin`. Sibling sites feed the same dashboard, so
+one screen answers "how is the estate doing".
 
-**Endpoint (each site)** — `POST /api/analytics/report` on every project, sending a daily summary:
-site origin, date, pageviews, unique visitors (consented vs anonymous), top 10 paths, top referrers,
-countries, device split, and Web Vitals aggregates. Authenticated with a per-site shared secret
-(`ANALYTICS_REPORT_KEY`), so a leaked key is revocable per site rather than globally.
+**Decided (2026-12-08):** retention is indefinite until deleted; a report older than **7 days** is stale;
+sibling sites report **top paths** as well as totals; collection is automatic and always current.
 
-**Ingest (this site)** — `POST /api/analytics/ingest`, storing rows tagged by site. The **site name is
-derived programmatically** from the reporting origin (strip scheme and `www.`, humanise the host) — never
-typed by hand, so adding a ninth project needs no code change.
+**How it works now — beacons, not a midnight job.** The original plan was a nightly push: each sibling
+summarises its own day at midnight and posts a total. That needs a server, a database and a scheduler on every
+sibling, and three of them are static generations with none of the three. So the running total is collected
+continuously instead: one beacon per pageview, incremented into the day's row. At midnight there is nothing to
+run, because the total is already current.
 
-**Admin** — the analytics section gains a sub-tab per reporting site, plus the portfolio's own tab. With
-zero external reporters it stays a single page, exactly as it is today, so the feature is invisible until
-it has something to show.
+- `POST /api/analytics/beacon` — body `{ path }`; the site is identified by its **Origin header**, never by the
+  payload. Allowlist configured as `ANALYTICS_BEACON_ORIGINS="host,host"`; fails closed (503) with none.
+  Query strings are stripped before storage, because they carry tokens. No cookies, no IP, no visitor id —
+  `visitors` stays 0 for beacon sites rather than becoming an invented number.
+- `POST /api/analytics/ingest` — the server-to-server daily summary, still supported for sites that do have a
+  scheduler. Key-bound to the reporting host, `ANALYTICS_INGEST_KEYS="host:key,host:key"`.
+- Storage: `analytics_site_reports` (day totals) + `analytics_site_paths` (one row per path per day, so the
+  increment is an upsert rather than a read-modify-write on a JSON column).
+- `/admin` merges both sources and marks a site stale past 7 days.
 
-**Status (2026-12-08):** portfolio side is built and proved — ingest with host-bound keys and a name derived
-from the origin, plus per-site detail (top paths, referrers, devices, countries) in the admin tab. What remains
-is the sender: **no sibling site collects analytics yet**, so there is nothing for them to report. Each site
-needs its own collector before its report endpoint means anything; the portfolio's `app/plugins/analytics.client.ts`
-plus `server/api/analytics/collect.post.ts` are the reference implementation to copy.
+**Proved locally, not assumed:** allowed origin → 204; foreign origin → 403; no origin → 400; repeated hits
+increment rather than duplicating; `/loans?utm_source=x` stored as `/loans`. Rows verified in Turso
+(3 pageviews, `/loans`=2, `/`=1) then deleted, because a probe is not traffic.
 
-**Open questions to settle before building:**
-- Push (each site cron-posts) vs pull (portfolio fetches on demand)? Push survives a site being down; pull
-  gives live numbers. Current lean: push daily, pull for the on-demand refresh.
-- Where do rows expire? Raw daily summaries are small; keep indefinitely, aggregate per month after a year.
-- Does a stale report show as stale? It must — a dashboard showing last week's number as today's is a lie.
+**Still to do:**
+1. Ship the four-line client beacon to each sibling (a `useAnalyticsBeacon()` composable + one plugin line).
+2. Add the sibling hosts to `ANALYTICS_BEACON_ORIGINS` on the Worker once the client exists.
+3. Per-site detail in `/admin` currently shows paths; referrers/countries need a beacon field before they can
+   be shown for beacon sites (they are only available from server-to-server ingest).
 
 ## 12. Deployment drift — installed, awaiting credentials
 

@@ -94,6 +94,18 @@ async function initializeDatabase(event: H3Event): Promise<void> {
       UNIQUE (site_key, day)
     )
   `)
+  // Raw per-path counters for beacon-driven sites. A sibling with no database of its own sends one request per
+  // pageview; storing those in the JSON `paths` column would mean a read-modify-write race on every hit, so
+  // each path gets its own row and the upsert does the adding.
+  await exec(event, `CREATE TABLE IF NOT EXISTS analytics_site_paths (
+    site_key TEXT NOT NULL,
+    day TEXT NOT NULL,
+    path TEXT NOT NULL,
+    hits INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (site_key, day, path)
+  )`)
+  await exec(event, `CREATE INDEX IF NOT EXISTS idx_site_paths_day ON analytics_site_paths (day)`)
+
   await exec(event, `CREATE INDEX IF NOT EXISTS idx_site_reports_day ON analytics_site_reports (day)`)
   await exec(event, `CREATE INDEX IF NOT EXISTS idx_site_reports_site ON analytics_site_reports (site_name, day)`)
 

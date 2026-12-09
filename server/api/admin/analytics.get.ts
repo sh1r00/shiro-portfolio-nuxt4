@@ -51,7 +51,8 @@ export default defineEventHandler(async (event) => {
 
   // Federated sites. Names come from the ingest endpoint (derived from the reporting origin); this layer
   // only groups them. `stale` is computed here rather than in the view so the rule is stated once: a
-  // report older than two days is stale, because a dashboard showing last week's number as today's is a lie.
+  // report older than seven days is stale: a site that has not reported in a week is broken, and a dashboard
+  // showing last week's number as today's is a lie.
   const siteRows = await all<{
     site_name: string
     site_key: string
@@ -117,7 +118,27 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const staleBefore = new Date(now - 2 * day).toISOString().slice(0, 10)
+  // Sites that report by beacon (no nightly job) keep their paths in analytics_site_paths, one row per path per
+  // day. Merge those over the JSON list so the admin tab shows the same shape whichever way a site reported.
+  const pathRows = await all(
+    event,
+    "SELECT site_key, day, path, hits FROM analytics_site_paths WHERE day >= ? ORDER BY day DESC, hits DESC",
+    [new Date(now - 30 * day).toISOString().slice(0, 10)],
+  )
+  const beaconPaths = new Map<string, Array<{ label: string, count: number }>>()
+  for (const row of pathRows) {
+    if (!beaconPaths.has(row.site_key)) beaconPaths.set(row.site_key, [])
+    const list = beaconPaths.get(row.site_key)!
+    if (list.length < 20) list.push({ label: row.path, count: Number(row.hits) || 0 })
+  }
+  for (const [key, list] of beaconPaths) {
+    const latest = latestBySite.get(key)
+    if (latest && list.length) latest.paths = list
+    else if (!latest) latestBySite.set(key, { day: null, paths: list, referrers: [], devices: [], countries: [], vitals: {} })
+  }
+
+  const STALE_DAYS = 7
+  const staleBefore = new Date(now - STALE_DAYS * day).toISOString().slice(0, 10)
   const sites = siteRows.map((row) => ({
     name: row.site_name,
     key: row.site_key,

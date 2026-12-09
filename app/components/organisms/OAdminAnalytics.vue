@@ -65,7 +65,7 @@ const pct = (n: number, total: number) => (total > 0 ? `${Math.round((n / total)
         @click="activeTab = s.key"
       >
         {{ s.name }}
-        <span v-if="s.stale" class="ml-1 text-xs" title="No report in the last two days">·  stale</span>
+        <span v-if="s.stale" class="ml-1 text-xs" title="No report in the last seven days">·  stale</span>
       </button>
     </div>
 
