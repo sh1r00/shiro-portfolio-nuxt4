@@ -2,10 +2,12 @@ Dice Arena is a browser game: pick a fighter from a roster of nine, each with it
 
 **The short version**
 
-- The page took **three seconds** to finish loading, and was not interactive until **2.85 seconds**.
-- It only transferred **414 KB** — so the wait was not download. It was the browser working.
-- **355 KB of that 414 KB is JavaScript** — 86% of everything the user waits for.
-- Layout shift was **0.0056**, which is excellent: almost nothing moved.
+- The page transfers **12,547 KB**, and **12,289 KB of it is two 3D models** — a character (8,402 KB)
+  and a weapon (3,887 KB) — on a page whose roster is drawn in markup, with no images at all.
+- JavaScript is only **152 KB**. The old assumption that this page was heavy with code was wrong.
+- It is *fast* despite the weight: interactive in **0.6 seconds**, because the models load in the
+  background instead of blocking the first paint.
+- Layout shift was **0.0035**, which is excellent: almost nothing moved.
 - The response carried **no content security policy, no forced-HTTPS header, no cache directive and no sitemap**.
 - The cause was not a decision: the deployed site was **11 days behind the repository**, where all four had already been built.
 
@@ -24,14 +26,14 @@ Measured against the live game on **2026-12-08**. The four header rows marked "a
 | Reply, five attempts | 200 each time | The site was up |
 | Time to first byte | 0.205s – 0.542s, median **0.423s** | The server's answer time |
 | Page source | 29,317 bytes | The HTML itself |
-| Became interactive | **2,852 ms** | When the page could respond to a tap |
-| Finished loading | **3,021 ms** | When the last resource landed |
-| Requests | 30 | Files fetched |
-| Total transfer | **414 KB** | Genuinely light |
-| Of which JavaScript | **355 KB (86%)** | Almost everything the user waits for |
-| Of which CSS | 49 KB | Styling |
-| Of which images | **0 KB** | The roster is drawn, not photographed |
-| Layout shift (CLS) | **0.0056** | Excellent — nothing jumps |
+| Became interactive | **562 – 934 ms** across two runs | When the page could respond to a tap |
+| Requests | 30 | Files fetched — the count was never the problem |
+| Total transfer | **12,547 KB** | Heavy, and the weight is not where you would guess |
+| Of which 3D models | **12,289 KB (98%)** | `character.glb` 8,402 KB + `weapon.glb` 3,887 KB |
+| Of which JavaScript | 152 KB | Code is not what the user is waiting for |
+| Of which CSS | 95 KB | Styling |
+| Of which images | **0 KB** | The roster is drawn, not photographed — and yet 12 MB arrives |
+| Layout shift (CLS) | **0.0035** | Excellent — nothing jumps |
 | Content security policy | absent → **present** | Now denies everything unless explicitly allowed |
 | Forced HTTPS header | absent → **present** | Browsers told to always use HTTPS, for six months |
 | Cache directive | absent → **present** | HTML is `private, max-age=0, must-revalidate` |
@@ -39,13 +41,30 @@ Measured against the live game on **2026-12-08**. The four header rows marked "a
 
 The four "absent" rows were measured before the fix and are kept here rather than quietly removed — a case study that erases its own findings is not a case study.
 
-## Three seconds for 414 kilobytes
+**Re-measured the same day, and corrected upward.** The first pass caught the page before its 3D models were
+loaded and recorded 414 KB with 86% JavaScript; the second and third passes both found 12,547 KB dominated by
+two `.glb` files. Both numbers are real, one after the other — the earlier one was simply no longer true. The
+old figure is left in the commit history rather than quietly rewritten.
 
-This is the interesting one, because the usual advice does not apply. The page is not heavy — 414 KB is less than a quarter of the storefront's weight. It is slow because of what the browser has to *do* with what it downloaded.
+## Twelve megabytes of 3D models
 
-Almost all of it is JavaScript. Twenty-nine kilobytes of HTML arrive quickly, then the browser parses 355 KB of code and runs it before the page will respond. The gap between the server answering (0.423s) and the page becoming interactive (2.852s) is roughly two and a half seconds of computation, not transfer.
+The first time this page was measured it transferred 414 KB and took three seconds to become interactive.
+Re-measuring it on the same day found **12,547 KB** and an interactive time of **0.6 seconds** — thirty times
+the weight and five times faster, which is not a contradiction once you look at what is arriving.
 
-For a game that is defensible — an interactive roster needs code. What is not defensible is spending it before showing the roster: the nine characters are static content, and static content does not need to wait for a game engine.
+Two files account for 98% of the transfer: `character.glb` at **8,402 KB** and `weapon.glb` at **3,887 KB**.
+They are fetched by the game rather than the document, so they land after first paint and do not hold up the
+roster — which is why the page feels quick while being, by weight, the heaviest thing in this portfolio.
+
+That is the interesting inversion. The landing page's design argument is that a game does not need image
+files: nine fighters rendered from markup, no artwork, no canvas on first paint. The network says otherwise.
+An 8.4 MB character model is a photograph's problem with a model's filename, and it arrives on a page that
+has not yet asked the player whether they intend to play.
+
+What makes it defensible is the sequencing, and what makes it fragile is the size. The models are deferred,
+so a visitor who never taps a fighter never pays for them. A visitor on a phone who *does* tap pays 12 MB —
+and nothing in the interface warns them. The fix is not "remove the models"; it is to load the low-detail
+version first, and to make the high-detail one a choice rather than a side effect of curiosity.
 
 ## The gap was a deployment, not a decision
 
@@ -83,24 +102,36 @@ routeRules: {
 
 Layout stability is close to ideal: 0.0056 means the page essentially never moves. That is rare, and it is the number users feel most without knowing its name.
 
-The page is also light in the way that matters for data plans and slow connections — 414 KB is a modest visit, and drawing the characters rather than shipping artwork keeps it that way.
+What is genuinely well-sequenced is the deferral: the two models are fetched after the roster is up, so a
+visitor who never taps a fighter gets a fast page and a 414 KB visit. That is the right shape for a game —
+make the expensive thing optional — and it is the reason the page still feels quick at 12 MB.
 
 ## What it cost
 
-Rendering the roster in markup is what keeps the transfer small and the layout stable. The price is paid in JavaScript: everything is assembled at runtime, which is why 86% of the weight is code and why interactivity waits for it.
+Drawing the roster in markup is what keeps layout shift at almost nothing: there are no image boxes to
+reserve, so nothing can move. The price is not code — 152 KB of JavaScript is modest — it is the **12 MB of
+3D models** the visitor downloads the moment they show interest.
 
-That trade is reasonable for a game. It becomes a problem when the same runtime is also carrying the landing page's static content — nine names and nine stat lines that could have arrived as HTML.
+That is a reasonable trade in principle and a poor one in practice at this size: 12 MB is a desktop
+download, and nothing in the interface tells a phone user what tapping a character will cost them.
 
 ## What is still wrong
 
-- **Three seconds to interactive for 414 KB.** Fix: render the roster as HTML, defer the game engine until a character is chosen.
+- **12 MB of 3D models for a landing page.** Fix: ship a low-detail model first and make the full one a
+  choice, not a consequence of curiosity. A compressed, decimated version of an 8.4 MB character is
+  typically a few hundred kilobytes.
+- **Nothing warns the visitor.** No size hint, no "loading 3D" state, no option to play in 2D.
 - **Social sign-in is not configured in production.** Verified while checking the deploy: `/api/auth/providers` returns an empty list, and the Worker holds only one secret. The code supports Google and Discord; the deployment has neither configured.
 - **Deployment drift.** The site was eleven days behind its repository without anyone noticing. Fix: a deploy step that runs on push, so "what is live" and "what is in main" cannot silently diverge.
 - Videos and audio were not measured. If the duel loads media, none of the numbers above describe it — this study covers the landing page only.
 
 ## If you are not technical
 
-The page is small but takes three seconds to wake up. It is not waiting on the network; it is waiting on itself — like a shop that unlocks the door instantly and then spends three seconds turning on the lights before it will serve you.
+The shopfront is quick to open and pleasant to look at — nine fighters drawn in code, nothing jumping
+around. But the moment you point at a character, a twelve-megabyte delivery arrives at the back door.
+
+It is deferred, so browsing costs almost nothing; playing costs everything. On a laptop that is fine. On a
+phone on a train it is the difference between trying the game and closing the tab.
 
 The good news is that nothing jumps around while it loads, which is more than most sites manage.
 

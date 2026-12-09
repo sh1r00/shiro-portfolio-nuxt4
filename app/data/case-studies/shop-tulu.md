@@ -10,6 +10,8 @@ Shop Tulu is a storefront: a front page, a product search, and the pages a shop 
 - Every subpage — about, help, privacy — returned the **same page title**, and each began with a **308 redirect** to its trailing-slash form.
 - Two security headers are sent twice.
 
+**Re-measured** the same day with a two-run probe: Layout shift re-measured at **0.0901** (published: 0.0885) — the same defect, slightly worse on this pass. Images remain 1,338 KB of 1,627 KB.
+
 ## What the site does
 
 Someone lands on Shop Tulu to buy something. They arrive from a search, a link or an ad, on a phone, on a connection worse than the one in this test. A storefront is judged in the first seconds: does it appear, does it stop moving, and can I find the thing I came for.

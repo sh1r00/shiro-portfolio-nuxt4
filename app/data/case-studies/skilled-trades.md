@@ -10,6 +10,8 @@ Skilled Trades Marketplace connects people who need work done with the people wh
 - Security is complete: content policy, HTTPS enforcement, framing denied, referrer policy set.
 - Sitemap lists **27 URLs**; layout shift is 0.0284.
 
+**Re-measured** the same day with a two-run probe: Request count re-measured at **66** (published: 65) and layout shift at 0.0281 — both within the run-to-run spread already noted above.
+
 ## What the site does
 
 Someone needs a trade — a plumber, a roofer, an electrician — and wants to find one nearby without asking around. The marketplace is the meeting point: supply on one side, demand on the other, and trust doing the work in the middle.

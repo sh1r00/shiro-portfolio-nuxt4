@@ -9,6 +9,8 @@ kPhone Marketing is an AI campaign generator: describe a business, get keyword r
 - The API took **42.8 seconds** to answer its first request of the session, then 0.63 seconds after that.
 - There is **no content security policy and no forced-HTTPS header** on the response.
 
+**Re-measured** the same day with a two-run probe: Total transfer held at **5,600 KB** across re-runs — the 5,272 KB icon font is still the whole story — while the request count moved between runs (44 on this pass) as cached chunks were reused. The published figure is the heavier run, per [the method](/method).
+
 ## What the site does
 
 Someone arrives with a business and no idea how to advertise it. They type what they sell, the tool researches keywords, proposes audiences, drafts copy, and hands back a campaign they can edit. Runs are paid for in credits, which is why the first-run experience matters commercially as well as technically: the person deciding whether to buy is watching the page.

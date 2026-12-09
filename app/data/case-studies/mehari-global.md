@@ -8,6 +8,8 @@ Mehari Global is a business-process-outsourcing site: the page a prospective cli
 - It is the heaviest page in this portfolio at **593 KB**, across 50 requests.
 - Internationalisation is real: three `hreflang` alternates and **18 URLs** in the sitemap.
 
+**Re-measured** the same day with a two-run probe: Layout shift re-measured at **0.2395** (published: 0.2794) — still far past the 0.1 failure line, and still the worst in this portfolio. The cold start was not reproduced on this pass; the instance answered in 0.414189 s because it was already warm.
+
 ## What the site does
 
 A company with support or back-office work to offload arrives here to judge whether this team is credible. BPO sales is trust-first: the visitor is deciding whether to hand over operations, so the first ten seconds are doing most of the selling.

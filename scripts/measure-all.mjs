@@ -80,7 +80,7 @@ for (const r of results) {
     s.ttfbMedian == null ? '—' : `${s.ttfbMedian} s`,
     kb((s.htmlBytes ?? 0) / 1024),
     b.requests ?? '—',
-    kb(b.totalKB),
+    b.weightUnstable ? `${kb(b.totalKB)} ⚠ ${kb(b.totalKBRange[0])}–${kb(b.totalKBRange[1])} across runs` : kb(b.totalKB),
     `${kb(b.imgKB)} (${pct(b.imgKB, b.totalKB)})`,
     sec(b.domContentLoadedMs),
     b.cls == null ? '—' : b.cls,

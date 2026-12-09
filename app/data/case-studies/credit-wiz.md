@@ -9,6 +9,8 @@ Credit Wiz is a personal-loan lead page: enter a amount, see the real cost of bo
 - Three headers are duplicated: HTTPS and framing are each sent twice, and the HSTS value repeats itself.
 - Framing is allowed from the same origin (`SAMEORIGIN`) — for a page that collects loan enquiries, `DENY` is the safer answer.
 
+**Re-measured** the same day with a two-run probe: Time to first byte re-measured at a median **0.153204 s** (published: 0.135 s); the page weight is unchanged at 299 KB and `/sitemap.xml` still returns nothing.
+
 ## What the site does
 
 Someone needs a small loan and does not want to hand their details to five brokers to find out what it costs. The page's promise is in its headline: know the payment before you apply. That is a trust product. The audience arrives from search, often on a phone, often worried.

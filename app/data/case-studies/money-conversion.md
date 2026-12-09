@@ -9,6 +9,8 @@ Money Conversion is a curated resource site: a landing page and a set of guides 
 - `/login` answers with a **308** redirect to `/login/` before rendering.
 - The sitemap lists **three URLs**.
 
+**Re-measured** the same day with a two-run probe: Re-measured: median TTFB **0.162369 s** (published: 0.192 s), weight unchanged at 240 KB, layout shift 0.0006.
+
 ## What the site does
 
 Someone looking for a way to make or save money arrives at a page that curates resources and guides. The value is editorial: a human decided these links are worth your time.

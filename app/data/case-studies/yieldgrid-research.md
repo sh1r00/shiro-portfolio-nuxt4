@@ -10,6 +10,8 @@ That rule is the reason this case study exists. If a site is going to tell reade
 - A directory URL answered with a redirect before it answered with a page — invisible in a browser, obvious in a terminal.
 - Three of those findings are still open, and this page says so.
 
+**Re-measured** the same day with a two-run probe: Median time to first byte re-measured at **0.636926 s** (published: 0.69 s); the sitemap still declares 302 URLs.
+
 ## What the site does
 
 Someone opens YieldGrid to answer a question about a match: what are the prices, what does the implied margin look like once the bookmaker's cut is removed, and is the price moving in a way that suggests money is arriving on one side. The site answers that with live data and four calculators rather than an opinion.

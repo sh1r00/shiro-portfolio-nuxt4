@@ -166,8 +166,27 @@ try {
   browserMetrics.runs = runs.length
   browserMetrics.cls = worst('cls')
   browserMetrics.clsBest = Math.min(...runs.map((r) => r.cls ?? Infinity))
-  browserMetrics.totalKB = worst('totalKB')
-  browserMetrics.requests = worst('requests')
+
+  // Worst-of is right for layout shift, where the spread is small and the signal is real. It is WRONG for
+  // transfer size: on 2026-12-08 dice-arena measured 12,547 KB on one run and 258 KB on the next — a single
+  // anomalous fetch would have inflated the published weight forty-eight-fold. When the two runs disagree by
+  // more than 1.5x, report the lower figure and flag the instability instead of publishing an artefact.
+  const spread = (key) => {
+    const v = runs.map((r) => r[key]).filter((x) => typeof x === 'number')
+    if (v.length < 2) return null
+    const lo = Math.min(...v), hi = Math.max(...v)
+    return { lo, hi, ratio: lo > 0 ? hi / lo : Infinity }
+  }
+  const weightSpread = spread('totalKB')
+  const reqSpread = spread('requests')
+  const unstable = weightSpread && weightSpread.ratio > 1.5
+
+  browserMetrics.totalKB = unstable ? weightSpread.lo : worst('totalKB')
+  browserMetrics.requests = reqSpread && reqSpread.ratio > 1.5 ? reqSpread.lo : worst('requests')
+  browserMetrics.weightUnstable = Boolean(unstable)
+  if (unstable) {
+    browserMetrics.totalKBRange = [weightSpread.lo, weightSpread.hi]
+  }
   browserMetrics.jsKB = worst('jsKB')
   browserMetrics.imgKB = worst('imgKB')
   browserMetrics.domContentLoadedMs = medianOf(runs.map((r) => r.domContentLoadedMs))

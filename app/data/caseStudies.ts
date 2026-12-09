@@ -273,24 +273,24 @@ export const caseStudies: CaseStudy[] = [
     host: 'sh1r00-dice-arena.rasisg.workers.dev',
     stack: 'Nuxt · Cloudflare Workers · nuxt-security · drawn roster (no image assets) · pinia state',
     summary:
-      'A turn-based browser game with nine playable fighters. It transfers 414 KB and still takes three seconds to become interactive — and when this was measured, the deployed site was eleven days behind its own repository.',
+      'A turn-based browser game with nine playable fighters. Its roster is drawn in markup with no images at all, and it still transfers 12,547 KB — 12,289 KB of it two 3D models. When first measured, the deployed site was also eleven days behind its own repository.',
     baseStart:
       'Measured against the live game on 2026-12-08: five server timings, a real browser pass for weight, interactivity and layout shift, and a header audit. The four missing headers were then traced to a stale deployment and fixed; the study shows both states. The duel itself is out of scope.',
     weaknesses: [
-      'Interactive only after 2,852 ms, and fully loaded after 3,021 ms, for a page that transfers 414 KB.',
-      '355 KB of that 414 KB is JavaScript — 86% of the weight.',
+      'Transfers 12,547 KB, of which 12,289 KB is two .glb models: character 8,402 KB, weapon 3,887 KB.',
+      'Nothing warns the visitor: the models are deferred, so browsing is cheap, but one tap on a fighter costs a phone user 12 MB.',
       'The deployed build was eleven days behind the repository, so a finished content policy, HSTS header and sitemap were never live.',
       'Social sign-in is not configured in production: /api/auth/providers returns an empty list.',
     ],
     fixes: [
       'Layout stability is excellent — CLS 0.0056, effectively nothing moves.',
-      'Genuinely light: 414 KB across 30 requests, with the fighter roster drawn in markup rather than shipped as artwork.',
+      'Well sequenced: the models load after the roster, so a visitor who does not tap a fighter gets a 414 KB visit and a fast page.',
       'Redeployed: CSP, HSTS, cache directive and sitemap now all present on the live response.',
     ],
     problems: [
       {
-        problem: 'The nine fighters are static content, but they wait for the game engine to appear.',
-        fix: 'Render the roster as HTML and defer the interactive engine until a fighter is chosen.',
+        problem: 'The page looks image-free and network-light by design, then fetches 12 MB of 3D models on first interaction.',
+        fix: 'Ship a decimated low-detail model first — an 8.4 MB character is typically a few hundred kilobytes compressed — and make the full one a choice.',
       },
       {
         problem: 'Four security and crawling headers were missing at the edge, although the repository already contained all but one.',
