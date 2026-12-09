@@ -43,7 +43,10 @@ export default defineEventHandler(async (event) => {
 
   let body: { path?: unknown } = {}
   try {
-    body = await readBody(event)
+    const raw = await readBody(event)
+    // text/plain carries a JSON string because navigator.sendBeacon cannot send application/json cross-origin
+    // without a preflight, and it cannot perform one. Accept an object or a stringified object.
+    body = typeof raw === 'string' ? JSON.parse(raw) : (raw ?? {})
   } catch {
     throw createError({ statusCode: 400, statusMessage: 'Invalid JSON body' })
   }
