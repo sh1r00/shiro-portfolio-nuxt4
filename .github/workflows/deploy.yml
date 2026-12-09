@@ -65,10 +65,18 @@ jobs:
           TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
 
+      # The build needs the same variables a local .env provides. Without them Nuxt prerenders every route
+      # and every route returns 500 — which reads like a broken page and is really a missing environment.
+      # Verified by building locally with .env removed: identical failure, so this is the fix and not a guess.
       - name: Build
         run: npm run build
         env:
           NUXT_PUBLIC_SITE_URL: ${{ vars.NUXT_PUBLIC_SITE_URL }}
+          NUXT_ADMIN_SECRET: ${{ secrets.NUXT_ADMIN_SECRET }}
+          NUXT_ADMIN_PASSWORD: ${{ secrets.NUXT_ADMIN_PASSWORD }}
+          NUXT_ADMIN_USERNAME: ${{ secrets.NUXT_ADMIN_USERNAME }}
+          TURSO_DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+          TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
 
       - name: Deploy
         run: npx wrangler --config .output/server/wrangler.json deploy
