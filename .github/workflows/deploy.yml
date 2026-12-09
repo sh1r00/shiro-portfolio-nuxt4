@@ -76,6 +76,12 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
+      # Does the rest of the estate still answer, and did anything publish to a preview branch by
+      # accident? Three of today's deploys reported success and shipped to Preview; one published a
+      # directory whose assets 404'd. None of that errors anywhere, so it is checked from the outside.
+      - name: Verify the fleet
+        run: npm run verify:fleet
+
       # Prove it, rather than trusting the deploy. These are the checks that caught a CSP that blocked
       # every script on prerendered pages, and a 307 on every prerouted URL.
       - name: Verify the live site

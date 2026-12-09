@@ -33,7 +33,9 @@
     "measure": "node scripts/measure-all.mjs",
     "measure:one": "node scripts/measure-site.mjs",
     "render:resume": "node scripts/render-resume.mjs",
-    "sweep:origins": "node scripts/sweep-origins.mjs"
+    "sweep:origins": "node scripts/sweep-origins.mjs",
+    "verify:fleet": "node scripts/verify-fleet.mjs",
+    "verify:fleet:deep": "node scripts/verify-fleet.mjs --browser"
   },
   "browserslist": [
     "defaults",
