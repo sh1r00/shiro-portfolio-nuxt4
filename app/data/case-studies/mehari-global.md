@@ -57,6 +57,25 @@ Server-rendering the BPO content is the right call: the text that sells the serv
 
 The cost is paid in weight and in client-side assembly — 593 KB and 50 requests to render a page of text and imagery.
 
+## The fix, concretely
+
+Layout shift is reserved space. The browser has to know how tall an image will be before the image arrives,
+otherwise it guesses, renders text, and then jumps when the real dimensions land. Two attributes stop it:
+
+```html
+<img src="/hero.webp" width="1200" height="630" alt="" loading="eager" fetchpriority="high">
+```
+
+The cold start is a hosting property, not a code bug — a sleeping instance cannot be fixed in CSS. What code
+can do is make the wake-up happen before a visitor arrives:
+
+```bash
+# every 10 minutes, from any scheduler: keep the instance warm during business hours
+curl -fsS https://meti-site.onrender.com/ > /dev/null && echo "warm"
+```
+
+Skip the code if you like: reserve the space, and wake the server before the visitor does.
+
 ## What is still wrong
 
 - **28.9-second cold start.** Fix: a warm-up state that names what is happening, or an instance that does not sleep. Measure the *first* request of the day, not the second.

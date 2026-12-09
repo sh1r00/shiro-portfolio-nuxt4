@@ -241,5 +241,14 @@
     "footerNote": "Prefer a conversation to a document? The email above reaches me directly.",
     "metaTitle": "Hire Ras Mikael — Full Stack Engineer",
     "metaDescription": "Full stack engineer building Nuxt, TypeScript, Node and Cloudflare applications, with a published audit for every production site."
+  },
+  "method": {
+    "crumb": "Method",
+    "footer": "Every case study links here.",
+    "footerLink": "Read the case studies"
+  },
+  "caseStudies": {
+    "methodNote": "Every figure above was taken from the live site, not the build.",
+    "methodLink": "How these numbers are taken"
   }
 }

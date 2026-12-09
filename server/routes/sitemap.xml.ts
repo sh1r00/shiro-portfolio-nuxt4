@@ -25,6 +25,7 @@ export default defineEventHandler(async (event) => {
   const englishOnly = [
     '/case-studies',
     '/hire',
+    '/method',
     '/blog',
     ...blogPosts.map((p) => `/blog/${p.slug}`),
     ...caseStudies.map((c) => `/work/${c.slug}`),

@@ -16,6 +16,7 @@ const ROOT = process.cwd()
 const DIRS = {
   blog: join(ROOT, 'app', 'data', 'blog'),
   caseStudies: join(ROOT, 'app', 'data', 'case-studies'),
+  pages: join(ROOT, 'app', 'data', 'pages'),
 }
 
 const out = {}

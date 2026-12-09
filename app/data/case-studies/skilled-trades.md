@@ -1,5 +1,7 @@
 Skilled Trades Marketplace connects people who need work done with the people who do it. It is the fastest-responding site in this portfolio and it asks the browser for **65 files** to render a page with no photographs on it at all — which for a marketplace about craftsmanship is the finding worth writing down.
 
+> **Measured again:** request count held at 65 across three runs; layout shift varied between 0.0204 and 0.0284. The figure quoted below is the worst run, per [the method](/method).
+
 **The short version**
 
 - Time to first byte was **0.109 seconds** at the median — the fastest of all eight projects.
@@ -53,6 +55,27 @@ And the sitemap lists 27 URLs, so the pages that exist are discoverable.
 Choosing a JavaScript framework delivers the interactivity a marketplace needs — filtering, search, state. The bill is 178 KB of JavaScript and 65 requests for a landing page.
 
 That is a normal trade. It becomes a poor one only if the page it delivers cannot show the work, which is where the missing images turn a technical detail into a business problem.
+
+## The fix, concretely
+
+Sixty-five requests for a page with no photographs means the page is asking for modules it could have
+shipped as one file, and hydrating HTML it could have served static. Both are configuration, not rewrites:
+
+```ts
+// nuxt.config.ts
+export default defineNuxtConfig({
+  // serve the landing page as HTML, so first paint does not wait for the framework
+  routeRules: { '/': { prerender: true } },
+  experimental: { payloadExtraction: true },
+})
+```
+
+```bash
+# what the browser actually asks for, largest first — the six requests worth deleting
+curl -s https://skilled-trades-marketplace.vercel.app/ | grep -o 'src="[^"]*\.js"' | head
+```
+
+Skip the code if you like: fewer files, and static HTML for the page that does not change.
 
 ## What is still wrong
 

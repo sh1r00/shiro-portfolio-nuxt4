@@ -50,6 +50,26 @@ The content security policy is real, and the single image carries alt text. For 
 
 Being light is the whole strategy here — no hero photography, no third-party tag manager, almost no images. The trade is visual: there is not much to look at. For a financial comparison page that is a defensible trade, because the product is the number, not the photography.
 
+## The fix, concretely
+
+A sitemap is not a document you write by hand and forget; on a Nuxt site it is generated from the routes you
+already have, which is why its absence here is an oversight rather than a decision. Two lines and a
+verification:
+
+```ts
+// nuxt.config.ts
+export default defineNuxtConfig({
+  modules: ['@nuxtjs/sitemap'],
+  site: { url: 'https://credit-wizard.pages.dev' },
+})
+```
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' https://credit-wizard.pages.dev/sitemap.xml   # want 200
+```
+
+Skip the code if you like: the sentence above it is the whole fix.
+
 ## What is still wrong
 
 - **No sitemap.** Fix: generate one from the route list; it is a file, not a project.

@@ -89,7 +89,9 @@ let browserMetrics = {}
 const medianOf = (xs) => {
   const s = [...xs].filter((x) => typeof x === 'number').sort((a, b) => a - b)
   if (!s.length) return null
-  return s[Math.floor(s.length / 2)]
+  const mid = Math.floor(s.length / 2)
+  // even count: average the middle pair. Taking s[mid] would quietly report the higher of two runs.
+  return s.length % 2 ? s[mid] : Math.round((s[mid - 1] + s[mid]) / 2)
 }
 
 async function collectPass(browserRef, url, waitMs) {
@@ -171,6 +173,13 @@ try {
   browserMetrics.domContentLoadedMs = medianOf(runs.map((r) => r.domContentLoadedMs))
   browserMetrics.loadEventMs = medianOf(runs.map((r) => r.loadEventMs))
   browserMetrics.perRun = runs.map((r) => ({ cls: r.cls, requests: r.requests, totalKB: r.totalKB, dclMs: r.domContentLoadedMs }))
+  // a wide spread here is a finding, not noise: it means the page is intermittently slow for real users
+  const dcls = runs.map((r) => r.domContentLoadedMs).filter((v) => typeof v === 'number')
+  if (dcls.length > 1) {
+    browserMetrics.dclMin = Math.min(...dcls)
+    browserMetrics.dclMax = Math.max(...dcls)
+    browserMetrics.dclSpreadMs = browserMetrics.dclMax - browserMetrics.dclMin
+  }
 
   // LCP is deliberately not reported: the buffered entry is often absent, and a substitute number from a
   // different tool would not be the same measurement.

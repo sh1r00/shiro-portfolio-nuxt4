@@ -241,5 +241,14 @@
     "footerNote": "¿Prefieres una conversación a un documento? El correo de arriba me llega directamente.",
     "metaTitle": "Contrata a Ras Mikael — Ingeniero Full Stack",
     "metaDescription": "Ingeniero full stack de aplicaciones Nuxt, TypeScript, Node y Cloudflare, con una auditoría publicada para cada sitio en producción."
+  },
+  "method": {
+    "crumb": "Método",
+    "footer": "Cada caso de estudio enlaza aquí.",
+    "footerLink": "Ver los casos de estudio"
+  },
+  "caseStudies": {
+    "methodNote": "Cada cifra de arriba se tomó del sitio en vivo, no de la compilación.",
+    "methodLink": "Cómo se toman estos números"
   }
 }

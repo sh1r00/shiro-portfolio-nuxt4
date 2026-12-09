@@ -11,7 +11,7 @@ definePageMeta({
 
 const route = useRoute()
 const cs = computed(() => caseStudyBySlug(String(route.params.slug)))
-const { locale } = useI18n()
+const { locale, t } = useI18n()
 const siteUrl = useRuntimeConfig().public.siteUrl
 
 // This page IS the project's canonical URL now: /blog/<slug> 301s here (server/middleware/
@@ -115,6 +115,13 @@ function goBack() {
     <!-- Bodies are authored in English only. Marked so a screen reader stops reading them with the
          page's locale phonetics; see TODO.md #4 for translating the chrome. -->
     <section v-if="bodyHtml" class="cs-section cs-body" lang="en" v-html="bodyHtml"></section>
+
+    <p class="cs-section text-sm text-[var(--md-sys-color-on-surface-variant)]">
+      {{ t('caseStudies.methodNote') }}
+      <NuxtLink to="/method" class="font-semibold text-[var(--md-sys-color-primary)] hover:underline">
+        {{ t('caseStudies.methodLink') }}
+      </NuxtLink>
+    </p>
 
     <section class="cs-section">
       <h2>Weaknesses</h2>
