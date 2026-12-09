@@ -97,17 +97,23 @@ request. Add them once the English set is proven in production, and revisit `/` 
 because the works grid is DB-driven (`useWorks()` → `useFetch('/api/works')`), so prerendering it
 would freeze the project list at build time.
 
-## 7. /agent-skills does not prerender (unknown cause)
+## 7. ~~/agent-skills does not prerender~~ — RESOLVED 2026-12-08
 
-`/agent-skills` returns **500 inside the cloudflare_module prerenderer** and renders fine at runtime and
-under the node-server preset. `negotiate` was tried (CSP script hashing off) and was not the cause. It has
-been removed from `prerender.routes` and is now SSR'd like `/`.
+Was: 500 inside the cloudflare_module prerenderer, fine at runtime and under node-server. `negotiate`
+(disable CSP script hashing) had already been ruled out.
 
-Symptom worth knowing: with `failOnError: false` this failure was invisible — the build reported success
-while the page was silently absent from the output. `failOnError` is now `true` permanently.
+**Cause.** Bisected in three builds. Stubbing the template fixed it, so the script was innocent. Rendering
+only `<MAgentSkillCard>` reproduced it, so the card was the culprit. Replacing its `useShare()` call fixed
+it. `useShare()` instantiated the toast Pinia store at *setup*, and `/agent-skills` was the only prerendered
+route that touched a store — fine at runtime, fatal during prerender under this preset.
 
-Next step if it matters: bisect the page's components (MAgentSkillCard + useShare, MInquiryForm, the
-`<pre>` excerpt) by prerendering each in isolation.
+**Fix.** The store is now resolved inside `share()` instead of at setup. It is only ever needed on a click,
+which never happens while rendering, so nothing is lost. `/agent-skills` is back in `prerender.routes` and
+the build is 25 routes.
+
+**Transferable lesson.** "Works at runtime, fails only when prerendered" points at setup-time side effects,
+not at the page's data. Bisect the template before the script: a 12,000-byte page stubbed to `<div>` is a
+cheaper test than reading every import.
 
 ## 8. Dice Arena: social sign-in unconfigured in production
 

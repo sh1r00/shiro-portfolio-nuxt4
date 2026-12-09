@@ -88,9 +88,11 @@ export default defineNuxtConfig({
       // time. The list below is the English static set only — see TODO.md for the locale variants.
       crawlLinks: false,
       routes: [
-        // /agent-skills is deliberately NOT prerendered: under the cloudflare_module preset its
-        // prerender returns 500 (it renders fine at runtime and under the node-server preset), and
-        // the cause is still unknown. Served by SSR like '/'. See TODO.md.
+        // Resolved 2026-12-08: /agent-skills used to 500 under this preset alone. Bisected to
+        // MAgentSkillCard, and then to useShare() instantiating the toast Pinia store at setup — the only
+        // prerendered route that touched a store. The store is now resolved inside share(), so this page
+        // prerenders like the rest.
+        '/agent-skills',
         '/blog',
         '/case-studies',
         '/hire',
