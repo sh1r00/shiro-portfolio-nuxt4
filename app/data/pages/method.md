@@ -20,6 +20,13 @@ It then checks the parts of a site that a browser never shows you — `/robots.t
 number of URLs the sitemap declares, and whether a directory URL answers with a redirect before it answers
 with a page.
 
+A separate sweep hunts one specific defect class across every site: **placeholder origins**. A statically
+generated page has no incoming request, so any absolute URL built from "the current request" resolves to a
+build-time placeholder — which is how Shop Tulu's sitemap came to advertise `https://localhost:3000` on all
+ten of its URLs. The sweep reads sitemaps, canonicals, `og:url` and hreflang alternates on every site and
+reports any that point somewhere other than the site itself. It was found by accident once; it is checked by
+rule now.
+
 **The browser pass** loads the page twice in a fresh profile each time and records what the reader actually
 pays: total transfer, how much of it is JavaScript, CSS and images, how long until the page is interactive,
 and cumulative layout shift.

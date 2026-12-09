@@ -96,3 +96,7 @@ The same shape applies to the API. Accepting a cold start is a reasonable cost d
 The site itself is quick — it appears in a fraction of a second and settles immediately. The problem is what it brings with it: a single file of icon pictures weighing over five megabytes, because the whole catalogue of icons was shipped to show about fifteen of them. On office wifi nobody notices. On a phone on a train, that is the difference between a page and a blank screen.
 
 The other issue is the engine behind it. After sitting idle, the first request takes about forty seconds to wake up. That is a hosting choice, not a mistake, but the page should say so instead of leaving the first visitor of the day staring at a spinner wondering whether the product is broken.
+
+---
+
+**Related:** The cost nobody looked at is the theme here. [Dice Arena](/work/dice-arena) ships 12 MB of 3D models on a page that draws its characters in markup — a larger number with the same cause: nobody weighed the thing that was not the code.

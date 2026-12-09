@@ -84,3 +84,7 @@ Publishing the open list is the point. A case study that shows only finished wor
 Think of the homepage as a restaurant that cooks every dish from scratch while the customer waits, even when the same dish was cooked two minutes ago and is still warm. The fix is a note on the counter saying "you may keep this for thirty seconds". The site already writes that note for its calculators and forgot it on the front page.
 
 Nothing is broken and nothing is unsafe. It is simply slower than it needs to be, and slower exactly where a new visitor first arrives.
+
+---
+
+**Related:** Caching is decided per page here; [Shop Tulu](/work/shop-tulu) decided it per build and hit a service-worker size limit, then raised the limit instead of the weight. Same question, two wrong answers.

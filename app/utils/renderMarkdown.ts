@@ -50,6 +50,14 @@ export function renderMarkdown(md: string): string {
       continue
     }
 
+    // Horizontal rule — a bare --- line. Without this it renders as three literal dashes, which is what a
+    // "Related:" separator looked like before anyone checked.
+    if (/^-{3,}$/.test(trimmed)) {
+      html.push('<hr>')
+      i++
+      continue
+    }
+
     // Headings
     const h = /^(#{1,4})\s+(.*)$/.exec(trimmed)
     if (h) {

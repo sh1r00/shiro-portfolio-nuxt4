@@ -111,3 +111,7 @@ That is a legitimate trade for an interactive shop. It only becomes a problem wh
 The shop answers the door instantly, then spends most of its effort carrying in the furniture. Nearly all of the weight is photographs — one of them is a billboard-sized picture delivered to a phone — and because that picture never said how big it was, the page shuffles itself around while it loads.
 
 None of this is broken. It is a shop that works, carrying a suitcase it does not need. Lighter pictures, and a note saying how big they are, would make it feel immediate.
+
+---
+
+**Related:** Two other projects fail the same two ways described here: [Credit Wiz](/work/credit-wiz) has no sitemap at all, and [YieldGrid](/work/yieldgrid-research) decided its caching per page in the same haphazard spirit — one header, two opposite intentions.

@@ -136,3 +136,7 @@ phone on a train it is the difference between trying the game and closing the ta
 The good news is that nothing jumps around while it loads, which is more than most sites manage.
 
 And the paperwork was not lost — it had been written and never sent. The instructions to the browser were sitting in the code the whole time; the live site was simply eleven days out of date. Deploying it was the fix.
+
+---
+
+**Related:** The same shape of finding, with a different asset: [kPhone Marketing](/work/kphone-marketing) loads a 5,272 KB icon font so the browser can draw about fifteen symbols. Both are one oversized file disguised as an implementation detail.

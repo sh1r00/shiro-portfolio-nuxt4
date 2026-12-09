@@ -1,4 +1,4 @@
-Credit Wiz is a personal-loan lead page: enter a amount, see the real cost of borrowing before you apply, and get matched. Technically it is the cleanest site in this portfolio — and it has no sitemap, which is the one thing that stops a clean site from being found.
+Credit Wiz is a personal-loan lead page: enter an amount, see the real cost of borrowing before you apply, and get matched. Technically it is the cleanest site in this portfolio — and it has no sitemap, which is the one thing that stops a clean site from being found.
 
 **The short version**
 
@@ -83,3 +83,7 @@ Skip the code if you like: the sentence above it is the whole fix.
 This site is in good shape. It appears almost instantly, it is small, and it does not jump around while it loads — which is rarer than it should be.
 
 The one thing missing is the index card that tells search engines which pages exist. Everything is ready to be found; nobody has handed over the list.
+
+---
+
+**Related:** The mirror image of this defect is in [Shop Tulu](/work/shop-tulu): its sitemap exists, declares ten URLs, and points every one of them at `localhost:3000`. Between the two, the lesson is that nobody checked what a crawler actually receives.
