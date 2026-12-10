@@ -4,13 +4,20 @@ That rule is the reason this case study exists. If a site is going to tell reade
 
 **The short version**
 
-- The homepage took **0.69 seconds** to start answering, with caching explicitly switched off.
+- The homepage took **0.588 seconds** to start answering, with caching explicitly switched off.
 - The cause was one response header telling every cache to keep nothing.
 - The security setup was already strong, and verifiable in a single command.
 - A directory URL answered with a redirect before it answered with a page — invisible in a browser, obvious in a terminal.
 - Three of those findings are still open, and this page says so.
 
-**Re-measured** the same day with a two-run probe: Median time to first byte re-measured at **0.636926 s** (published: 0.69 s); the sitemap still declares 302 URLs.
+**Re-measured** on 8 December with a two-run probe: median time to first byte **0.636926 s** (published: 0.69 s); the sitemap still declares 302 URLs.
+
+**Re-measured 2026-12-10, and the open items are still open.** Median TTFB **0.588 s** — a little better each
+pass, still the slowest first byte in this portfolio, and still explained by `no-store`. `/methodology/` still
+answers **307**. The sitemap still declares 302 URLs. Two things are different: the homepage has grown from
+**122,717 to 138,769 bytes**, and the pass counted **114 requests** across the three pages it renders, which is
+more than any other site here. One accessibility finding also surfaced — of the three images on the homepage,
+**one has no `alt` attribute**.
 
 ## What the site does
 
@@ -20,13 +27,17 @@ The audience is split. Some readers are quantitative and want the method. Most a
 
 ## What I measured
 
-Everything below was taken against the live site on **2026-12-08**, not from the build. I checked the response five times in a row so I would not quote a lucky run.
+Everything below was taken against the live site on **2026-12-10**, not from the build. I checked the response five times in a row so I would not quote a lucky run.
 
 | Check | Result | What it means in plain words |
 |---|---|---|
 | Reply, five attempts | 200 each time | The site was up |
-| Time to first byte | 0.31s – 0.82s, median 0.69s | How long before anything starts arriving |
-| Homepage size | 122,717 bytes | The page's own weight, before images |
+| Time to first byte | 0.279s – 0.822s, median **0.588s** | How long before anything starts arriving |
+| Homepage size | **138,769 bytes** | The page's own weight, before images (122,717 on 8 December) |
+| Requests | 114 | Files fetched — the most in this portfolio |
+| Total transfer | 525 KB | Of which 215 KB JavaScript, 220 KB CSS |
+| Layout shift (CLS) | **0** | Nothing moves at all |
+| Images | 3, **one without `alt`** | Screen readers get nothing for one image |
 | Homepage caching | no-store | Every visitor gets a freshly built page; no cache may keep a copy |
 | Tool page caching | s-maxage=30 | Tool pages may be kept for 30 seconds at the edge |
 | Security headers | CSP default-src 'none' | The page may only load what is explicitly allowed |
@@ -43,7 +54,7 @@ It shows up only when you ask the server directly — which is exactly what you 
 
 The tool pages carry a sensible edge policy: thirty seconds of shared caching, plus a two-minute window where a stale copy is served while a fresh one is fetched. The homepage opts out entirely.
 
-No-store tells every cache in the chain to keep nothing, so each visit builds 122,717 bytes from scratch — and a 0.69-second median is the honest cost of that choice. It is a single header, and it sits on the page most likely to be opened from a link somebody shared, which is the page where caching would have mattered most.
+No-store tells every cache in the chain to keep nothing, so each visit builds 138,769 bytes from scratch — and a 0.588-second median is the honest cost of that choice. It is a single header, and it sits on the page most likely to be opened from a link somebody shared, which is the page where caching would have mattered most.
 
 ## The header, concretely
 
@@ -76,6 +87,7 @@ Denying everything in the content policy also means every third-party script nee
 - The homepage still sends no-store. This is the single largest performance win available and it is one line.
 - The directory URL still redirects. Cheap to fix, embarrassing to leave.
 - Seven of the eight script tags are inline. That is a trade-off with the content policy, not a free win, and it deserves a decision rather than an accident.
+- **One of the three homepage images has no `alt` attribute.** Small, and the only accessibility defect a probe found across all eight sites.
 
 Publishing the open list is the point. A case study that shows only finished work is a brochure — and this site's own rule is to show the method.
 

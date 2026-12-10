@@ -1,14 +1,23 @@
-Mehari Global is a business-process-outsourcing site: the page a prospective client lands on before deciding whether to trust a team they will never meet in person. It is well hardened and badly behaved at the same time — the first visitor of the day waits **28.9 seconds** for it to appear, and when it does, the page moves under their cursor.
+Mehari Global is a business-process-outsourcing site: the page a prospective client lands on before deciding whether to trust a team they will never meet in person. It is well hardened and badly behaved at the same time — the first visitor of the day waits **28.9 seconds** for it to appear on one pass and **18.7 seconds** on another, and when it does, the page moves under their cursor.
 
 **The short version**
 
-- The first request took **28.9 seconds**. The second took 0.43 seconds.
-- Layout shift measured **0.2794** — past the 0.25 mark that browsers classify as poor.
+- A cold first request took **28.9 seconds** on 8 December and **18.7 seconds** on 10 December. Warm, the
+  server answers in 0.25–0.46 s.
+- Layout shift measured **0.2395** on the latest pass — past the 0.25 mark that browsers classify as poor on
+  the earlier one, and the worst in this portfolio either way.
 - Security is genuinely complete: content policy, one-year HTTPS enforcement, framing restricted, referrer suppressed.
-- It is the heaviest page in this portfolio at **593 KB**, across 50 requests.
+- Weight is not its problem: **594 KB** across 51 requests, with **433 KB of that CSS**.
 - Internationalisation is real: three `hreflang` alternates and **18 URLs** in the sitemap.
 
-**Re-measured** the same day with a two-run probe: Layout shift re-measured at **0.2395** (published: 0.2794) — still far past the 0.1 failure line, and still the worst in this portfolio. The cold start was not reproduced on this pass; the instance answered in 0.414189 s because it was already warm.
+**Re-measured** on 8 December with a two-run probe: Layout shift re-measured at **0.2395** (published: 0.2794) — still far past the 0.1 failure line, and still the worst in this portfolio. The cold start was not reproduced on that pass; the instance answered in 0.414189 s because it was already warm.
+
+**Re-measured 2026-12-10, and the cold start reproduced.** Five server probes gave a median of **0.343 s** and a
+worst case of **18.736 s** — the sleeping instance, caught in the act on one of five attempts. That makes the
+28.9-second figure from 8 December a range rather than an outlier: the wake-up is real, it is variable, and it
+lands on whichever visitor is first. Layout shift stayed at its bad value (**0.2395**, 0.2363 on the better of
+the two runs). The hardening is unchanged and still complete; the one thing missing from the response is a
+**`cache-control` directive**, so the HTML is re-fetched from the origin on every visit.
 
 ## What the site does
 
@@ -18,22 +27,26 @@ The site runs on Render behind Cloudflare, server-rendered.
 
 ## What I measured
 
-Measured against the live site on **2026-12-08**, after it had been idle.
+Measured against the live site on **2026-12-10**; the 8 December figures are kept in the third column where
+they moved.
 
 | Check | Result | What it means in plain words |
 |---|---|---|
-| First request | 200 after **28.9 s** | The server had to wake up |
-| Second request | 200 after 0.43 s | Awake, it is fast |
-| Third request | 200 after 0.29 s | Steady |
-| Became interactive | **1,679 ms** | When the page could respond |
-| Fully loaded | **1,762 ms** | When the last resource landed |
-| Requests | 50 | Files fetched |
-| Total transfer | **593 KB** | The heaviest of the eight measured |
-| Layout shift (CLS) | **0.2794** | The page rearranges itself while you read |
+| Reply, five attempts | 200 each time | The site was up |
+| Time to first byte | 0.251s – **18.736s**, median **0.343s** | One of five probes hit the sleeping instance |
+| Cold first request *(8 Dec)* | 200 after **28.9 s** | The server had to wake up |
+| Warm requests *(8 Dec)* | 0.43 s, then 0.29 s | Awake, it is fast |
+| Became interactive | **1,131 ms** DOM ready, 1,441 ms wall clock | When the page could respond |
+| Fully loaded | **1,300 ms** | When the last resource landed |
+| Requests | 51 | Files fetched |
+| Total transfer | **594 KB** | Unremarkable — weight is not this page's problem |
+| Of which CSS | 433 KB | Three quarters of the transfer |
+| Layout shift (CLS) | **0.2395** | The page rearranges itself while you read (0.2794 on 8 December) |
 | Content security policy | present | Scripts constrained |
 | HTTPS enforcement | 1 year, subdomains | Browsers told to refuse plain HTTP |
 | Framing | `SAMEORIGIN` | Embedding restricted to itself |
 | Referrer | `no-referrer` | Nothing leaks to third parties |
+| Cache directive | **absent** | The HTML is re-fetched from the origin every visit |
 | hreflang | 3 alternates | Three languages declared |
 | Sitemap | **18 URLs** | Complete crawl surface |
 
@@ -41,7 +54,7 @@ Measured against the live site on **2026-12-08**, after it had been idle.
 
 Two facts sit next to each other here and they are related.
 
-The **28.9-second first response** is a cold start: the app sleeps when idle and boots on demand. On a paid plan that is a cost decision; on a free or starter plan it is the default. The trap is that it only happens to the first visitor — the one who has no reason yet to wait. Everyone testing the site sees 0.4 seconds and concludes it is fine.
+The **28.9-second first response** — and the **18.7-second** one measured two days later — is a cold start: the app sleeps when idle and boots on demand. On a paid plan that is a cost decision; on a free or starter plan it is the default. The trap is that it only happens to the first visitor — the one who has no reason yet to wait. Everyone testing the site sees 0.4 seconds and concludes it is fine.
 
 The **0.2794 layout shift** is what happens after it loads: content arrives and pushes what is already on screen. At this level it is not a subtle jitter — headings move, buttons move, and the reader loses their place. For a trust product, a page that fumbles in your hands is expensive in a way no metric captures.
 
@@ -49,7 +62,7 @@ Both are fixable and neither requires a redesign: a warm-up state or an always-o
 
 ## What is genuinely strong
 
-The hardening here is the most complete of the four sites measured today, and it is complete rather than nominal: a content policy, a year of enforced HTTPS including subdomains, framing limited to the same origin, and a referrer policy that suppresses leakage. Three languages are declared with real alternates, and the sitemap lists 18 URLs.
+The hardening here is the most complete of the eight in this portfolio, and it is complete rather than nominal: a content policy, a year of enforced HTTPS including subdomains, framing limited to the same origin, and a referrer policy that suppresses leakage. Three languages are declared with real alternates, and the sitemap lists 18 URLs.
 
 Someone took security and internationalisation seriously on this build. That is why the two behavioural defects stand out — this is not a neglected site.
 
@@ -82,7 +95,7 @@ Skip the code if you like: reserve the space, and wake the server before the vis
 
 - **28.9-second cold start.** Fix: a warm-up state that names what is happening, or an instance that does not sleep. Measure the *first* request of the day, not the second.
 - **CLS 0.2794.** Fix: reserve space for media and fonts. This is the single highest-value change on the site.
-- **593 KB and 50 requests.** Fix: the usual two — image weight and request count — but only after the shift is fixed.
+- **433 KB of CSS and no cache directive.** Fix: the CSS is the single largest transfer here and the only one worth trimming; a `cache-control` header would stop the HTML being re-fetched from the origin on every visit.
 - **Framing at `SAMEORIGIN`.** Fix: `DENY` unless there is a deliberate partner embed.
 
 ## If you are not technical

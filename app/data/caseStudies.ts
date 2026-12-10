@@ -25,18 +25,18 @@ export const caseStudies: CaseStudy[] = [
     host: 'marketing-gen.pages.dev',
     stack: 'Nuxt 4 · Hapi.js · MongoDB · OpenAI · Google Ads · Stripe · Brevo · Sentry',
     summary:
-      'An AI campaign generator that carries one idea through keyword research, personas and an editable campaign, paid per run in credits. The front end is fast — 0.153s to first byte, 521ms interactive — and the page still weighs 5.6 MB, because 94% of it is one icon font.',
+      'An AI campaign generator that carries one idea through keyword research, personas and an editable campaign, paid per run in credits. The front end is fast — 0.142s to first byte, 439ms interactive — and the page still weighs 5.6 MB, because 94% of it is one icon font.',
     baseStart:
-      'Measured against the live site and its API on 2026-12-08: five server timings, a real browser pass for weight and layout shift, both sitemaps, and a deliberately cold first request to the API.',
+      'Measured against the live site on 2026-12-10: five server timings and a real browser pass for weight and layout shift. The API cold-start figures are from the 8 December pass and are dated as such.',
     weaknesses: [
-      'A single icon font accounts for 5,272 KB of the 5,609 KB page — 94% of the download, to render about fifteen symbols.',
+      'A single icon font accounts for 5,272 KB of the 5,600 KB page — 94% of the download, to render about fifteen symbols.',
       'The API takes 42.8 seconds to answer the first request after sitting idle, then 0.63 seconds.',
       'No content security policy and no forced-HTTPS header on the response.',
       'No first-party analytics on the marketing pages, so the conversion rate is unknown rather than measured.',
     ],
     fixes: [
-      'Front end is genuinely quick: 0.153s median time to first byte, 521ms to interactive, content server-rendered.',
-      'Internationalisation is complete and correct: x-default, en, es and am declared, with per-language sitemaps of 13, 7 and 7 URLs.',
+      'Front end is genuinely quick: 0.142s median time to first byte, 439ms to interactive, content server-rendered.',
+      'Internationalisation is complete in the markup: x-default, en, es and am declared, with per-language sitemaps of 13, 7 and 7 URLs — though since 10 December the crawl files are answered by the page fallback.',
       'Layout stability is good — CLS 0.0191 — and with no images there is no alt-text debt.',
     ],
     problems: [
@@ -49,8 +49,8 @@ export const caseStudies: CaseStudy[] = [
         fix: 'A warm-up state that says what is happening, or an always-on instance once traffic justifies it — never a bare spinner.',
       },
       {
-        problem: 'Two hops are advertised rather than canonical: /sitemap.xml 307s to /sitemap_index.xml, /login 308s to /login/.',
-        fix: 'Serve the canonical form directly; robots already points at the index, so discovery is not broken.',
+        problem: '/sitemap.xml and /robots.txt both answer 200 with the application HTML, so the generated index and its three locale sitemaps are unreachable.',
+        fix: 'Serve robots.txt and the sitemap routes above the single-page fallback — a 200 that returns a web page is worse than the 404 it replaced.',
       },
       {
         problem: 'Earlier, the font exceeded the service worker cache limit and the limit was raised.',
@@ -58,7 +58,7 @@ export const caseStudies: CaseStudy[] = [
       },
     ],
     lessons: [
-      'A green build and a fast server say nothing about page weight: this page answers in 0.153s and still costs five megabytes.',
+      'A green build and a fast server say nothing about page weight: this page answers in 0.142s and still costs five megabytes.',
       'Raising a limit to stop an error moves the cost to the visitor, where nothing fails and nobody notices.',
       'Measure the first request after idle. Cold starts live in exactly the gap between "it works for me" and "it works for the customer".',
     ],
@@ -70,19 +70,19 @@ export const caseStudies: CaseStudy[] = [
     host: 'shop-tulu.pages.dev',
     stack: 'Nuxt · Shopify Storefront · @nuxt/content · @nuxt/image · Fontaine · PWA · nuxt-security',
     summary:
-      'A Shopify-backed storefront with eight customer-facing pages. The server answers in 0.147 seconds and the page still weighs 1.63 MB — four out of five bytes are pictures, and the largest one was never given a size.',
+      'A Shopify-backed storefront with eight customer-facing pages. The server answers in 0.139 seconds and the page still weighs 1.63 MB — four out of five bytes are pictures, and the largest one was never given a size.',
     baseStart:
-      'Measured against the live storefront on 2026-12-08 rather than recalled from the build: five server timings, a real browser pass for weight and layout shift, and a crawl of every route.',
+      'Measured against the live storefront on 2026-12-10 rather than recalled from the build: five server timings, a real browser pass for weight and layout shift, and a crawl of every route.',
     weaknesses: [
-      'The page weighs 1,630 KB, and 1,338 KB of it (82%) is images.',
-      'The hero image is 6,000 px wide and carries no width/height attributes, which is where the 0.0885 layout shift comes from.',
+      'The page weighs 1,629 KB, and 1,339 KB of it (82%) is images.',
+      'The hero image is 6,000 px wide and carries no width/height attributes, which is where the 0.0916 layout shift comes from.',
       'The sitemap listed ten URLs and every one pointed at https://localhost:3000 — an address that exists only on the build machine. Fixed 10 December 2026; every page still shares one title.',
       'Every subpage answers with a 308 redirect to its trailing-slash form before rendering.',
     ],
     fixes: [
       'Accessibility baseline is complete: ten images, ten descriptions.',
-      'Security headers are all present — CSP, HSTS, framing denied, cross-origin opener pinned — even though two are duplicated.',
-      'Server response is genuinely fast: 0.147s median time to first byte, which is four times quicker than the analysis site.',
+      'Security headers are all present — CSP, HSTS, framing denied, cross-origin opener pinned — even though six of them are each sent twice.',
+      'Server response is genuinely fast: 0.139s median time to first byte, which is four times quicker than the analysis site.',
     ],
     problems: [
       {
@@ -94,7 +94,7 @@ export const caseStudies: CaseStudy[] = [
         fix: 'Set the site base URL explicitly so absolute URLs are built from it, regenerate, and give each route its own title.',
       },
       {
-        problem: 'Two layers set security headers, so X-Frame-Options and Referrer-Policy are each sent twice.',
+        problem: 'Two layers set security headers, so six of them are each sent twice — referrer policy, content-type options, download options, framing, permitted cross-domain policies and XSS protection.',
         fix: 'Let one layer own them; duplication is harmless until the two disagree.',
       },
     ],
@@ -111,16 +111,16 @@ export const caseStudies: CaseStudy[] = [
     host: 'credit-wizard.pages.dev',
     stack: 'Nuxt · Cloudflare Pages · server-rendered · lead generation',
     summary:
-      'A personal-loan lead page that shows the real cost of borrowing before you apply. Technically the cleanest site here — 0.135s to first byte, 299 KB, zero layout shift — and it has no sitemap, which is the one thing stopping a clean site from being found.',
+      'A personal-loan lead page that shows the real cost of borrowing before you apply. Technically the cleanest site here — 0.123s to first byte, 281 KB, near-zero layout shift — and the one thing that was stopping it being found, a missing sitemap, is now fixed.',
     baseStart:
-      'Measured against the live site on 2026-12-08: three server timings, a real browser pass, and a crawl of robots.txt and sitemap.xml.',
+      'Measured against the live site on 2026-12-10: five server timings, a real browser pass, and a crawl of robots.txt and sitemap.xml.',
     weaknesses: [
-      '/sitemap.xml returns 404 while robots.txt invites crawl — nothing enumerates the pages.',
-      'X-Frame-Options, Referrer-Policy and the HSTS value are each sent twice; two layers both set security headers.',
+      '/sitemap.xml returned 404 until 9 December 2026; it now serves 15 URLs, so the pages are enumerable.',
+      'Six headers are each sent twice by two layers — framing among them, which is the one that matters here.',
       'Framing is allowed from the same origin (SAMEORIGIN) on a page that captures loan enquiries.',
     ],
     fixes: [
-      'Fast and light: 0.135s median time to first byte, 608ms to load, 299 KB across 36 requests.',
+      'Fast and light: 0.123s median time to first byte, 660ms to load, 281 KB across 37 requests.',
       'Layout stability is effectively perfect — CLS 0.0047.',
       'Content security policy is real, and the single image carries alt text.',
     ],
@@ -130,7 +130,7 @@ export const caseStudies: CaseStudy[] = [
         fix: 'Generate a sitemap from the route list; robots already allows crawl, so this is a file, not a project.',
       },
       {
-        problem: 'Three headers are duplicated because two layers both set them.',
+        problem: 'Six headers are duplicated because two layers both set them.',
         fix: 'Let one layer own security headers; harmless until the two disagree.',
       },
       {
@@ -151,19 +151,19 @@ export const caseStudies: CaseStudy[] = [
     host: 'trading-bot-dxt.pages.dev',
     stack: 'Nuxt · Cloudflare Pages · client-rendered app',
     summary:
-      'A curated resource site for making and saving money. The lightest page in the portfolio at 240 KB with the best layout stability measured — and its browser title says "SPA", while the page itself carries 888 characters of text.',
+      'A curated resource site for making and saving money. The lightest page in the portfolio at 241 KB with the best layout stability measured — and its browser title says "SPA", while the page itself carries 888 characters of text.',
     baseStart:
-      'Measured against the live site on 2026-12-08: three server timings, a real browser pass, and a crawl. The findings are editorial rather than architectural, which is why they were easy to miss.',
+      'Measured against the live site on 2026-12-10: five server timings, a real browser pass, and a crawl. The findings are editorial rather than architectural, which is why they were easy to miss.',
     weaknesses: [
       'The page title contains "SPA" — an implementation term shipped to every browser tab and search result.',
       'Only 888 characters of text on a page whose product is curation.',
-      'JavaScript is 214 KB of 240 KB total — 89% of everything the visitor waits for.',
+      'JavaScript is 216 KB of 241 KB total — 89% of everything the visitor waits for.',
       '/login answers 308 to /login/ before rendering.',
     ],
     fixes: [
-      'Lightest page measured: 240 KB across 44 requests.',
+      'Lightest page measured: 241 KB across 46 requests.',
       'Best layout stability of all eight projects — CLS 0.0006.',
-      'Sitemap exists and lists 3 URLs; robots.txt is correct.',
+      'Sitemap index resolves to three locale sitemaps holding 21 URLs; robots.txt is correct.',
     ],
     problems: [
       {
@@ -194,11 +194,11 @@ export const caseStudies: CaseStudy[] = [
     summary:
       'A BPO site that a prospective client lands on before trusting a team they will never meet. The most thoroughly hardened of the eight — and its first visitor of the day waits 28.9 seconds, then watches the page rearrange itself.',
     baseStart:
-      'Measured against the live site on 2026-12-08 after it had been idle, which is the only state in which the cold start is visible.',
+      'Measured against the live site on 2026-12-10, five server probes: one of them caught the sleeping instance at 18.7 s.',
     weaknesses: [
-      'The first request after idle took 28.9 seconds; the second took 0.43 seconds.',
-      'Layout shift measured 0.2794 — past the 0.25 threshold browsers classify as poor.',
-      'Heaviest page of the eight: 593 KB across 50 requests.',
+      'The first request after idle took 28.9 seconds on one pass and 18.7 seconds on another; the second took 0.43 seconds.',
+      'Layout shift measured 0.2395 on the latest pass and 0.2794 on the first — past the 0.1 failure line both times, and the worst in the portfolio.',
+      'Weight is not its problem: 594 KB across 51 requests, of which 433 KB is CSS — and the response carries no cache directive.',
       'Framing is restricted to the same origin rather than denied.',
     ],
     fixes: [
@@ -216,8 +216,8 @@ export const caseStudies: CaseStudy[] = [
         fix: 'Reserve space for media and fonts — width/height, aspect-ratio boxes, font-display. Highest-value change on the site.',
       },
       {
-        problem: '593 KB across 50 requests for a page of text and imagery.',
-        fix: 'Image weight first, then request count — but only after the shift is fixed.',
+        problem: '433 KB of CSS and no cache directive, so the HTML is rebuilt and refetched on every visit.',
+        fix: 'Trim the CSS and add a cache-control directive — but only after the shift is fixed.',
       },
     ],
     lessons: [
@@ -233,16 +233,16 @@ export const caseStudies: CaseStudy[] = [
     host: 'skilled-trades-marketplace.vercel.app',
     stack: 'Nuxt · Vercel · server-rendered · marketplace',
     summary:
-      'A marketplace connecting people who need trade work with the people who do it. The fastest-responding site in the portfolio at 0.109s — and it asks for 65 files to render a page with no photographs on it at all.',
+      'A marketplace connecting people who need trade work with the people who do it. The fastest-responding site in the portfolio at 0.113s — and it asks for 60 files to render a page with no photographs on it at all.',
     baseStart:
-      'Measured against the live site on 2026-12-08: three server timings, a real browser pass including request count, and a crawl.',
+      'Measured against the live site on 2026-12-10: five server timings, a real browser pass including request count, and a crawl.',
     weaknesses: [
-      '65 requests — more than any other site measured — to deliver 329 KB.',
+      '60 requests to deliver 323 KB — more files than any site here except the 114 at YieldGrid.',
       'Zero images: no photographs of work, no faces, no portfolio shots, on a marketplace about craftsmanship.',
       'Framing is blocked by header only; frame-ancestors is absent from the content policy.',
     ],
     fixes: [
-      'Fastest response measured here: 0.109s median time to first byte, 637ms to interactive.',
+      'Fastest response measured here: 0.113s median time to first byte, 508ms to interactive.',
       'Security headers are complete: CSP, HTTPS enforcement, framing denied, referrer policy set.',
       'Sitemap lists 27 URLs, so every page that exists is discoverable.',
     ],
@@ -252,7 +252,7 @@ export const caseStudies: CaseStudy[] = [
         fix: 'Photographs of completed work, faces, before/after pairs — content work, highest value on the site.',
       },
       {
-        problem: '65 requests for 329 KB means an average file of about 5 KB.',
+        problem: '60 requests for 323 KB means an average file of about 5 KB.',
         fix: 'Bundle small modules and defer below-the-fold code; measure at 3G latency where request count dominates.',
       },
       {
@@ -261,7 +261,7 @@ export const caseStudies: CaseStudy[] = [
       },
     ],
     lessons: [
-      'Requests are a cost that bytes do not show: 329 KB in 65 files is slow on latency even when it is light on data.',
+      'Requests are a cost that bytes do not show: 323 KB in 60 files is slow on latency even when it is light on data.',
       'A technical win can hide a product gap — zero images is a great performance number and a terrible marketplace.',
       'The best baseline in the portfolio still leads with the one thing that makes the product legible to a buyer.',
     ],
@@ -273,18 +273,18 @@ export const caseStudies: CaseStudy[] = [
     host: 'sh1r00-dice-arena.rasisg.workers.dev',
     stack: 'Nuxt · Cloudflare Workers · nuxt-security · drawn roster (no image assets) · pinia state',
     summary:
-      'A turn-based browser game with nine playable fighters. Its roster is drawn in markup with no images at all, and it still transfers 12,547 KB — 12,289 KB of it two 3D models. When first measured, the deployed site was also eleven days behind its own repository.',
+      'A turn-based browser game with nine playable fighters. Its roster is drawn in markup with no images at all, and it still transfers 12,547 KB when it fetches its models — 12,289 KB of them two 3D models. When first measured, the deployed site was also eleven days behind its own repository.',
     baseStart:
-      'Measured against the live game on 2026-12-08: five server timings, a real browser pass for weight, interactivity and layout shift, and a header audit. The four missing headers were then traced to a stale deployment and fixed; the study shows both states. The duel itself is out of scope.',
+      'Measured against the live game on 2026-12-10: five server timings, a real browser pass for weight, interactivity and layout shift, and a header audit. The four missing headers were then traced to a stale deployment and fixed; the study shows both states. The duel itself is out of scope.',
     weaknesses: [
-      'Transfers 12,547 KB, of which 12,289 KB is two .glb models: character 8,402 KB, weapon 3,887 KB.',
+      'Transfers 12,547 KB on a run that fetches its models — 12,289 KB of that is two .glb files — and 258 KB on a run that does not.',
       'Nothing warns the visitor: the models are deferred, so browsing is cheap, but one tap on a fighter costs a phone user 12 MB.',
       'The deployed build was eleven days behind the repository, so a finished content policy, HSTS header and sitemap were never live.',
       'Social sign-in is not configured in production: /api/auth/providers returns an empty list.',
     ],
     fixes: [
-      'Layout stability is excellent — CLS 0.0056, effectively nothing moves.',
-      'Well sequenced: the models load after the roster, so a visitor who does not tap a fighter gets a 414 KB visit and a fast page.',
+      'Layout stability is excellent — CLS 0.0035, effectively nothing moves.',
+      'Well sequenced: the models load after the roster, so a visitor who does not tap a fighter gets a 258 KB visit and a fast page.',
       'Redeployed: CSP, HSTS, cache directive and sitemap now all present on the live response.',
     ],
     problems: [
@@ -316,9 +316,9 @@ export const caseStudies: CaseStudy[] = [
     summary:
       'A betting-research site that shows live market prices, four free calculators and a closing-line-value tracker — and publishes how it thinks instead of what to bet. The interesting part turned out to be one response header.',
     baseStart:
-      'Every number in this case study was measured against the live site on 2026-12-08, not recalled from the build. That is the point of the exercise: the same instrument that audits client work should audit my own.',
+      'Every number in this case study was measured against the live site on 2026-12-10, not recalled from the build. That is the point of the exercise: the same instrument that audits client work should audit my own.',
     weaknesses: [
-      'The homepage ships 122,717 bytes of HTML and opts out of caching entirely, so every visit re-renders the page.',
+      'The homepage ships 138,769 bytes of HTML and opts out of caching entirely, so every visit re-renders the page.',
       'A directory URL answers with a 307 before it answers with content — one avoidable hop on a link that gets shared.',
       'Seven of the homepage\'s eight script tags are inline, which is a CSP trade-off rather than a free win.',
     ],
@@ -343,7 +343,7 @@ export const caseStudies: CaseStudy[] = [
     ],
     lessons: [
       'A directory URL that redirects is invisible in a browser — you only see it when you ask the server directly, which is exactly when you are about to put that URL in a sitemap or an email.',
-      'One header, "no-store", was worth more than any amount of tuning elsewhere: it forced every visit to rebuild 122 KB of page.',
+      'One header, "no-store", was worth more than any amount of tuning elsewhere: it forced every visit to rebuild 139 KB of page.',
       'Caching is a decision per page, not per site. The same domain can be instant on a calculator and uncacheable on the front page, and only one of those is deliberate.',
       'A security policy that denies everything by default costs more work per script — and it is the only kind of security claim a stranger can check in one command.',
     ],

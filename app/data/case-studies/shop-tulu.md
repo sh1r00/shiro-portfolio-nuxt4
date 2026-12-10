@@ -2,15 +2,20 @@ Shop Tulu is a storefront: a front page, a product search, and the pages a shop 
 
 **The short version**
 
-- The server answered in **0.147 seconds** — genuinely quick, roughly four times faster than the analysis site.
+- The server answered in **0.139 seconds** — genuinely quick, roughly four times faster than the analysis site.
 - The page still took **1.63 MB** to finish, and **82% of that was images**.
 - One hero image was **6,000 pixels wide** and carried no size attributes.
-- The layout shifted **0.0885** while loading — just under the 0.1 line where shift counts as a failure.
+- The layout shifted **0.0916** while loading — 0.0084 under the 0.1 line where shift counts as a failure.
 - The sitemap listed **ten URLs, and every one of them pointed at `https://localhost:3000`** — the developer's own machine. Fixed on 10 December 2026: ten URLs, all absolute, no localhost.
 - Every subpage — about, help, privacy — returned the **same page title**, and each began with a **308 redirect** to its trailing-slash form.
 - Two security headers are sent twice.
 
-**Re-measured** the same day with a two-run probe: Layout shift re-measured at **0.0901** (published: 0.0885) — the same defect, slightly worse on this pass. Images remain 1,338 KB of 1,627 KB.
+**Re-measured** on 8 December with a two-run probe: layout shift **0.0901** (published: 0.0885) — the same defect, slightly worse on that pass. Images remained 1,338 KB of 1,627 KB.
+
+**Re-measured 2026-12-10.** Layout shift **0.0916** on the worse of two runs — three passes now, three values above
+0.088, so the drift is the direction rather than the noise. Images are **1,339 KB of 1,629 KB (82%)**, first byte
+**0.139 s**, finished loading **706 ms**. Two of the ten images still carry no `width`/`height`, and `headphones.webp`
+is still served at more than 2,400 px wide.
 
 ## What the site does
 
@@ -20,29 +25,30 @@ The site is a Nuxt application deployed to Cloudflare Pages. The server-side wor
 
 ## What I measured
 
-Measured against the live storefront on **2026-12-08**, with a real browser pass rather than a build log.
+Measured against the live storefront on **2026-12-10**, with a real browser pass rather than a build log.
 
 | Check | Result | What it means in plain words |
 |---|---|---|
 | Reply, five attempts | 200 each time | The site was up |
-| Time to first byte | 0.127s – 0.167s, median **0.147s** | The server answers almost immediately |
-| Page source | **4,712 bytes** | A small shell; most of the page is built in the browser |
-| Requests | 38 | Files the browser had to fetch |
-| Total transfer | **1,630 KB** | The real weight of the visit |
-| Of which images | **1,338 KB (82%)** | Four out of every five bytes are pictures |
-| Of which JavaScript | 235 KB | Application code |
+| Time to first byte | 0.110s – 0.155s, median **0.139s** | The server answers almost immediately |
+| Page source | **4,984 bytes** | A small shell; most of the page is built in the browser |
+| Requests | 40 | Files the browser had to fetch |
+| Total transfer | **1,629 KB** | The real weight of the visit |
+| Of which images | **1,339 KB (82%)** | Four out of every five bytes are pictures |
+| Of which JavaScript | 236 KB | Application code |
 | Of which CSS | 54 KB | Styling |
-| Finished loading | 587 ms | When the last resource landed |
-| Layout shift (CLS) | **0.0885** | How much the page moved while loading |
+| Finished loading | 706 ms | When the last resource landed |
+| Layout shift (CLS) | **0.0916** | How much the page moved while loading |
 | Largest contentful paint | not captured | The measurement failed on this build — stated, not estimated |
 | Images missing alt text | **0 of 10** | Every image is described for screen readers |
-| Sitemap | **1 URL** | Search engines are told about the homepage only |
+| Images without dimensions | **2 of 10** | The browser cannot reserve space for these before they arrive |
+| Sitemap | **10 URLs**, all absolute | Fixed on 10 December — it was one localhost URL before |
 
 ## The heaviest thing on the page is a picture nobody sized
 
 The hero image is six thousand pixels wide — a photograph sized for a billboard, delivered to a phone. It is also the only image on the page with no `width` and `height` attributes, while every other image has them.
 
-Those two facts are the same fact. Without dimensions the browser cannot reserve space before the picture arrives, so the page renders, then jumps when the image lands. That jump is the 0.0885 — and it sits 0.0115 from failing outright.
+Those two facts are the same fact. Without dimensions the browser cannot reserve space before the picture arrives, so the page renders, then jumps when the image lands. That jump is the 0.0916 — and it sits 0.0084 from failing outright.
 
 The fix is two attributes and a smaller source file. The site already sizes its product thumbnails correctly; the hero is the exception, which is how these things usually happen.
 
@@ -100,7 +106,7 @@ A sitemap is the difference between "search engines may find these" and "search 
 
 The accessibility baseline is complete: ten images, ten descriptions, none missing.
 
-The security posture is real rather than decorative: a content policy restricting scripts, fonts, forms and frames; HTTPS enforced with a six-month memory; framing denied; cross-origin opener locked to same-origin. And a 0.147-second server response is the kind of number that usually costs money to reach.
+The security posture is real rather than decorative: a content policy restricting scripts, fonts, forms and frames; HTTPS enforced with a six-month memory; framing denied; cross-origin opener locked to same-origin. And a 0.139-second server response is the kind of number that usually costs money to reach.
 
 ## What it cost
 

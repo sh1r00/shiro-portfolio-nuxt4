@@ -2,8 +2,9 @@ Dice Arena is a browser game: pick a fighter from a roster of nine, each with it
 
 **The short version**
 
-- The page transfers **12,547 KB**, and **12,289 KB of it is two 3D models** — a character (8,402 KB)
-  and a weapon (3,887 KB) — on a page whose roster is drawn in markup, with no images at all.
+- The page transfers **12,547 KB** on a run that fetches its models and **258 KB** on one that does not —
+  the difference is two `.glb` files, a character (8,402 KB) and a weapon (3,887 KB), on a page whose
+  roster is drawn in markup with no images at all.
 - JavaScript is only **152 KB**. The old assumption that this page was heavy with code was wrong.
 - It is *fast* despite the weight: interactive in **0.6 seconds**, because the models load in the
   background instead of blocking the first paint.
@@ -19,25 +20,25 @@ The site is a Nuxt application on Cloudflare Workers. The roster is drawn withou
 
 ## What I measured
 
-Measured against the live game on **2026-12-08**. The four header rows marked "absent → present" were re-measured after the fix described below; everything else is the pre-fix state.
+Measured against the live game on **2026-12-10**, with the 2026-12-08 figures kept beside it where they moved. The four header rows marked "absent → present" were measured before the fix described below and re-measured after it; the pre-fix state is recorded rather than deleted.
 
 | Check | Result | What it means in plain words |
 |---|---|---|
 | Reply, five attempts | 200 each time | The site was up |
-| Time to first byte | 0.205s – 0.542s, median **0.423s** | The server's answer time |
-| Page source | 29,317 bytes | The HTML itself |
-| Became interactive | **562 – 934 ms** across two runs | When the page could respond to a tap |
-| Requests | 30 | Files fetched — the count was never the problem |
-| Total transfer | **12,547 KB** | Heavy, and the weight is not where you would guess |
-| Of which 3D models | **12,289 KB (98%)** | `character.glb` 8,402 KB + `weapon.glb` 3,887 KB |
+| Time to first byte | 0.328s – 0.460s, median **0.402s** | The server's answer time (0.423s median on 8 December) |
+| Page source | 51,540 bytes | The HTML itself — nearly twice the 29,317 bytes measured on 8 December |
+| Became interactive | **542 ms** to DOM ready, 609 ms wall clock | When the page could respond to a tap |
+| Requests | 31 | Files fetched — the count was never the problem |
+| Total transfer | **258 – 12,547 KB across two runs** | Heavy only on the run that fetches the models |
+| Of which 3D models | **0 KB or 12,289 KB** | `character.glb` 8,402 KB + `weapon.glb` 3,887 KB, fetched after first paint |
 | Of which JavaScript | 152 KB | Code is not what the user is waiting for |
 | Of which CSS | 95 KB | Styling |
-| Of which images | **0 KB** | The roster is drawn, not photographed — and yet 12 MB arrives |
+| Of which images | **0 KB** | The roster is drawn, not photographed — and yet 12 MB can arrive |
 | Layout shift (CLS) | **0.0035** | Excellent — nothing jumps |
-| Content security policy | absent → **present** | Now denies everything unless explicitly allowed |
-| Forced HTTPS header | absent → **present** | Browsers told to always use HTTPS, for six months |
-| Cache directive | absent → **present** | HTML is `private, max-age=0, must-revalidate` |
-| Sitemap | **404 → 200** | Search engines are told what exists |
+| Content security policy | **present** | Denies everything unless explicitly allowed |
+| Forced HTTPS header | **present** | Browsers told to always use HTTPS, for six months |
+| Cache directive | **present** | HTML is `private, max-age=0, must-revalidate` |
+| Sitemap | **200**, 7 URLs | Search engines are told what exists |
 
 The four "absent" rows were measured before the fix and are kept here rather than quietly removed — a case study that erases its own findings is not a case study.
 
@@ -45,6 +46,14 @@ The four "absent" rows were measured before the fix and are kept here rather tha
 loaded and recorded 414 KB with 86% JavaScript; the second and third passes both found 12,547 KB dominated by
 two `.glb` files. Both numbers are real, one after the other — the earlier one was simply no longer true. The
 old figure is left in the commit history rather than quietly rewritten.
+
+**Re-measured 2026-12-10, and the weight turns out to be nondeterministic.** Two probe runs in the same
+hour disagreed by a factor of forty-eight: one transferred **258 KB**, the other **12,547 KB**. The whole
+difference is the two `.glb` files, which are fetched after first paint only if the page gets far enough to
+ask for them. The probe now reports the lower figure and flags the instability rather than publishing
+whichever run it happened to catch — but 12,547 KB stays in this study, because that is what a visitor who
+stays and plays actually pays. Everything else held on the new pass: 152 KB of JavaScript, 95 KB of CSS,
+layout shift 0.0035, and all four headers still present.
 
 ## Twelve megabytes of 3D models
 
@@ -100,7 +109,7 @@ routeRules: {
 ```
 ## What is genuinely strong
 
-Layout stability is close to ideal: 0.0056 means the page essentially never moves. That is rare, and it is the number users feel most without knowing its name.
+Layout stability is close to ideal: 0.0035 means the page essentially never moves. That is rare, and it is the number users feel most without knowing its name.
 
 What is genuinely well-sequenced is the deferral: the two models are fetched after the roster is up, so a
 visitor who never taps a fighter gets a fast page and a 414 KB visit. That is the right shape for a game —

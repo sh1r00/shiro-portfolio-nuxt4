@@ -9,7 +9,17 @@ kPhone Marketing is an AI campaign generator: describe a business, get keyword r
 - The API took **42.8 seconds** to answer its first request of the session, then 0.63 seconds after that.
 - There is **no content security policy and no forced-HTTPS header** on the response.
 
-**Re-measured** the same day with a two-run probe: Total transfer held at **5,600 KB** across re-runs — the 5,272 KB icon font is still the whole story — while the request count moved between runs (44 on this pass) as cached chunks were reused. The published figure is the heavier run, per [the method](/method).
+**Re-measured** on 8 December with a two-run probe: Total transfer held at **5,600 KB** across re-runs — the
+5,272 KB icon font is still the whole story — while the request count moved between runs (44 on this pass) as
+cached chunks were reused. The published figure is the heavier run, per [the method](/method).
+
+**Re-measured 2026-12-10 — and the sitemap has silently disappeared.** The weight is unchanged (5,600 KB, the
+same font), first byte is **0.142 s**, DOM ready **439 ms**, layout shift still 0.0191. What changed is
+discovery: `/sitemap.xml` and `/robots.txt` both answer **200 with the application's HTML** rather than XML and
+text, and the three child sitemaps named by `/sitemap_index.xml` do the same. The index itself is still valid
+XML, generated on 8 December — nothing points at it any more. This is worse than the 404s recorded elsewhere in
+this portfolio, because a 200 tells a crawler the file was found. The finding in this study that "discovery
+works, one hop away" was true when it was written and is not true now.
 
 ## What the site does
 
@@ -19,27 +29,29 @@ The stack is Nuxt on Cloudflare Pages for the front end, Hapi and MongoDB behind
 
 ## What I measured
 
-Measured against the live site on **2026-12-08**: five server timings, a real browser pass for weight and layout shift, and a first request to the API after it had been idle.
+Measured against the live site on **2026-12-10**: five server timings and a real browser pass for weight and layout shift. The two API rows are from the 8 December pass and are labelled as such — nothing in this table is a number I did not take.
 
 | Check | Result | What it means in plain words |
 |---|---|---|
 | Reply, five attempts | 200 each time | The site was up |
-| Time to first byte | 0.119s – 0.199s, median **0.153s** | The server answers quickly |
+| Time to first byte | 0.131s – 0.332s, median **0.142s** | The server answers quickly |
 | Page source | 30,455 bytes | Content arrives server-rendered, not as an empty shell |
-| Became interactive | **521 ms** | Fast to the point where it responds |
-| Fully loaded | **971 ms** | Under a second after the last resource |
-| Requests | 61 | Files fetched |
-| Total transfer | **5,609 KB** | The real weight of the visit |
+| Became interactive | **439 ms** to DOM ready | Fast to the point where it responds |
+| Fully loaded | **900 ms** | Under a second after the last resource |
+| Requests | 44 | Files fetched (61 on 8 December; cached chunks now get reused) |
+| Total transfer | **5,600 KB** | The real weight of the visit |
 | Of which one icon font | **5,272 KB (94%)** | A single file, for icons |
-| Of which JavaScript | 233 KB | The application |
+| Of which JavaScript | 227 KB | The application |
 | Of which images | **0 KB** | There are no images |
 | Layout shift (CLS) | **0.0191** | Good — almost nothing moves |
-| hreflang | `x-default`, `en`, `es`, `am` | Three languages correctly declared |
-| Sitemap | 307 → index with **27 URLs** (13 en, 7 es, 7 am) | Discovery works, one hop away |
+| hreflang | `x-default`, `en`, `es`, `am` | Three languages declared in the HTML — verified again on 10 December |
+| `/sitemap.xml` | **returns the page HTML**, 200 | The sitemap is gone from its own address |
+| `/robots.txt` | **returns the page HTML**, 200 | Crawlers are given no instructions at all |
+| `/sitemap_index.xml` | XML, **3 child sitemaps** | The index exists — but every child 404s into HTML too |
 | Content security policy | **absent** | Nothing constrains which scripts may run |
 | Forced-HTTPS header | **absent** | No instruction to always use HTTPS |
-| API, first request after idle | **42.8 seconds** | The backend was asleep |
-| API, second request | **0.63 seconds** | Awake |
+| API, first request after idle *(8 Dec)* | **42.8 seconds** | The backend was asleep |
+| API, second request *(8 Dec)* | **0.63 seconds** | Awake |
 
 ## Five megabytes of symbols
 
@@ -73,7 +85,13 @@ Two honest responses: show a warm-up state that sets expectations ("starting the
 
 The front end is properly built. **0.153 s to first byte, 521 ms to interactive**, with content server-rendered in the HTML rather than assembled in the browser.
 
-Internationalisation is real rather than claimed: `x-default`, `en`, `es` and `am` are declared, each language has its own sitemap (13, 7 and 7 URLs), and robots.txt points at the index. That is the complete set, and most sites get one of the three wrong.
+Internationalisation is real rather than claimed: `x-default`, `en`, `es` and `am` are declared in the HTML,
+each language has its own sitemap in the index (13, 7 and 7 URLs — 27 in total), and the markup is
+server-rendered in all three. Hreflang and the generated index are the hard parts, and both are right.
+
+What no longer holds is the delivery: on 10 December the index and its three children were all reachable only
+at their raw paths, while `/sitemap.xml` and `/robots.txt` served the page itself. The work was done; the
+files stopped being served.
 
 Layout is stable — `0.0191` — and there are no images, so there is no alt-text debt to inherit.
 
@@ -88,6 +106,10 @@ The same shape applies to the API. Accepting a cold start is a reasonable cost d
 - **5.2 MB icon font, 94% of page weight.** Fix: subset to the glyphs in use, or move to inline SVG for the handful of symbols on the marketing pages.
 - **42-second cold start on the API.** Fix: a warm-up state in the UI that names what is happening, or an always-on instance if the traffic justifies it.
 - **No content security policy and no forced-HTTPS header.** Fix: the same deny-by-default policy the other projects use — a header, not a refactor.
+- **`/robots.txt` and `/sitemap.xml` return the page HTML with a 200.** The generated files still exist at
+  `/sitemap_index.xml` and `/__sitemap__/{en,es,am}.xml`; the route that used to redirect to them is being
+  swallowed by the single-page fallback. Fix: serve `robots.txt` and the sitemap routes above the fallback, so
+  two files a crawler asks for by name are not answered with a web page and a success code.
 - **`/sitemap.xml` 307s to `/sitemap_index.xml`, and `/login` 308s to `/login/`.** Fix: serve the canonical form directly. Robots already points at the index, so discovery works; the redirects are one wasted hop each, not a defect that hides the site.
 - **No first-party analytics on the marketing pages**, so the conversion rate of this page is unknown rather than bad. That is a measurement gap, not a design one.
 

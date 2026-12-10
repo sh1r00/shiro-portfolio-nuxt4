@@ -2,14 +2,18 @@ Credit Wiz is a personal-loan lead page: enter an amount, see the real cost of b
 
 **The short version**
 
-- Time to first byte was **0.135 seconds** at the median, the second-fastest here.
-- The whole page weighs **299 KB** across 36 requests — a fifth of the storefront, a nineteenth of the marketing tool.
+- Time to first byte was **0.123 seconds** at the median, the second-fastest here.
+- The whole page weighs **281 KB** across 37 requests — a sixth of the storefront, a twentieth of the marketing tool.
 - Layout shift was **0.0047**, effectively zero.
 - There **was no sitemap**: `/sitemap.xml` returned 404 while robots.txt correctly allowed crawling. Fixed on 9 December 2026 — see below for why the obvious fix does not work on this stack.
-- Three headers are duplicated: HTTPS and framing are each sent twice, and the HSTS value repeats itself.
+- Six headers are duplicated, each sent twice by two layers: referrer policy, content-type options, download options, framing, permitted cross-domain policies and XSS protection.
 - Framing is allowed from the same origin (`SAMEORIGIN`) — for a page that collects loan enquiries, `DENY` is the safer answer.
 
-**Re-measured** the same day with a two-run probe: Time to first byte re-measured at a median **0.153204 s** (published: 0.135 s) and the page weight is unchanged at 299 KB.
+**Re-measured** on 8 December with a two-run probe: median TTFB **0.153204 s** (published: 0.135 s), page weight unchanged at 299 KB.
+
+**Re-measured 2026-12-10.** Median TTFB **0.123 s** (0.105–0.155), fully loaded **660 ms**, **281 KB** across
+37 requests, layout shift **0.0047** on both runs. The sitemap added on 9 December is still serving **15 URLs**.
+The duplicated-header set moved: HSTS is no longer doubled, and six other headers now are.
 
 **Fixed on 9 December 2026:** `/sitemap.xml` now returns **200** with **15 URLs**, and robots.txt points at it. The absence recorded in this study is history, not the current state.
 
@@ -21,20 +25,21 @@ The site is server-rendered and shipped to Cloudflare Pages, which is why the nu
 
 ## What I measured
 
-Measured against the live site on **2026-12-08**, three server timings and a real browser pass.
+Measured against the live site on **2026-12-10**: five server timings and a real browser pass.
 
 | Check | Result | What it means in plain words |
 |---|---|---|
-| Reply, three attempts | 200 each time | The site was up |
-| Time to first byte | 0.127s – 0.233s, median **0.135s** | The server answers almost instantly |
-| Fully loaded | **608 ms** | The page is done before most sites have started |
-| Requests | 36 | Files fetched |
-| Total transfer | **299 KB** | Genuinely light |
-| Of which JavaScript | 146 KB | Application code |
+| Reply, five attempts | 200 each time | The site was up |
+| Time to first byte | 0.105s – 0.155s, median **0.123s** | The server answers almost instantly |
+| Fully loaded | **660 ms** | The page is done before most sites have started |
+| Requests | 37 | Files fetched |
+| Total transfer | **281 KB** | Genuinely light |
+| Of which JavaScript | 128 KB | Application code |
+| Of which CSS | 129 KB | Styling |
 | Of which images | 22 KB (one image) | Almost no imagery |
 | Layout shift (CLS) | **0.0047** | Nothing moves |
 | Content security policy | present | Scripts are constrained |
-| Sitemap | **404** | Search engines are told nothing |
+| Sitemap | **200**, 15 URLs | Fixed on 9 December; still serving |
 
 ## The missing map
 
@@ -42,11 +47,11 @@ Everything on this page is right except the part that tells search engines the p
 
 Robots.txt invites crawl. Nothing is blocked. The pages render server-side, so a crawler sees real content. But `/sitemap.xml` returned 404, which meant the only way in was by following links — and a lead-generation page usually has very few internal links, because it is designed to convert rather than browse. It now serves 15 URLs.
 
-That is the cheapest possible fix, and it is worth being blunt about why it matters commercially: this site's entire acquisition model is search. A page that measures 0.135 seconds and cannot be enumerated is a fast car with no road.
+That is the cheapest possible fix, and it is worth being blunt about why it matters commercially: this site's entire acquisition model is search. A page that measures 0.123 seconds and could not be enumerated was a fast car with no road.
 
 ## What is genuinely strong
 
-This is what "done properly" looks like on the performance side. **0.135 s to first byte, 608 ms to load, 299 KB total, CLS 0.0047.** Nothing on the page is waiting on anything else, and nothing moves while it loads.
+This is what "done properly" looks like on the performance side. **0.123 s to first byte, 660 ms to load, 281 KB total, CLS 0.0047.** Nothing on the page is waiting on anything else, and nothing moves while it loads.
 
 The content security policy is real, and the single image carries alt text. For a page whose job is to make a stranger comfortable entering a loan enquiry, those fundamentals matter more than any feature.
 
