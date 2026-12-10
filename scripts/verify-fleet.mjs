@@ -40,14 +40,14 @@ const SITES = [
 ]
 
 // Sites known to serve but not to report. Kept explicit and dated rather than silently skipped.
-const KNOWN_NOT_REPORTING = new Set(['shop-tulu', 'trading-bot'])
+// Empty as of 2026-12-09: every sibling that is deployed now reports. Keep the mechanism — adding a name here is
+// how a deliberate gap stays visible instead of silent.
+const KNOWN_NOT_REPORTING = new Set([])
 
 // Documented product gaps, as opposed to build or deploy breakage. credit-wizard has no sitemap at all — that
 // is the defect its own case study is about, so the guard should keep saying so without turning the pipeline
 // red every push. Removing an entry here is the signal that the gap was closed.
-const KNOWN_GAPS = {
-  'trading-bot': ['sitemap'],
-}
+const KNOWN_GAPS = {}
 
 const BAD_ORIGIN = /(?:https?:)?\/\/(?:localhost|127\.0\.0\.1|0\.0\.0\.0)(?::\d+)?/i
 const withBrowser = process.argv.includes('--browser')
@@ -68,7 +68,12 @@ async function get(url, ms = 30000) {
 const rows = []
 for (const site of SITES) {
   const home = await get(site.url + '/')
-  const map = await get(site.url + '/sitemap.xml')
+  let map = await get(site.url + '/sitemap.xml')
+  // A site may publish a sitemap index instead; following that is normal, not a defect.
+  if (map.status !== 200) {
+    const index = await get(site.url + '/sitemap_index.xml')
+    if (index.status === 200) map = index
+  }
 
   const issues = []
   if (home.status !== 200) issues.push(`home ${home.status}`)
@@ -102,13 +107,14 @@ if (withBrowser) {
     let count = 0
     page.on('request', (r) => { if (r.url().includes('/api/analytics/beacon')) count += 1 })
     try {
+      // 10s, then one retry with 8s. Shorter windows produced false "no beacon" readings on sites that fire
+      // reliably in isolation — a slow first paint on a sleeping Render host, and a heavier page later in a
+      // nine-site sweep. A guard that cries wolf is one you learn to ignore.
       await page.goto(site.url + '/', { waitUntil: 'load', timeout: 60000 })
-      await page.waitForTimeout(6000)
-      // One retry before calling it a failure: a slow first paint on a sleeping host (Render free spins down)
-      // produced a false "no beacon" reading on a site that fires reliably. A flaky guard gets ignored.
+      await page.waitForTimeout(10000)
       if (count === 0) {
         await page.reload({ waitUntil: 'load', timeout: 60000 })
-        await page.waitForTimeout(6000)
+        await page.waitForTimeout(8000)
       }
     } catch {
       // a nav failure is reported through the status column already
