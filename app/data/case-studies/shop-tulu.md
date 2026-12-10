@@ -6,7 +6,7 @@ Shop Tulu is a storefront: a front page, a product search, and the pages a shop 
 - The page still took **1.63 MB** to finish, and **82% of that was images**.
 - One hero image was **6,000 pixels wide** and carried no size attributes.
 - The layout shifted **0.0885** while loading — just under the 0.1 line where shift counts as a failure.
-- The sitemap lists **ten URLs, and every one of them points at `https://localhost:3000`** — the developer's own machine.
+- The sitemap listed **ten URLs, and every one of them pointed at `https://localhost:3000`** — the developer's own machine. Fixed on 10 December 2026: ten URLs, all absolute, no localhost.
 - Every subpage — about, help, privacy — returned the **same page title**, and each began with a **308 redirect** to its trailing-slash form.
 - Two security headers are sent twice.
 
@@ -66,7 +66,7 @@ The image that caused both the weight and the shift needs three changes:
 
 `width` and `height` are what stop the layout shifting; `srcset` is what stops a 6,000-pixel original
 being sent to a phone. Skip the code if you like — the sentence above the block is the fix.
-## The sitemap tells search engines the site is on a laptop
+## The sitemap told search engines the site was on a laptop
 
 Ten pages are declared. Every single entry reads:
 
@@ -76,9 +76,19 @@ https://localhost:3000/contact
 https://localhost:3000/services
 ```
 
-`localhost:3000` is the address of the machine the site was built on. It is not reachable from anywhere else in the world, so all ten declarations are worse than useless: they are a confident instruction to index addresses that do not exist.
+`localhost:3000` is the address of the machine the site was built on. It is not reachable from anywhere else in the world, so all ten declarations were worse than useless: a confident instruction to index addresses that do not exist. **This is now fixed** — the live sitemap returns ten URLs, all `https://shop-tulu.pages.dev`.
 
-This happens when a sitemap module builds absolute URLs from the incoming request, and the request during a static build is not a real one — so the framework substitutes a placeholder origin. The fix is one line: give the site its real base URL in configuration rather than letting it infer one at build time.
+The cause was more specific than "the framework guessed", and worth recording because the generic explanation hides the real trap. This sitemap is a hand-written Nitro route:
+
+```ts
+const BASE_URL = (process.env.APP_BASE_URL || 'https://localhost:3000').replace(/\/+$/, '')
+```
+
+The route is prerendered, so there is no incoming request whose host could be used — the host comes from configuration or not at all. `APP_BASE_URL` *was* set, but only in the local `.env`, where it points at the dev server. The build read it and every URL inherited it.
+
+So the fix is not just "set the base URL": a build that trusts whatever the environment says will happily publish a development origin, because that is exactly what the environment says. The route now treats a machine-local origin as **absent** and falls back to the production origin — the same rule applied to `ogHost`, which carried the identical leak one line of configuration away.
+
+One honest caveat: the live sitemap currently carries the ten static routes. The four Shopify-derived collection and product URLs are skipped because the build has no Storefront credentials, and the route says so in its log rather than inventing entries.
 
 Worse than the omission is what a crawler finds when it does follow a link. Each subpage answers with a **308 redirect** to its trailing-slash form, then serves about 958 characters of text under the title **"Shop Tulu — Your Online Store"** — the same title as the homepage and as every other page.
 
@@ -101,7 +111,7 @@ That is a legitimate trade for an interactive shop. It only becomes a problem wh
 ## What is still wrong
 
 - A 6,000-pixel hero image served without dimensions. Fix: resize, add `width`/`height`, let the layout reserve the space.
-- **A sitemap that advertises `localhost:3000`.** Fix: set the site's base URL explicitly so absolute URLs are built from it, then regenerate — this is the highest-value five-minute fix on the site.
+- ~~**A sitemap that advertises `localhost:3000`.**~~ Fixed 10 December 2026. The lesson kept because it generalises: never let a build publish whatever origin the environment happens to name — treat a machine-local value as absent.
 - The same `<title>` on every route, and a 308 on every subpage. Fix: one title per page, and serve the canonical form directly.
 - `X-Frame-Options` and `Referrer-Policy` are each sent twice, and the HTTPS header carries its value duplicated. Harmless today, but it means two layers both set security headers and neither knows about the other — the kind of duplication that becomes a contradiction later.
 - Largest Contentful Paint could not be captured on this build. Rather than quote a number from a different tool and call it the same thing, this page says so.
@@ -114,4 +124,4 @@ None of this is broken. It is a shop that works, carrying a suitcase it does not
 
 ---
 
-**Related:** Two other projects fail the same two ways described here: [Credit Wiz](/work/credit-wiz) has no sitemap at all, and [YieldGrid](/work/yieldgrid-research) decided its caching per page in the same haphazard spirit — one header, two opposite intentions.
+**Related:** [Credit Wiz](/work/credit-wiz) had the mirror-image failure — no sitemap at all — and is now fixed as well. [YieldGrid](/work/yieldgrid-research) decided its caching per page in the same haphazard spirit: one header, two opposite intentions.

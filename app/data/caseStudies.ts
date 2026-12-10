@@ -76,7 +76,7 @@ export const caseStudies: CaseStudy[] = [
     weaknesses: [
       'The page weighs 1,630 KB, and 1,338 KB of it (82%) is images.',
       'The hero image is 6,000 px wide and carries no width/height attributes, which is where the 0.0885 layout shift comes from.',
-      'The sitemap lists ten URLs and every one points at https://localhost:3000 — an address that exists only on the build machine; every page also shares one title.',
+      'The sitemap listed ten URLs and every one pointed at https://localhost:3000 — an address that exists only on the build machine. Fixed 10 December 2026; every page still shares one title.',
       'Every subpage answers with a 308 redirect to its trailing-slash form before rendering.',
     ],
     fixes: [
@@ -90,7 +90,7 @@ export const caseStudies: CaseStudy[] = [
         fix: 'Resize the 6,000-pixel source, add width and height, and let the browser reserve the space before it arrives.',
       },
       {
-        problem: 'The sitemap declares ten pages at localhost:3000, so every entry points somewhere unreachable — and every page shares one title.',
+        problem: 'The sitemap declared ten pages at localhost:3000, so every entry pointed somewhere unreachable. The sitemap is fixed; every page still shares one title.',
         fix: 'Set the site base URL explicitly so absolute URLs are built from it, regenerate, and give each route its own title.',
       },
       {
@@ -101,7 +101,7 @@ export const caseStudies: CaseStudy[] = [
     lessons: [
       'A fast first byte and a heavy page are not a contradiction — they are two different halves of the visit, and the second one decides whether a shopper stays.',
       'The unsized image was also the heavy one: the same asset caused both the weight and the layout shift, which is why image work pays twice.',
-      'A sitemap built from the request rather than from configuration ships the build machine hostname. Ten confident URLs pointing at localhost are worse than no sitemap: they are wrong in a way that looks finished.',
+      'A build that trusts whatever origin the environment names will publish a development hostname. Ten confident URLs pointing at localhost are worse than no sitemap: they are wrong in a way that looks finished.',
     ],
   },
   {
