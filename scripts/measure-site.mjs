@@ -85,6 +85,12 @@ const sitemapUrls = (sitemapBody.match(/<loc>/g) || []).length
 let browser = null
 let browserSkipped = null
 let browserMetrics = {}
+// The portfolio's collector drops any beacon whose user-agent carries `hermes-verify` — that marker exists
+// because the deploy guard has to load real pages, and otherwise every run would count as a visit. A
+// measurement pass needs the same treatment: on 2026-12-10 a single `npm run measure` wrote 14 probe rows
+// into the live dashboard, which then had to be exported and deleted for the third time in one night.
+// Derived from the real browser rather than hardcoded, so it stays accurate when Chrome moves on.
+let probeUa = null
 
 const medianOf = (xs) => {
   const s = [...xs].filter((x) => typeof x === 'number').sort((a, b) => a - b)
@@ -98,6 +104,7 @@ async function collectPass(browserRef, url, waitMs) {
   const ctx = await browserRef.newContext({
     viewport: { width: 1280, height: 900 },
     reducedMotion: 'reduce',
+    ...(probeUa ? { userAgent: probeUa } : {}),
   })
   const page = await ctx.newPage()
   const t0 = Date.now()
@@ -152,6 +159,16 @@ async function collectPass(browserRef, url, waitMs) {
 try {
   const { chromium } = await import('playwright')
   browser = await chromium.launch({ channel: 'chrome' })
+
+  // Read the browser's own UA once, then append the marker: a realistic UA keeps the sites behaving
+  // normally, and the marker keeps the probe out of the analytics.
+  const uaProbe = await browser.newContext()
+  const realUa = await uaProbe.newPage().then(async (p) => {
+    await p.goto('about:blank')
+    return p.evaluate(() => navigator.userAgent)
+  }).catch(() => 'Mozilla/5.0')
+  await uaProbe.close()
+  probeUa = `${realUa} hermes-verify`
 
   const runs = []
   runs.push(await collectPass(browser, url, 2500))
