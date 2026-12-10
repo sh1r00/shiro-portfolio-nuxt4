@@ -31,6 +31,14 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      # package.json declares the npm that owns this lock. Without pinning, the runner's bundled npm decides —
+      # and npm 11 writes `libc` metadata into the lockfile that npm 10 resolves differently, which broke a
+      # sibling repo's first CI run at Install. Cheap insurance against that class of failure.
+      - name: Pin npm (matches packageManager)
+        run: |
+          PIN=$(node -p "require('./package.json').packageManager.replace('npm@','')")
+          npm i -g npm@"$PIN" --no-audit --no-fund
+          npm -v
       - run: npm ci
       - name: Typecheck
         run: npm run typecheck
@@ -74,6 +82,12 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      # Same pin as the Gates job: the deploy build must resolve with the npm that wrote the lock.
+      - name: Pin npm (matches packageManager)
+        run: |
+          PIN=$(node -p "require('./package.json').packageManager.replace('npm@','')")
+          npm i -g npm@"$PIN" --no-audit --no-fund
+          npm -v
       - run: npm ci
 
       # The project snapshot is what lets /work/<slug> stay prerendered while the database owns the
