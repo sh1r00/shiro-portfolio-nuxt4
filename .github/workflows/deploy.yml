@@ -37,6 +37,18 @@ jobs:
       - name: Unit tests
         run: npm run test:unit
 
+      # Checked from the outside, before anything is built, because three separate sites have shipped a
+      # broken crawl surface and none of them errored: a 404 sitemap, a sitemap full of localhost URLs, and
+      # a static export that answered /robots.txt and /sitemap.xml with the homepage and a 200. Auth-free, so
+      # it can run here rather than behind a credential that expires.
+      #
+      # Deploy parity (`npm run check:parity`) is deliberately NOT here: it needs sibling checkouts, the gh
+      # CLI and a Cloudflare login, none of which exist in this runner. Run it locally after any deploy; it
+      # catches the other silent failure — the deploy that never happened, which is how Dice Arena sat eleven
+      # days behind its own repository.
+      - name: Crawl surface (live estate)
+        run: npm run check:crawl
+
   deploy:
     name: Build and deploy
     needs: verify
