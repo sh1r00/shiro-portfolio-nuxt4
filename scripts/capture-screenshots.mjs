@@ -47,7 +47,22 @@ mkdirSync(OUT, { recursive: true })
 
 // Use the system Edge/Chrome (no Playwright browser download needed).
 const browser = await chromium.launch({ channel: 'msedge' })
-const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 })
+
+// Identify the capture as a probe. The portfolio's collector drops beacons whose user-agent carries
+// `hermes-verify`; without it a capture run counts as a visit on all eight sites. Found the hard way: three
+// runs of this script wrote 8 site reports and 8 path rows into the live dashboard on 2026-12-10, after the
+// measurement probe had already been taught the same lesson.
+const uaProbe = await browser.newPage()
+await uaProbe.goto('about:blank')
+const realUa = await uaProbe.evaluate(() => navigator.userAgent).catch(() => 'Mozilla/5.0')
+await uaProbe.close()
+
+const context = await browser.newContext({
+  userAgent: `${realUa} hermes-verify`,
+  viewport: { width: 1280, height: 800 },
+  deviceScaleFactor: 1,
+})
+const page = await context.newPage()
 
 const failures = []
 for (const p of projects) {

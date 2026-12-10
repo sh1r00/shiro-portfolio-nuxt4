@@ -37,6 +37,9 @@
     "check:crawl": "node scripts/check-crawl-surface.mjs",
     "check:parity": "node scripts/check-deploy-parity.mjs",
     "check:links": "node scripts/check-links.mjs",
+    "db": "node scripts/db.mjs",
+    "probe": "node scripts/probe.mjs",
+    "ship": "node scripts/publish.mjs",
     "verify:fleet": "node scripts/verify-fleet.mjs",
     "verify:fleet:deep": "node scripts/verify-fleet.mjs --browser"
   },
