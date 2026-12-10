@@ -36,7 +36,7 @@ export const caseStudies: CaseStudy[] = [
     ],
     fixes: [
       'Front end is genuinely quick: 0.142s median time to first byte, 439ms to interactive, content server-rendered.',
-      'Internationalisation is complete in the markup: x-default, en, es and am declared, with per-language sitemaps of 13, 7 and 7 URLs — though since 10 December the crawl files are answered by the page fallback.',
+      'Internationalisation is complete and served: x-default, en, es and am declared, and the three locale sitemaps (13, 7 and 7 URLs) all answer as XML. They were briefly served the page fallback on 10 December until the prerender list was fixed.',
       'Layout stability is good — CLS 0.0191 — and with no images there is no alt-text debt.',
     ],
     problems: [
@@ -49,8 +49,8 @@ export const caseStudies: CaseStudy[] = [
         fix: 'A warm-up state that says what is happening, or an always-on instance once traffic justifies it — never a bare spinner.',
       },
       {
-        problem: '/sitemap.xml and /robots.txt both answer 200 with the application HTML, so the generated index and its three locale sitemaps are unreachable.',
-        fix: 'Serve robots.txt and the sitemap routes above the single-page fallback — a 200 that returns a web page is worse than the 404 it replaced.',
+        problem: '/sitemap.xml and /robots.txt answered 200 with the application HTML, so the generated index and its three locale sitemaps were unreachable. Fixed 10 December 2026 by emitting the crawl files; unknown paths now return 404 instead of a false 200.',
+        fix: 'List the crawl files in nitro.prerender.routes — a static export answers anything it did not emit with the homepage and a success code.',
       },
       {
         problem: 'Earlier, the font exceeded the service worker cache limit and the limit was raised.',
