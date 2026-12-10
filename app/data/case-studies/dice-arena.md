@@ -34,7 +34,7 @@ Measured against the live game on **2026-12-10**, with the 2026-12-08 figures ke
 | Of which JavaScript | 152 KB | Code is not what the user is waiting for |
 | Of which CSS | 95 KB | Styling |
 | Of which images | **0 KB** | The roster is drawn, not photographed — and yet 12 MB can arrive |
-| Layout shift (CLS) | **0.0035** | Excellent — nothing jumps |
+| Layout shift (CLS) | **0.0035** | Excellent — nothing jumps; 0.1 is the line browsers call poor |
 | Content security policy | **present** | Denies everything unless explicitly allowed |
 | Forced HTTPS header | **present** | Browsers told to always use HTTPS, for six months |
 | Cache directive | **present** | HTML is `private, max-age=0, must-revalidate` |
@@ -109,7 +109,7 @@ routeRules: {
 ```
 ## What is genuinely strong
 
-Layout stability is close to ideal: 0.0035 means the page essentially never moves. That is rare, and it is the number users feel most without knowing its name.
+Layout stability is close to ideal: 0.0035 against a 0.1 failure line means the page essentially never moves. That is rare, and it is the number users feel most without knowing its name.
 
 What is genuinely well-sequenced is the deferral: the two models are fetched after the roster is up, so a
 visitor who never taps a fighter gets a fast page and a 414 KB visit. That is the right shape for a game —
