@@ -12,7 +12,9 @@ function isMarketingGenUrl(url: string) {
 // The highlighted project. YieldGrid first — it is the only live product with a paid tier and a written
 // methodology — then the marketing generator, then whatever is first. A preference list rather than a `featured`
 // column so promoting a different project is a one-line edit, not a migration.
-const FEATURED_PREFERENCE = ['yieldgridresearch.com', 'marketing-campaign-gen.netlify.app']
+// The second entry was marketing-campaign-gen.netlify.app — a duplicate site deleted on 2026-12-10.
+// Cloudflare is where this estate lives; the preference points at the canonical host.
+const FEATURED_PREFERENCE = ['yieldgridresearch.com', 'marketing-gen.pages.dev']
 const featuredProject = computed(() =>
   live.value.find(p => FEATURED_PREFERENCE.some(u => p.url.includes(u))) || live.value[0],
 )
