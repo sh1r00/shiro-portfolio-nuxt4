@@ -26,15 +26,8 @@ const UA = 'shiro-crawl-gate/1.0'
 const isActions = Boolean(process.env.GITHUB_ACTIONS)
 
 // One source of truth: the URLs the site renders from. A new case study is checked by existing.
-const src = readFileSync(join(ROOT, 'app', 'data', 'caseStudies.ts'), 'utf8')
-const sites = src
-  .split("\n    slug: '")
-  .slice(1)
-  .map((chunk) => ({
-    slug: chunk.slice(0, chunk.indexOf("'")),
-    url: (chunk.match(/url: '([^']+)'/) ?? [])[1],
-  }))
-  .filter((s) => s.url)
+const studies = JSON.parse(readFileSync(join(ROOT, 'app', 'data', 'case-studies.json'), 'utf8'))
+const sites = studies.map(({ slug, url }) => ({ slug, url })).filter((s) => s.url)
 
 const portfolio = process.env.NUXT_PUBLIC_SITE_URL || 'https://shiro-portfolio.rasisg.workers.dev'
 sites.unshift({ slug: 'shiro-portfolio', url: portfolio.replace(/\/$/, '') })

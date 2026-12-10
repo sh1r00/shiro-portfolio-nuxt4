@@ -42,12 +42,40 @@ describe('case studies', () => {
     for (const slug of slugs) expect(slug).toMatch(/^[a-z0-9-]+$/)
   })
 
+  // The data now lives in case-studies.json and is cast to the interface, so TypeScript can no longer catch a
+  // missing field at the seam — this test is the gate that replaced the compiler. It asserts the contract the
+  // project page renders against, not current values.
   it('have the fields the project page renders', () => {
     for (const cs of caseStudies) {
-      expect(cs.title.length).toBeGreaterThan(0)
-      expect(cs.summary.length).toBeGreaterThan(40)
-      expect(cs.url).toMatch(/^https:\/\//)
-      expect(Array.isArray(cs.problems)).toBe(true)
+      for (const field of ['slug', 'title', 'url', 'host', 'stack', 'summary', 'baseStart'] as const) {
+        expect(String(cs[field] ?? '').trim().length, `${cs.slug}: ${field} is empty`).toBeGreaterThan(0)
+      }
+      expect(cs.url, `${cs.slug}: url must be absolute`).toMatch(/^https:\/\//)
+      expect(new URL(cs.url).host, `${cs.slug}: host field disagrees with its url`).toBe(cs.host)
+      expect(cs.summary.length, `${cs.slug}: summary is too short to say anything`).toBeGreaterThan(40)
+    }
+  })
+
+  it('never leaves a rendered section empty', () => {
+    for (const cs of caseStudies) {
+      for (const field of ['weaknesses', 'fixes', 'lessons'] as const) {
+        expect(Array.isArray(cs[field]), `${cs.slug}: ${field} must be an array`).toBe(true)
+        expect(cs[field].length, `${cs.slug}: ${field} is empty`).toBeGreaterThan(0)
+        for (const line of cs[field]) expect(line.trim().length, `${cs.slug}: blank entry in ${field}`).toBeGreaterThan(0)
+      }
+      expect(cs.problems.length, `${cs.slug}: problems is empty`).toBeGreaterThan(0)
+      for (const p of cs.problems) {
+        expect(p.problem.trim().length, `${cs.slug}: a problem has no description`).toBeGreaterThan(0)
+        expect(p.fix.trim().length, `${cs.slug}: problem "${p.problem.slice(0, 30)}…" has no fix`).toBeGreaterThan(0)
+      }
+    }
+  })
+
+  // Every card states when its numbers were taken. An undated measurement is the thing that decays into a
+  // stale claim without anyone noticing.
+  it('dates the measurement line on every card', () => {
+    for (const cs of caseStudies) {
+      expect(cs.baseStart, `${cs.slug}: baseStart carries no date`).toMatch(/\d{4}-\d{2}-\d{2}/)
     }
   })
 })

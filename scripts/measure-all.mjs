@@ -21,15 +21,12 @@ const ROOT = process.cwd()
 const OUT = join(ROOT, '.measure')
 const only = process.argv[2]
 
-// URLs come from the same module the site renders from, so a new case study is measured by existing.
-const src = readFileSync(join(ROOT, 'app', 'data', 'caseStudies.ts'), 'utf8')
-const sites = src
-  .split("\n    slug: '")
-  .slice(1)
-  .map((chunk) => ({
-    slug: chunk.slice(0, chunk.indexOf("'")),
-    url: (chunk.match(/url: '([^']+)'/) ?? [])[1],
-  }))
+// URLs come from the same file the site renders from, so a new case study is measured by existing.
+// (It used to be parsed out of caseStudies.ts with a regex; since the prose moved to JSON there is nothing
+// to parse — the data is already data.)
+const studies = JSON.parse(readFileSync(join(ROOT, 'app', 'data', 'case-studies.json'), 'utf8'))
+const sites = studies
+  .map(({ slug, url }) => ({ slug, url }))
   .filter((s) => s.url && (!only || s.slug === only))
 
 if (!sites.length) {
