@@ -28,7 +28,12 @@ const MIN_BYTES = 20_000
 
 // Legacy file names that the components and the database snapshot still point at. Anything not listed here
 // uses its case-study slug unchanged.
+// Every name the snapshot and the components actually ask for, checked against public/img:
+//   - credit-wiz is published as credit-wizard.png
+//   - money-conversion is published as trading-bot.png
+//   - mehari-global is published as meti-site.png
 const SLUG_ALIAS = {
+  'credit-wiz': 'credit-wizard',
   'money-conversion': 'trading-bot',
   'mehari-global': 'meti-site',
 }
