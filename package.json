@@ -32,6 +32,7 @@
     "prebuild": "npm run content",
     "measure": "node scripts/measure-all.mjs",
     "measure:one": "node scripts/measure-site.mjs",
+    "measure:diff": "node scripts/measure-diff.mjs",
     "render:resume": "node scripts/render-resume.mjs",
     "sweep:origins": "node scripts/sweep-origins.mjs",
     "check:crawl": "node scripts/check-crawl-surface.mjs",
