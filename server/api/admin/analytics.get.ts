@@ -60,6 +60,7 @@ export default defineEventHandler(async (event) => {
     pageviews: number
     visitors: number
     days: number
+    mode: string
   }>(
     event,
     `SELECT site_name,
@@ -67,7 +68,12 @@ export default defineEventHandler(async (event) => {
             MAX(day) AS last_day,
             SUM(pageviews) AS pageviews,
             SUM(visitors) AS visitors,
-            COUNT(*) AS days
+            COUNT(*) AS days,
+            -- how this site's most recent day arrived, so the UI can say what these numbers can and cannot
+            -- know. Correlated on site_key: a global MAX(day) would mislabel every site except the newest one.
+            (SELECT r2.mode FROM analytics_site_reports r2
+              WHERE r2.site_key = analytics_site_reports.site_key
+              ORDER BY r2.day DESC LIMIT 1) AS mode
        FROM analytics_site_reports
       WHERE day >= ?
       GROUP BY site_name, site_key
@@ -146,6 +152,8 @@ export default defineEventHandler(async (event) => {
     pageviews: Number(row.pageviews) || 0,
     visitors: Number(row.visitors) || 0,
     days: Number(row.days) || 0,
+    // 'beacon' rows are counted per pageview in the browser: they can know pageviews and paths, never visitors.
+    mode: row.mode === 'beacon' ? 'beacon' : 'report',
     stale: row.last_day < staleBefore,
     latest: latestBySite.get(row.site_key) ?? null,
   }))

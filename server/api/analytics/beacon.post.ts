@@ -73,11 +73,12 @@ export default defineEventHandler(async (event) => {
   // Two upserts: the day's totals, and the per-path counter.
   await run(
     event,
-    `INSERT INTO analytics_site_reports (site_key, site_name, day, pageviews, visitors, paths, referrers, devices, countries, vitals, received_at)
-     VALUES (?, ?, ?, 1, 0, '[]', '[]', '[]', '[]', '{}', ?)
+    `INSERT INTO analytics_site_reports (site_key, site_name, day, pageviews, visitors, paths, referrers, devices, countries, vitals, received_at, mode)
+     VALUES (?, ?, ?, 1, 0, '[]', '[]', '[]', '[]', '{}', ?, 'beacon')
      ON CONFLICT (site_key, day) DO UPDATE SET
        pageviews = pageviews + 1,
-       received_at = excluded.received_at`,
+       received_at = excluded.received_at,
+       mode = 'beacon'`,
     [host, name, day, now],
   )
 

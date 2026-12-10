@@ -91,6 +91,9 @@ async function initializeDatabase(event: H3Event): Promise<void> {
       countries TEXT NOT NULL DEFAULT '[]',
       vitals TEXT NOT NULL DEFAULT '{}',
       received_at TEXT NOT NULL,
+      -- 'report' = a nightly summary pushed by the site; 'beacon' = counted continuously from the browser.
+      -- They differ in what they can know: a beacon never sees a returning device, so it cannot count visitors.
+      mode TEXT NOT NULL DEFAULT 'report',
       UNIQUE (site_key, day)
     )
   `)
@@ -105,6 +108,13 @@ async function initializeDatabase(event: H3Event): Promise<void> {
     PRIMARY KEY (site_key, day, path)
   )`)
   await exec(event, `CREATE INDEX IF NOT EXISTS idx_site_paths_day ON analytics_site_paths (day)`)
+
+  // Older databases predate the mode column; adding it is safe and idempotent.
+  try {
+    await exec(event, `ALTER TABLE analytics_site_reports ADD COLUMN mode TEXT NOT NULL DEFAULT 'report'`)
+  } catch {
+    // already present
+  }
 
   await exec(event, `CREATE INDEX IF NOT EXISTS idx_site_reports_day ON analytics_site_reports (day)`)
   await exec(event, `CREATE INDEX IF NOT EXISTS idx_site_reports_site ON analytics_site_reports (site_name, day)`)

@@ -5,7 +5,7 @@ const { data, error, refresh, pending } = await useFetch('/api/admin/analytics',
 // Sub-tabs appear only when a sibling site has actually reported. With zero reporters this stays the
 // single page it always was, which is the whole point of deriving the list from data rather than config.
 const activeTab = ref('self')
-const sites = computed(() => (data.value as { sites?: Array<{ name: string, key: string, lastDay: string, pageviews: number, visitors: number, days: number, stale: boolean }> })?.sites ?? [])
+const sites = computed(() => (data.value as { sites?: Array<{ name: string, key: string, lastDay: string, pageviews: number, visitors: number, days: number, stale: boolean, mode: string }> })?.sites ?? [])
 const activeSite = computed(() => sites.value.find((s) => s.key === activeTab.value))
 
 type SiteDetail = { day: string, paths: Array<{ label: string, count: number }>, referrers: Array<{ label: string, count: number }>, devices: Array<{ label: string, count: number }>, countries: Array<{ label: string, count: number }>, vitals: Record<string, number> }
@@ -26,8 +26,9 @@ const pct = (n: number, total: number) => (total > 0 ? `${Math.round((n / total)
   <div class="space-y-6">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <p class="text-sm text-[var(--md-sys-color-on-surface-variant)]">
-        Last 7 and 30 days. Anonymous rows use a hash that changes daily; consented rows use the
-        first-party visit id.
+        Last 7 and 30 days. Sibling sites report two ways: a <strong>nightly summary</strong> they push, or
+        <strong>beacons</strong> counted live from the browser. A beacon sends no identifier, so it can know
+        pageviews and paths but never visitors.
       </p>
       <button
         type="button"
@@ -71,11 +72,19 @@ const pct = (n: number, total: number) => (total > 0 ? `${Math.round((n / total)
 
     <div v-if="activeSite" class="space-y-4">
       <p class="text-sm text-[var(--md-sys-color-on-surface-variant)]">
-        Reported by <code>{{ activeSite.key }}</code> — last daily summary
-        <strong>{{ activeSite.lastDay }}</strong>, {{ activeSite.days }} day(s) received in the last 30.
+        <template v-if="activeSite.mode === 'beacon'">
+          Counted live by <code>{{ activeSite.key }}</code> — last day with traffic
+          <strong>{{ activeSite.lastDay }}</strong>, {{ activeSite.days }} day(s) in the last 30. No cookies and
+          no identifiers, so visitors cannot be measured; pageviews and top paths are exact.
+        </template>
+        <template v-else>
+          Reported by <code>{{ activeSite.key }}</code> — last daily summary
+          <strong>{{ activeSite.lastDay }}</strong>, {{ activeSite.days }} day(s) received in the last 30.
+        </template>
       </p>
       <p v-if="activeSite.stale" class="rounded-2xl bg-[var(--md-sys-color-error-container)] p-3 text-sm">
-        This report is stale. The numbers below are the last summary it sent, not today's.
+        Nothing has arrived from this site for more than seven days. The numbers below are the last day it
+        recorded, not today's.
       </p>
       <div class="grid gap-3 sm:grid-cols-2">
         <div class="rounded-2xl border border-[var(--md-sys-color-outline-variant)] p-4">
@@ -84,7 +93,15 @@ const pct = (n: number, total: number) => (total > 0 ? `${Math.round((n / total)
         </div>
         <div class="rounded-2xl border border-[var(--md-sys-color-outline-variant)] p-4">
           <p class="text-xs uppercase tracking-wide text-[var(--md-sys-color-on-surface-variant)]">Visitors, 30 days</p>
-          <p class="mt-1 text-2xl font-bold">{{ fmt(activeSite.visitors) }}</p>
+          <template v-if="activeSite.mode === 'beacon'">
+            <p class="mt-1 text-2xl font-bold" title="A beacon carries no identifier, so visits cannot be counted">
+              —
+            </p>
+            <p class="mt-1 text-xs text-[var(--md-sys-color-on-surface-variant)]">
+              not measurable without identifiers
+            </p>
+          </template>
+          <p v-else class="mt-1 text-2xl font-bold">{{ fmt(activeSite.visitors) }}</p>
         </div>
       </div>
       <div v-if="activeSite.latest" class="grid gap-4 sm:grid-cols-2">
@@ -100,7 +117,12 @@ const pct = (n: number, total: number) => (total > 0 ? `${Math.round((n / total)
         </div>
       </div>
       <p v-else class="text-xs text-[var(--md-sys-color-on-surface-variant)]">
-        No detailed breakdown in the last report — the sender reported totals only.
+        <template v-if="activeSite.mode === 'beacon'">
+          No paths recorded yet — the beacon writes a path on each pageview, so this fills in as traffic arrives.
+        </template>
+        <template v-else>
+          No detailed breakdown in the last report — the sender reported totals only.
+        </template>
       </p>
     </div>
 
