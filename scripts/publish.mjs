@@ -89,8 +89,19 @@ async function main() {
   if (!paths.length) return fail('--paths is required (explicit paths; there is no "add everything" mode)')
   const bad = paths.filter((p) => p === '.' || p === ':' || p.includes('*') || p === '-A')
   if (bad.length) return fail(`refusing glob/all paths: ${bad.join(', ')} — name the files`)
-  const missing = paths.filter((p) => !existsSync(resolve(p)))
-  if (missing.length) return fail(`these paths do not exist: ${missing.join(', ')}`)
+  // A deleted file is a legitimate thing to publish: `git add` records the removal. So a path is only wrong
+  // when it is neither on disk nor in the index — which is what the first version got wrong, refusing to
+  // publish the very commit that retired four scripts.
+  const tracked = (p) => {
+    try {
+      run('git', ['ls-files', '--error-unmatch', '--', p])
+      return true
+    } catch {
+      return false
+    }
+  }
+  const missing = paths.filter((p) => !existsSync(resolve(p)) && !tracked(p))
+  if (missing.length) return fail(`these paths are neither on disk nor tracked: ${missing.join(', ')}`)
 
   let message = ''
   if (messageFile === '-') message = readFileSync(0, 'utf8').trim()
