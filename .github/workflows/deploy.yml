@@ -49,6 +49,13 @@ jobs:
       - name: Crawl surface (live estate)
         run: npm run check:crawl
 
+      # Twelve demo links on the portfolio pointed at retired Netlify hostnames and every one 404'd: the
+      # sitemap pages were fine, the dead links lived in data. This checks both populations — markup on the
+      # live pages, and every project URL in the snapshot — so a dead demo link fails here instead of on a
+      # visitor's click.
+      - name: Links (live site + snapshot)
+        run: npm run check:links
+
   deploy:
     name: Build and deploy
     needs: verify

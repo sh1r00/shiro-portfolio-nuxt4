@@ -36,6 +36,7 @@
     "sweep:origins": "node scripts/sweep-origins.mjs",
     "check:crawl": "node scripts/check-crawl-surface.mjs",
     "check:parity": "node scripts/check-deploy-parity.mjs",
+    "check:links": "node scripts/check-links.mjs",
     "verify:fleet": "node scripts/verify-fleet.mjs",
     "verify:fleet:deep": "node scripts/verify-fleet.mjs --browser"
   },

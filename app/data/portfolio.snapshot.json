@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T14:26:49.116Z",
+  "generatedAt": "2026-12-10T17:59:37.973Z",
   "source": "turso",
   "items": [
     {
@@ -69,7 +69,7 @@
     {
       "id": 12,
       "title": "Savora Restaurant",
-      "url": "https://restaurant-editable.netlify.app",
+      "url": "https://restaurant-editable.pages.dev/en/",
       "thumbnail": "/img/restaurant-editable.png",
       "kind": "template",
       "sortOrder": 7
@@ -85,7 +85,7 @@
     {
       "id": 13,
       "title": "Terra & Flame",
-      "url": "https://restaurant-horizontal.netlify.app",
+      "url": "https://restaurant-horizontal.pages.dev/en/",
       "thumbnail": "/img/restaurant-horizontal.png",
       "kind": "template",
       "sortOrder": 8
@@ -93,7 +93,7 @@
     {
       "id": 14,
       "title": "Restaurant Vertical",
-      "url": "https://restaurant-vertical.netlify.app",
+      "url": "https://restaurant-vertical.pages.dev/",
       "thumbnail": "/img/restaurant-vertical.png",
       "kind": "template",
       "sortOrder": 9
@@ -101,7 +101,7 @@
     {
       "id": 15,
       "title": "SH1R00 Construction",
-      "url": "https://construct-site-sh1r00-239.netlify.app",
+      "url": "https://construction-site.pages.dev/",
       "thumbnail": "/img/construction-site.png",
       "kind": "template",
       "sortOrder": 10
@@ -109,7 +109,7 @@
     {
       "id": 16,
       "title": "Realty Creditors",
-      "url": "https://realty-creditors.netlify.app",
+      "url": "https://realty-creditors.pages.dev/en/",
       "thumbnail": "/img/realty-creditors.png",
       "kind": "template",
       "sortOrder": 11
@@ -117,7 +117,7 @@
     {
       "id": 17,
       "title": "Sh1r00 Digital",
-      "url": "https://landing-page-sh1r00-946.netlify.app",
+      "url": "https://editable-landing-page.pages.dev/en/",
       "thumbnail": "/img/editable-landing-page.png",
       "kind": "template",
       "sortOrder": 12
@@ -125,7 +125,7 @@
     {
       "id": 18,
       "title": "Affiliate Page",
-      "url": "https://affiliate-page-sh1r00-691.netlify.app",
+      "url": "https://affiliate-page.pages.dev/",
       "thumbnail": "/img/affiliate-page.png",
       "kind": "template",
       "sortOrder": 13
@@ -133,7 +133,7 @@
     {
       "id": 19,
       "title": "Medical Site",
-      "url": "https://medical-site-sh1r00-972.netlify.app",
+      "url": "https://medical-site-a0h.pages.dev/en/",
       "thumbnail": "/img/medical-site.png",
       "kind": "template",
       "sortOrder": 14
@@ -141,7 +141,7 @@
     {
       "id": 20,
       "title": "Photography Site",
-      "url": "https://photo-site-sh1r00-427.netlify.app",
+      "url": "https://photography-site.pages.dev/",
       "thumbnail": "/img/photography-site.png",
       "kind": "template",
       "sortOrder": 15
@@ -149,7 +149,7 @@
     {
       "id": 21,
       "title": "DevBlog",
-      "url": "https://your-blog-sh1r00-623.netlify.app",
+      "url": "https://your-blog.pages.dev/en/",
       "thumbnail": "/img/your-blog.png",
       "kind": "template",
       "sortOrder": 16
@@ -157,7 +157,7 @@
     {
       "id": 22,
       "title": "Bael Template",
-      "url": "https://bael-template-sh1r00-814.netlify.app",
+      "url": "https://bael-template.pages.dev/en/",
       "thumbnail": "/img/bael-template.png",
       "kind": "template",
       "sortOrder": 17
@@ -165,7 +165,7 @@
     {
       "id": 23,
       "title": "Urban Ride Bikes",
-      "url": "https://bike-store-sh1r00-817.netlify.app",
+      "url": "https://bike-store.pages.dev/",
       "thumbnail": "/img/bike-store.png",
       "kind": "template",
       "sortOrder": 18
