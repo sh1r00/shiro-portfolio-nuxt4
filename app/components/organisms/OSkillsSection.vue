@@ -72,6 +72,7 @@ const skills = [
 
 .skill-card:hover {
   transform: translateY(-4px);
+  border-color: var(--md-sys-color-outline-variant);
   border-color: color-mix(in srgb, var(--md-sys-color-primary) 45%, var(--md-sys-color-outline-variant));
   background: var(--md-sys-color-surface-container);
 }

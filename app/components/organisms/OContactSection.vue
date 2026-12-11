@@ -80,6 +80,7 @@ async function handleSubmit() {
   border: 1px solid var(--md-sys-color-outline-variant);
   border-radius: 1.25rem;
   background: var(--md-sys-color-surface);
+  box-shadow: 0 1.5rem 4rem -3rem rgb(0 0 0 / 35%);
   box-shadow: 0 1.5rem 4rem -3rem color-mix(in srgb, var(--md-sys-color-on-surface) 35%, transparent);
 }
 

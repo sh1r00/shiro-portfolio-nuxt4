@@ -26,33 +26,61 @@ const siteUrl = useRuntimeConfig().public.siteUrl
 const shareUrl = computed(() => (props.workId ? `${siteUrl}${projectPath({ id: props.workId, title: props.title })}` : ''))
 const anchorId = computed(() => (props.workId ? `work-${props.workId}` : undefined))
 
+const shareOpen = ref(false)
+const shareField = ref<HTMLInputElement | null>(null)
+const canNativeShare = () =>
+  typeof navigator !== 'undefined' &&
+  typeof navigator.share === 'function' &&
+  window.matchMedia('(pointer: coarse)').matches
+
+/** Clipboard only exists in a secure context; on http:// it is undefined and the old code threw. */
+async function copyLink(): Promise<boolean> {
+  try {
+    if (!window.isSecureContext || !navigator.clipboard) return false
+    await navigator.clipboard.writeText(shareUrl.value)
+    return true
+  } catch {
+    return false
+  }
+}
+
 async function share() {
   if (!shareUrl.value) return
-  const payload = { title: props.title, text: `${props.title} — shiro`, url: shareUrl.value }
 
-  // The share sheet belongs on touch devices. On desktop `navigator.share` exists in some builds but
-  // never settles (nothing to show), which silently swallows the click — a copyable link is what a
-  // desktop visitor actually wants.
-  const wantsSheet = typeof window !== 'undefined'
-    && typeof navigator !== 'undefined'
-    && typeof navigator.share === 'function'
-    && window.matchMedia('(pointer: coarse)').matches
-
-  if (wantsSheet) {
+  // 1. A phone with a share sheet gets the share sheet — that is where the destinations live.
+  if (canNativeShare()) {
     try {
-      await navigator.share(payload)
+      await navigator.share({ title: props.title, text: `${props.title} — shiro`, url: shareUrl.value })
       return
     } catch {
-      // dismissed or refused — fall through to copying
+      // dismissed, or the platform refused — fall through rather than fail silently
     }
   }
 
-  try {
-    await navigator.clipboard.writeText(shareUrl.value)
+  // 2. Desktop (and any secure context) gets the clipboard.
+  if (await copyLink()) {
     toast.success(t('works.link_copied'))
-  } catch {
-    toast.error(t('works.share_failed'))
+    return
   }
+
+  // 3. Everything else gets the URL in a field they can copy by hand. A share button that does nothing
+  //    visible is worse than one that shows you the link.
+  shareOpen.value = true
+  await nextTick()
+  shareField.value?.select()
+}
+
+async function copyFromPanel() {
+  if (await copyLink()) {
+    toast.success(t('works.link_copied'))
+    shareOpen.value = false
+  } else {
+    shareField.value?.select() // leave it selected so a long-press / Ctrl+C works
+  }
+}
+
+function onShareKey(event: KeyboardEvent) {
+  if (event.key === 'Escape') shareOpen.value = false
 }
 </script>
 
@@ -70,7 +98,13 @@ async function share() {
     >
       <div class="project-card-inner">
         <div class="project-card-image">
-          <AImage v-if="thumbnail" :src="thumbnail" :alt="title" />
+          <AImage
+            v-if="thumbnail"
+            :src="thumbnail"
+            :alt="title"
+            :priority="featured"
+            :sizes="featured ? '(max-width: 640px) 100vw, (max-width: 1024px) 92vw, 760px' : '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 380px'"
+          />
           <div v-else-if="featuredSite" class="project-card-featured-art" aria-hidden="true">
             <span class="project-card-art-label">MARKETING-GEN</span>
             <span class="project-card-art-orbit project-card-art-orbit-one" />
@@ -115,6 +149,38 @@ async function share() {
       <AIcon name="share" size="sm" />
       <span class="project-card-share-label">{{ $t('works.share') }}</span>
     </button>
+
+    <!-- The fallback that makes the control honest: when there is no share sheet and no clipboard (http://,
+         a locked-down browser, an older phone), the link appears instead of the button doing nothing. -->
+    <div
+      v-if="shareOpen"
+      class="project-card-share-panel"
+      role="dialog"
+      :aria-label="$t('works.share')"
+      @keydown="onShareKey"
+    >
+      <label class="project-card-share-panel-label" :for="`share-url-${workId}`">{{ $t('works.share') }}</label>
+      <input
+        :id="`share-url-${workId}`"
+        ref="shareField"
+        class="project-card-share-panel-input"
+        :value="shareUrl"
+        readonly
+        @focus="($event.target as HTMLInputElement).select()"
+      />
+      <div class="project-card-share-panel-actions">
+        <button type="button" class="project-card-share-panel-btn" @click="copyFromPanel">
+          {{ $t('works.copy_link') }}
+        </button>
+        <button
+          type="button"
+          class="project-card-share-panel-btn project-card-share-panel-btn--ghost"
+          @click="shareOpen = false"
+        >
+          {{ $t('works.close') }}
+        </button>
+      </div>
+    </div>
   </article>
 </template>
 
@@ -132,6 +198,7 @@ async function share() {
 /* arrival ring: the card someone shared is obvious for a moment, then it fades back */
 .project-card.is-target .project-card-inner {
   border-color: var(--md-sys-color-primary);
+  box-shadow: 0 0 0 4px rgb(0 0 0 / 32%);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--md-sys-color-primary) 32%, transparent);
 }
 
@@ -168,6 +235,78 @@ async function share() {
   outline-offset: 2px;
 }
 
+/* Share fallback panel. Mobile-first: it spans the card on a phone (thumb reach, no hover), and becomes a
+   compact card from 640px up. Every control is ≥44px, and the URL field is readonly + auto-selected so a
+   long-press copy works on a device that never gave us a clipboard. */
+.project-card-share-panel {
+  position: absolute;
+  top: 3.4rem;
+  left: 0.5rem;
+  right: 0.5rem;
+  z-index: 5;
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid var(--md-sys-color-outline);
+  border-radius: 1rem;
+  background: var(--md-sys-color-surface-container-high);
+  box-shadow: 0 18px 40px -20px rgb(0 0 0 / 45%);
+}
+
+@media (min-width: 640px) {
+  .project-card-share-panel {
+    left: 0.85rem;
+    right: auto;
+    width: min(22rem, 90%);
+  }
+}
+
+.project-card-share-panel-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.project-card-share-panel-input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 0.6rem;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 0.6rem;
+  background: var(--md-sys-color-surface);
+  color: inherit;
+  font-size: 0.85rem;
+}
+
+.project-card-share-panel-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.project-card-share-panel-btn {
+  min-height: 2.75rem;
+  border: 1px solid var(--md-sys-color-primary);
+  border-radius: 999px;
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.project-card-share-panel-btn--ghost {
+  background: transparent;
+  color: var(--md-sys-color-primary);
+}
+
+.project-card-share-panel-btn:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
 .project-card-share-label {
   display: none;
 }
@@ -189,7 +328,9 @@ async function share() {
 
 .project-card:hover .project-card-inner {
   transform: translateY(-5px);
+  border-color: var(--md-sys-color-outline-variant);
   border-color: color-mix(in srgb, var(--md-sys-color-primary) 52%, var(--md-sys-color-outline-variant));
+  box-shadow: 0 1.5rem 3rem -2rem rgb(0 0 0 / 35%);
   box-shadow: 0 1.5rem 3rem -2rem color-mix(in srgb, var(--md-sys-color-on-surface) 35%, transparent);
 }
 
@@ -406,7 +547,9 @@ async function share() {
   grid-column: 1 / -1;
   position: relative;
   overflow: hidden;
+  border: 1px solid rgb(0 0 0 / 38%);
   border: 1px solid color-mix(in srgb, var(--md-sys-color-primary) 38%, transparent);
+  box-shadow: 0 22px 70px -28px rgb(0 0 0 / 55%);
   box-shadow: 0 22px 70px -28px color-mix(in srgb, var(--md-sys-color-primary) 55%, transparent);
 }
 

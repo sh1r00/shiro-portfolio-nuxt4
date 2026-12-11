@@ -79,6 +79,7 @@ import { caseStudies } from '~/data/caseStudies'
 .case-study-card:hover {
   border-color: var(--md-sys-color-primary);
   transform: translateY(-3px);
+  box-shadow: 0 1.5rem 3rem -2rem rgb(0 0 0 / 35%);
   box-shadow: 0 1.5rem 3rem -2rem color-mix(in srgb, var(--md-sys-color-on-surface) 35%, transparent);
 }
 

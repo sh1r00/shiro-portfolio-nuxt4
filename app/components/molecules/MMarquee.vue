@@ -33,6 +33,7 @@ const items = [
   padding: 1.1rem 0;
   border-top: 1px solid var(--md-sys-color-outline-variant);
   border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  background: rgb(0 0 0 / 70%);
   background: color-mix(in srgb, var(--md-sys-color-surface-container-low) 70%, transparent);
   user-select: none;
 }

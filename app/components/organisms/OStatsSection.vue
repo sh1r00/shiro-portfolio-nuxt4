@@ -38,6 +38,7 @@ const stats = computed(() => [
   border: 1px solid var(--md-sys-color-outline-variant);
   border-radius: 1.1rem;
   background: var(--md-sys-color-surface-container-low);
+  box-shadow: 0 1.5rem 3rem -2.5rem rgb(0 0 0 / 38%);
   box-shadow: 0 1.5rem 3rem -2.5rem color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
 }
 

@@ -94,7 +94,6 @@ onBeforeUnmount(() => { if (highlightTimer) clearTimeout(highlightTimer) })
             />
           </template>
         </MExpandableGrid>
-        <MProjectSpotlight />
       </div>
 
       <div v-if="upcoming.length" class="mb-16">
@@ -212,6 +211,7 @@ onBeforeUnmount(() => { if (highlightTimer) clearTimeout(highlightTimer) })
   aspect-ratio: 1;
   border-radius: 50%;
   background: #248b56;
+  box-shadow: 0 0 0 4px rgb(0 0 0 / 15%);
   box-shadow: 0 0 0 4px color-mix(in srgb, #248b56 15%, transparent);
 }
 
@@ -220,6 +220,7 @@ onBeforeUnmount(() => { if (highlightTimer) clearTimeout(highlightTimer) })
   aspect-ratio: 1;
   border-radius: 50%;
   background: #d99a2b;
+  box-shadow: 0 0 0 4px rgb(0 0 0 / 15%);
   box-shadow: 0 0 0 4px color-mix(in srgb, #d99a2b 15%, transparent);
 }
 

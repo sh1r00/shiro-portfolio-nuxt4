@@ -78,6 +78,7 @@ const aboutStats = computed(() => [
   background:
     radial-gradient(ellipse at 100% 0, color-mix(in srgb, var(--md-sys-color-primary-container) 55%, transparent), transparent 25rem),
     var(--md-sys-color-surface);
+  box-shadow: 0 1.5rem 4rem -3rem rgb(0 0 0 / 35%);
   box-shadow: 0 1.5rem 4rem -3rem color-mix(in srgb, var(--md-sys-color-on-surface) 35%, transparent);
 }
 
@@ -93,6 +94,7 @@ const aboutStats = computed(() => [
   aspect-ratio: 1;
   flex: 0 0 auto;
   place-items: center;
+  border: 1px solid rgb(0 0 0 / 40%);
   border: 1px solid color-mix(in srgb, var(--md-sys-color-primary) 40%, transparent);
   border-radius: 1.4rem;
   background: linear-gradient(145deg, var(--md-sys-color-primary), var(--md-sys-color-tertiary));

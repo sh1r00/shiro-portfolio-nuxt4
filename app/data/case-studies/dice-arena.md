@@ -107,6 +107,19 @@ routeRules: {
   '/**': { headers: { 'cache-control': 'private, max-age=0, must-revalidate' } },
 }
 ```
+## How it is deployed today
+
+The shape is worth stating because it decides what breaks first. Nitro generates the Wrangler config, so
+the Worker, its bindings and its routes are all derived from the app rather than hand-maintained; runtime
+traffic reaches Postgres through Hyperdrive, and migrations use the direct, unpooled URL instead, because a
+pooler in front of a schema change is a place to lose a transaction boundary.
+
+Auth is Better Auth on Drizzle. Its `rate_limit.id` column had a schema mismatch that would have failed the
+first login attempt rather than the deploy, so it was fixed before the first deploy rather than after the
+first complaint. App routes and a separate Neon Function were smoke-tested; the private assets bucket is
+provisioned separately and is deliberately not an app runtime dependency, so a missing bucket cannot take
+the site down.
+
 ## What is genuinely strong
 
 Layout stability is close to ideal: 0.0035 against a 0.1 failure line means the page essentially never moves. That is rare, and it is the number users feel most without knowing its name.

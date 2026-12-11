@@ -118,6 +118,7 @@ function closeMobile() {
 
 <style scoped>
 .site-header {
+  box-shadow: 0 0.6rem 2rem -1.6rem rgb(0 0 0 / 40%);
   box-shadow: 0 0.6rem 2rem -1.6rem color-mix(in srgb, var(--md-sys-color-on-surface) 40%, transparent);
 }
 
@@ -127,6 +128,7 @@ function closeMobile() {
 }
 
 .nav-link-contact:hover {
+  background: black;
   background: color-mix(in srgb, var(--md-sys-color-primary) 88%, black);
   color: var(--md-sys-color-on-primary);
 }

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import variants from '~/data/image-variants.json'
+
 const { t } = useI18n()
 const taglineWords = computed(() => t('hero.tagline').split(' '))
 
@@ -7,6 +9,17 @@ const featuredVisuals = [
   { src: '/img/credit-wizard.png', alt: 'Credit Wiz', class: 'hero-visual-secondary' },
   { src: '/img/realty-creditors.png', alt: 'Realty Creditors', class: 'hero-visual-tertiary' },
 ]
+
+// The hero art is the LCP on a phone, so it is the one place a *smaller* file matters most: the collage is
+// full-width on mobile and roughly half-width on desktop. (Same shape as AImage; this section predates it
+// and renders bare <img> with parallax classes.)
+const webpSet = (src: string) =>
+  ((variants as Record<string, { w: number; src: string }[]>)[src] ?? [])
+    .map((v) => `${v.src} ${v.w}w`)
+    .join(', ')
+
+const HERO_SIZES_PRIMARY = '(max-width: 768px) 92vw, 44vw'
+const HERO_SIZES_REST = '(max-width: 768px) 46vw, 22vw'
 </script>
 
 <template>
@@ -23,7 +36,15 @@ const featuredVisuals = [
           {{ t('hero.greeting') }} 👋
         </p>
         <h1 class="hero-title">
-          <span v-for="(word, i) in taglineWords" :key="i" class="hero-word" :style="{ animationDelay: `${i * 60}ms` }">{{ word }}</span>
+          <!--
+            The words are separate inline-block spans so they can animate in one at a time. They used to be the
+            ONLY content, with the gap supplied by `margin-right` — which meant the heading's text content was
+            "wherestylemeetsfunction": one nonsense token to a crawler and to a screen reader. The space now
+            exists in the DOM as well as in the layout, so the accessible name is the sentence a reader sees.
+          -->
+          <template v-for="(word, i) in taglineWords" :key="i">
+            <span class="hero-word" :style="{ animationDelay: `${i * 60}ms` }">{{ word }}</span>{{ ' ' }}
+          </template>
         </h1>
         <p class="hero-subtitle">{{ t('hero.subtitle') }}</p>
         <div class="hero-actions">
@@ -49,7 +70,19 @@ const featuredVisuals = [
               :key="visual.src"
               :class="['hero-visual', visual.class]"
             >
-              <img :src="visual.src" :alt="visual.alt" :fetchpriority="visual.class === 'hero-visual-primary' ? 'high' : 'auto'" />
+              <picture>
+                <source type="image/webp" :srcset="webpSet(visual.src)" :sizes="visual.class === 'hero-visual-primary' ? HERO_SIZES_PRIMARY : HERO_SIZES_REST" />
+                <img
+                  :src="visual.src"
+                  :alt="visual.alt"
+                  :sizes="visual.class === 'hero-visual-primary' ? HERO_SIZES_PRIMARY : HERO_SIZES_REST"
+                  :fetchpriority="visual.class === 'hero-visual-primary' ? 'high' : 'auto'"
+                  :loading="visual.class === 'hero-visual-primary' ? 'eager' : 'lazy'"
+                  decoding="async"
+                  width="1280"
+                  height="800"
+                />
+              </picture>
               <figcaption>{{ visual.alt }}</figcaption>
             </figure>
           </div>
@@ -151,6 +184,7 @@ const featuredVisuals = [
   flex: 0 0 auto;
   border-radius: 999px;
   background: var(--md-sys-color-tertiary);
+  box-shadow: 0 0 0 5px rgb(0 0 0 / 15%);
   box-shadow: 0 0 0 5px color-mix(in srgb, var(--md-sys-color-tertiary) 15%, transparent);
 }
 
@@ -206,6 +240,7 @@ const featuredVisuals = [
   padding: 0.4rem 0.75rem;
   border: 1px solid var(--md-sys-color-outline-variant);
   border-radius: 999px;
+  background: rgb(0 0 0 / 65%);
   background: color-mix(in srgb, var(--md-sys-color-surface) 65%, transparent);
   color: var(--md-sys-color-on-surface-variant);
   font-size: 0.75rem;
@@ -222,9 +257,12 @@ const featuredVisuals = [
   position: relative;
   z-index: 1;
   padding: clamp(1rem, 2.5vw, 1.75rem);
+  border: 1px solid rgb(0 0 0 / 75%);
   border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 75%, transparent);
   border-radius: 1.75rem;
+  background: rgb(0 0 0 / 88%);
   background: color-mix(in srgb, var(--md-sys-color-surface-container-low) 88%, transparent);
+  box-shadow: 0 2rem 5rem -2.5rem rgb(0 0 0 / 35%);
   box-shadow: 0 2rem 5rem -2.5rem color-mix(in srgb, var(--md-sys-color-on-surface) 35%, transparent);
   backdrop-filter: blur(14px);
 }
@@ -326,6 +364,7 @@ const featuredVisuals = [
   z-index: 0;
   width: 5rem;
   aspect-ratio: 1;
+  border: 1px solid rgb(0 0 0 / 38%);
   border: 1px solid color-mix(in srgb, var(--md-sys-color-primary) 38%, transparent);
   border-radius: 50%;
 }
@@ -421,7 +460,9 @@ const featuredVisuals = [
 
 .hero-word {
   display: inline-block;
-  margin-right: 0.28em;
+  /* The gap is the real space that now sits between the words in the DOM (see the template note); a margin on
+     top of it would double the gap and change the line count. */
+  margin-right: 0;
   animation: word-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), filter 220ms ease;
 }

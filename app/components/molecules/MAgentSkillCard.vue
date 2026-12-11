@@ -111,6 +111,7 @@ const { share } = useShare()
 
 .pack--featured {
   background: var(--md-sys-color-surface-container);
+  border-color: rgb(0 0 0 / 35%);
   border-color: color-mix(in srgb, var(--md-sys-color-primary) 35%, transparent);
 }
 
@@ -138,6 +139,7 @@ const { share } = useShare()
 }
 
 .pack-price.is-free {
+  background: rgb(0 0 0 / 18%);
   background: color-mix(in srgb, var(--md-sys-color-tertiary) 18%, transparent);
   color: var(--md-sys-color-tertiary);
 }

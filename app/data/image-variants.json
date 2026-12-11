@@ -1,0 +1,282 @@
+{
+  "/img/affiliate-page.png": [
+    {
+      "w": 480,
+      "src": "/img/affiliate-page-480.webp"
+    },
+    {
+      "w": 800,
+      "src": "/img/affiliate-page-800.webp"
+    },
+    {
+      "w": 1280,
+      "src": "/img/affiliate-page-1280.webp"
+    }
+  ],
+  "/img/bael-template.png": [
+    {
+      "w": 480,
+      "src": "/img/bael-template-480.webp"
+    },
+    {
+      "w": 800,
+      "src": "/img/bael-template-800.webp"
+    },
+    {
+      "w": 1280,
+      "src": "/img/bael-template-1280.webp"
+    }
+  ],
+  "/img/bike-store.png": [
+    {
+      "w": 480,
+      "src": "/img/bike-store-480.webp"
+    },
+    {
+      "w": 800,
+      "src": "/img/bike-store-800.webp"
+    },
+    {
+      "w": 1280,
+      "src": "/img/bike-store-1280.webp"
+    }
+  ],
+  "/img/construction-site.png": [
+    {
+      "w": 480,
+      "src": "/img/construction-site-480.webp"
+    },
+    {
+      "w": 800,
+      "src": "/img/construction-site-800.webp"
+    },
+    {
+      "w": 1280,
+      "src": "/img/construction-site-1280.webp"
+    }
+  ],
+  "/img/credit-wizard.png": [
+    {
+      "w": 480,
+      "src": "/img/credit-wizard-480.webp"
+    },
+    {
+      "w": 800,
+      "src": "/img/credit-wizard-800.webp"
+    },
+    {
+      "w": 1280,
+      "src": "/img/credit-wizard-1280.webp"
+    }
+  ],
+  "/img/dice-arena.png": [
+    {
+      "w": 480,
+      "src": "/img/dice-arena-480.webp"
+    },
+    {
+      "w": 800,
+      "src": "/img/dice-arena-800.webp"
+    },
+    {
+      "w": 1280,
+      "src": "/img/dice-arena-1280.webp"
+    }
+  ],
+  "/img/editable-landing-page.png": [
+    {
+      "w": 480,
+      "src": "/img/editable-landing-page-480.webp"
+    },
+    {
+      "w": 800,
+      "src": "/img/editable-landing-page-800.webp"
+    },
+    {
+      "w": 1280,
+      "src": "/img/editable-landing-page-1280.webp"
+    }
+  ],
+  "/img/kphone-marketing.png": [
+    {
+      "w": 480,
+      "src": "/img/kphone-marketing-480.webp"
+    },
+    {
+      "w": 800,
+      "src": "/img/kphone-marketing-800.webp"
+    },
+    {
+      "w": 1280,
+      "src": "/img/kphone-marketing-1280.webp"
+    }
+  ],
+  "/img/medical-site.png": [
+    {
+      "w": 480,
+      "src": "/img/medical-site-480.webp"
+    },
+    {
+      "w": 800,
+      "src": "/img/medical-site-800.webp"
+    },
+    {
+      "w": 1280,
+      "src": "/img/medical-site-1280.webp"
+    }
+  ],
+  "/img/meti-site.png": [
+    {
+      "w": 480,
+      "src": "/img/meti-site-480.webp"
+    },
+    {
+      "w": 800,
+      "src": "/img/meti-site-800.webp"
+    },
+    {
+      "w": 1280,
+      "src": "/img/meti-site-1280.webp"
+    }
+  ],
+  "/img/photography-site.png": [
+    {
+      "w": 480,
+      "src": "/img/photography-site-480.webp"
+    },
+    {
+      "w": 800,
+      "src": "/img/photography-site-800.webp"
+    },
+    {
+      "w": 1280,
+      "src": "/img/photography-site-1280.webp"
+    }
+  ],
+  "/img/realty-creditors.png": [
+    {
+      "w": 480,
+      "src": "/img/realty-creditors-480.webp"
+    },
+    {
+      "w": 800,
+      "src": "/img/realty-creditors-800.webp"
+    },
+    {
+      "w": 1280,
+      "src": "/img/realty-creditors-1280.webp"
+    }
+  ],
+  "/img/restaurant-editable.png": [
+    {
+      "w": 480,
+      "src": "/img/restaurant-editable-480.webp"
+    },
+    {
+      "w": 800,
+      "src": "/img/restaurant-editable-800.webp"
+    },
+    {
+      "w": 1280,
+      "src": "/img/restaurant-editable-1280.webp"
+    }
+  ],
+  "/img/restaurant-horizontal.png": [
+    {
+      "w": 480,
+      "src": "/img/restaurant-horizontal-480.webp"
+    },
+    {
+      "w": 800,
+      "src": "/img/restaurant-horizontal-800.webp"
+    },
+    {
+      "w": 1280,
+      "src": "/img/restaurant-horizontal-1280.webp"
+    }
+  ],
+  "/img/restaurant-vertical.png": [
+    {
+      "w": 480,
+      "src": "/img/restaurant-vertical-480.webp"
+    },
+    {
+      "w": 800,
+      "src": "/img/restaurant-vertical-800.webp"
+    },
+    {
+      "w": 1280,
+      "src": "/img/restaurant-vertical-1280.webp"
+    }
+  ],
+  "/img/shop-tulu.png": [
+    {
+      "w": 480,
+      "src": "/img/shop-tulu-480.webp"
+    },
+    {
+      "w": 800,
+      "src": "/img/shop-tulu-800.webp"
+    },
+    {
+      "w": 1280,
+      "src": "/img/shop-tulu-1280.webp"
+    }
+  ],
+  "/img/skilled-trades.png": [
+    {
+      "w": 480,
+      "src": "/img/skilled-trades-480.webp"
+    },
+    {
+      "w": 800,
+      "src": "/img/skilled-trades-800.webp"
+    },
+    {
+      "w": 1280,
+      "src": "/img/skilled-trades-1280.webp"
+    }
+  ],
+  "/img/trading-bot.png": [
+    {
+      "w": 480,
+      "src": "/img/trading-bot-480.webp"
+    },
+    {
+      "w": 800,
+      "src": "/img/trading-bot-800.webp"
+    },
+    {
+      "w": 1280,
+      "src": "/img/trading-bot-1280.webp"
+    }
+  ],
+  "/img/yieldgrid-research.png": [
+    {
+      "w": 480,
+      "src": "/img/yieldgrid-research-480.webp"
+    },
+    {
+      "w": 800,
+      "src": "/img/yieldgrid-research-800.webp"
+    },
+    {
+      "w": 1280,
+      "src": "/img/yieldgrid-research-1280.webp"
+    }
+  ],
+  "/img/your-blog.png": [
+    {
+      "w": 480,
+      "src": "/img/your-blog-480.webp"
+    },
+    {
+      "w": 800,
+      "src": "/img/your-blog-800.webp"
+    },
+    {
+      "w": 1280,
+      "src": "/img/your-blog-1280.webp"
+    }
+  ]
+}
