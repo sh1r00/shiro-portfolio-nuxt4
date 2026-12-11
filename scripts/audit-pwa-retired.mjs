@@ -86,11 +86,13 @@ const say = (ok, msg) => {
 
   const installed = await page.evaluate(async () => {
     if (!('serviceWorker' in navigator)) return { ok: false, why: 'unsupported' }
-    // Simulate a visitor who has a worker: this is the same URL the old Workbox worker lived at.
-    const reg = await navigator.serviceWorker.register('/sw.js', { scope: '/' })
-    await navigator.serviceWorker.ready
+    // Seed the cache FIRST: a real returning visitor has the old Workbox caches before the new worker activates.
+    // Seeding after activation tests nothing, because the sweep already ran.
     const cache = await caches.open('legacy-workbox-precache')
     await cache.put('/probe-entry', new Response('stale asset'))
+    // Then simulate the visitor's existing worker — same URL the old Workbox worker lived at.
+    const reg = await navigator.serviceWorker.register('/sw.js', { scope: '/' })
+    await navigator.serviceWorker.ready
     return { ok: true, scope: reg.scope }
   })
   say(installed.ok, `registered /sw.js deliberately (scope ${installed.scope || '-'}) and seeded a stale cache`)
