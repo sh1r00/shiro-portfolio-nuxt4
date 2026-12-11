@@ -1,5 +1,15 @@
 <script setup lang="ts">
+import variants from '~/data/image-variants.json'
+
 const { t } = useI18n()
+
+// Same ladder as AImage: this section renders bare <img> because each slide is a keyed <Transition> child,
+// and it was the last place still pulling a 1,282 KB PNG. The slide is full-width on a phone.
+const webpSet = (src: string) =>
+  ((variants as Record<string, { w: number; src: string }[]>)[src] ?? [])
+    .map((v) => `${v.src} ${v.w}w`)
+    .join(', ')
+const SLIDE_SIZES = '(max-width: 768px) 100vw, (max-width: 1200px) 70vw, 900px'
 
 const screenshots = [
   { src: '/img/restaurant-editable.png', alt: 'Savora Restaurant' },
@@ -109,12 +119,19 @@ onBeforeUnmount(() => {
       >
         <div class="relative rounded-3xl overflow-hidden shadow-2xl aspect-video bg-[var(--md-sys-color-surface-container)]">
           <Transition name="fade" mode="out-in">
-            <img
-              :key="current"
-              :src="screenshots[current].src"
-              :alt="screenshots[current].alt"
-              class="w-full h-full object-cover"
-            />
+            <picture :key="current">
+              <source type="image/webp" :srcset="webpSet(screenshots[current].src)" :sizes="SLIDE_SIZES" />
+              <img
+                :src="screenshots[current].src"
+                :alt="screenshots[current].alt"
+                :sizes="SLIDE_SIZES"
+                loading="lazy"
+                decoding="async"
+                width="1280"
+                height="800"
+                class="w-full h-full object-cover"
+              />
+            </picture>
           </Transition>
 
           <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-6">
