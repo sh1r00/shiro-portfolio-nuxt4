@@ -93,7 +93,6 @@ async function share() {
 
         <div class="project-card-copy">
           <div>
-            <p v-if="featured" class="project-card-kicker">{{ $t('works.featured_project') }}</p>
             <h3 class="project-card-title">{{ title }}</h3>
             <p v-if="featuredSite" class="project-card-domain">{{ featuredSite }}</p>
             <span class="project-card-link">
@@ -394,6 +393,50 @@ async function share() {
   color: var(--md-sys-color-on-primary);
 }
 
+/*
+ * Featured is the marquee, and it says so with space rather than with a word.
+ *
+ * The label used to read "Featured project" in 12px uppercase above the title while the card itself was
+ * 284×272 — the same box as every other card. A caption that says "featured" on an identically-sized card
+ * spends real estate to assert something the layout contradicts. So: the card takes the whole grid row, gets
+ * a serif display title, an accent edge, a deeper shadow, and a slow sheen. Remove the label, and the only
+ * thing that changed for a reader is that they can see it.
+ */
+.project-card-featured {
+  grid-column: 1 / -1;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--md-sys-color-primary) 38%, transparent);
+  box-shadow: 0 22px 70px -28px color-mix(in srgb, var(--md-sys-color-primary) 55%, transparent);
+}
+
+/* One slow sweep, long enough to read as "this one breathes" and not as a loading state. Transform only,
+   so it costs the compositor nothing. */
+.project-card-featured::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 38%,
+    color-mix(in srgb, var(--md-sys-color-primary) 10%, transparent) 50%,
+    transparent 62%
+  );
+  transform: translateX(-130%);
+  animation: featured-sheen 11s ease-in-out 3s infinite;
+}
+
+@keyframes featured-sheen {
+  0%,
+  68% {
+    transform: translateX(-130%);
+  }
+  100% {
+    transform: translateX(130%);
+  }
+}
+
 .project-card-featured .project-card-inner {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(15rem, 0.65fr);
@@ -429,6 +472,10 @@ async function share() {
   .project-card-image :deep(img),
   .project-card-arrow {
     transition: none;
+  }
+
+  .project-card-featured::after {
+    animation: none;
   }
 }
 </style>
