@@ -50,7 +50,8 @@
     "audit:buttons": "node scripts/button-audit.mjs",
     "audit:share": "node scripts/audit-share.mjs",
     "audit:share-pages": "node scripts/audit-share-pages.mjs",
-    "audit:share-targets": "node scripts/audit-share-targets.mjs"
+    "audit:share-targets": "node scripts/audit-share-targets.mjs",
+    "audit:nav": "node scripts/audit-nav-overlap.mjs"
   },
   "browserslist": [
     "defaults",

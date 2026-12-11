@@ -24,11 +24,34 @@
   --color-on-tertiary-container: var(--md-sys-color-on-tertiary-container);
 }
 
-/* Global base styles */
+/* Global base styles
+ *
+ * --nav-h is the single source of truth for the fixed header's height. The header is `position: fixed`, so every
+ * page has to reserve that height or its first content renders underneath it — unreadable text and unclickable
+ * links, with nothing in the console to show for it. /hire reserved 40px against a 65px header.
+ *
+ * Measured: the header is 65px at 390px, 768px and 1440px wide, so one value covers every breakpoint. If the
+ * header ever changes height, change it here and the offset, the anchor jump and the skip link all follow. */
+:root {
+  --nav-h: 65px;
+}
+
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
+  scroll-padding-top: calc(var(--nav-h) + 1rem);
   overflow-x: clip;
+}
+
+/* Reserve the header on every page. Pages may still add their own breathing room on top of this. */
+main {
+  padding-top: var(--nav-h);
+  scroll-margin-top: var(--nav-h);
+}
+
+/* An in-page anchor must land below the header, not under it. `scroll-padding-top` on :root only covers the
+   scrolling box; targets need their own margin because they carry the position. */
+[id] {
+  scroll-margin-top: calc(var(--nav-h) + 1rem);
 }
 
 body {
