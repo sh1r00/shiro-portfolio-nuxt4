@@ -127,18 +127,31 @@ Dice Arena was live on a build eleven days older than its repository: a finished
 sitemap existed in code and had never shipped. Nothing errored. A deploy-on-push step per project would
 make "what is live" and "what is in main" impossible to diverge.
 
-## 10. `_headers` has a 2000-character ceiling
+## 10. `_headers` has a 2000-character ceiling — SOLVED, with a gate
 
 Cloudflare rejects any line in the generated `_headers` file over 2000 characters, and nuxt-security writes
 one CSP line per prerendered page containing a hash for every inline script. At 22 prerendered pages that
 line reached **2005** and the deploy failed with `code: 100324`.
 
-Bought back headroom by dropping the CSP `frame-ancestors` directive (X-Frame-Options: DENY already blocks
-framing) — 24 characters. Line is now 1998. **Every new prerendered page now spends that budget.**
+Two rounds of work, 11 Dec 2026:
 
-Real fix when it bites again: serve HTML through the Worker (`assets.run_worker_first`) so CSP uses a
-runtime nonce and no hash list is needed. Note: `https:` must stay in font-src/style-src — the site loads
-Google Fonts; removing it broke Inter and Material Symbols in production.
+1. **The real cause was duplication.** `_headers` carried a global `/*` block with seven security headers and
+   repeated all seven in all 25 per-route blocks. Cloudflare merges them with a comma, and
+   `strict-transport-security: max-age=…; includeSubDomains, max-age=…; includeSubDomains` is a value a browser
+   may reject outright — HSTS was silently at risk on every prerendered page. `scripts/fix-headers.mjs` (a
+   `postbuild` step) now dedupes each route block against the global one and leaves the per-page CSP hash list
+   alone, because those hashes genuinely differ per page. 175 duplicated lines removed.
+2. **Restored `frame-ancestors 'none'`**, which an earlier pass had traded away for headroom: the CSP now says
+   `'none'` and `X-Frame-Options: DENY` on both the SSR homepage and prerendered pages.
+
+**The budget is now enforced, not remembered.** `scripts/check-headers.mjs` runs in the same `postbuild` and
+fails the build on: a header duplicated inside a block, a global header repeated in a route block, any line over
+2000 characters, an orphan route line, or a missing `/*` block. Current worst page: **1924 / 2000**.
+
+If it bites again the escape is to serve HTML through the Worker (`assets.run_worker_first`) so the CSP uses a
+runtime nonce and no hash list is needed. Note: `https:` must stay in font-src/style-src — the site loads Google
+Fonts; removing it broke Inter and Material Symbols in production.
+
 
 ## 11. Federated analytics: every live site reports into the portfolio
 
@@ -174,14 +187,15 @@ increment rather than duplicating; `/loans?utm_source=x` stored as `/loans`. Row
 3. Per-site detail in `/admin` currently shows paths; referrers/countries need a beacon field before they can
    be shown for beacon sites (they are only available from server-to-server ingest).
 
-## 12. Deployment drift — installed, awaiting credentials
+## 12. Deployment drift — RESOLVED 2026-12-11
 
-`.github/workflows/deploy.yml` now runs the gates on every push, deploys on push to master, verifies the
-live site afterwards (routes return 200 **and** the security headers are on the live response), and repeats
-the verification daily at 06:17 UTC so "it was deployed" is asserted rather than remembered.
+`.github/workflows/deploy.yml` runs the gates on every push, deploys on push to master, verifies the live site
+afterwards (routes return 200 **and** the security headers are on the live response), and repeats the
+verification daily at 06:17 UTC so "it was deployed" is asserted rather than remembered.
 
-It is inert until three secrets and one variable exist, deliberately — a red X for a missing secret on every
-push is a pipeline people learn to ignore:
+The secrets and variables below all exist now: every publish on 11 Dec 2026 went through this pipeline, CI is
+green (`295c536 success`), and the live site serves the current commit. Kept here as the record of what the
+pipeline needs, and as the checklist if the account is ever rebuilt.
 
 **Secrets** (Settings → Secrets and variables → Actions)
 - `CLOUDFLARE_API_TOKEN` — Workers edit permission for this account
@@ -191,6 +205,35 @@ push is a pipeline people learn to ignore:
 **Variables**
 - `NUXT_PUBLIC_SITE_URL` — the canonical origin
 - `DEPLOY_ENABLED` — set to `true` to switch deployment on
+
+## 13. `/hire`: metrics and collaborators bullets — needs real facts
+
+The `/hire` page makes claims a hiring manager will check. Two blocks are still thin: a short list of measured
+outcomes (with the date each was measured), and who I have worked alongside.
+
+**Blocked on:** the facts themselves — numbers I can defend, and names/roles of collaborators who agreed to be
+mentioned. Anything invented here is exactly the kind of claim the case studies were rewritten to stop making.
+
+**When the facts exist:** they go into `hireProof`/content as data (not prose strings), each carrying its
+measurement date, and the measured-figure gate stays green.
+
+## 14. `/hire`: two client quotes — needs real words
+
+Two short quotes from clients, with attribution and permission. Not paraphrased, not invented — the whole value
+of a quote is that it is someone else's sentence.
+
+**Blocked on:** the words and permission from the people themselves.
+
+## 15. Netlify: re-check on 14 Dec 2026
+
+Netlify Free meters **credits**, not bandwidth: 15 per production deploy, 20 per GB, 2 per 10,000 requests.
+After deleting 30 sites (36 → 6) the remaining six were at **150 / 300 credits**, with the cycle ending
+**21 Dec**. Baseline saved at `../.analytics-backups/netlify-credits-baseline-20261210.json`.
+
+**Action on 14 Dec:** compare the credit counter against that baseline. If it is still climbing with no deploys,
+the drain is web requests, and the six sites move to Cloudflare (unlimited bandwidth and requests on the free
+tier).
+
 
 The other projects need the same file with their own build and deploy commands; the verification step is the
 part worth copying verbatim, because it is what caught the CSP that killed hydration and the 307 on every
