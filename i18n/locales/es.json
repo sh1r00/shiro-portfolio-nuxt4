@@ -76,7 +76,9 @@
     "share": "Compartir",
     "share_aria": "Compartir {title}",
     "link_copied": "Enlace copiado: abre este proyecto en el portafolio",
-    "share_failed": "No se pudo copiar el enlace"
+    "share_failed": "No se pudo copiar el enlace",
+    "copy_link": "Copiar enlace",
+    "close": "Cerrar"
   },
   "stats": {
     "title": "En Números",

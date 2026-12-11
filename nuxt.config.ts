@@ -55,13 +55,18 @@ export default defineNuxtConfig({
     // and the hash list grows with every prerendered page. Two things pay for that headroom:
     //   - font-src/style-src keep `https:` because the site really does load Google Fonts (removing it
     //     blocked Inter and Material Symbols in production — verified, then reverted).
-    //   - frame-ancestors is dropped because nuxt-security already sends `X-Frame-Options: DENY`,
-    //     which blocks framing; the CSP duplicate cost 24 characters for the same protection.
+    //   - frame-ancestors was previously dropped on the belief that nuxt-security already sent
+    //     `X-Frame-Options: DENY`. It sends `SAMEORIGIN`, and the live CSP carried `frame-ancestors 'self'`
+    //     — i.e. the site could be framed by itself while the comment claimed it could not be framed at
+    //     all. Both are now explicit: `'none'` in the policy, DENY on the header (`xFrameOptions`), which
+    //     costs 23 characters here and keeps the second signal honest.
     // Ceiling if pages keep growing: serve HTML through the Worker so the CSP uses a runtime nonce
     // instead of a growing hash list. See TODO.md.
     headers: {
+      xFrameOptions: 'DENY',
       contentSecurityPolicy: {
         'base-uri': ["'none'"],
+        'frame-ancestors': ["'none'"],
         'font-src': ["'self'", 'https:', 'data:'],
         'form-action': ["'self'"],
         'img-src': ["'self'", 'data:'],

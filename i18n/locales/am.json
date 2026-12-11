@@ -76,7 +76,9 @@
     "share": "አጋራ",
     "share_aria": "{title}ን አጋራ",
     "link_copied": "አገናኙ ተቀድቷል — ይህን ፕሮጀክት በፖርትፎሊዮው ውስጥ ይከፍታል",
-    "share_failed": "አገናኙን መቅዳት አልተቻለም"
+    "share_failed": "አገናኙን መቅዳት አልተቻለም",
+    "copy_link": "አገናኝ ቅዳ",
+    "close": "ዝጋ"
   },
   "stats": {
     "title": "በቁጥሮች",

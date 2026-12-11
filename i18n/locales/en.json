@@ -76,7 +76,9 @@
     "share": "Share",
     "share_aria": "Share {title}",
     "link_copied": "Link copied — it opens this project in the portfolio",
-    "share_failed": "Could not copy the link"
+    "share_failed": "Could not copy the link",
+    "copy_link": "Copy link",
+    "close": "Close"
   },
   "stats": {
     "title": "By the Numbers",

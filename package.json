@@ -29,7 +29,7 @@
     "check:screenshots": "node scripts/check-screenshots.mjs",
     "content": "node scripts/build-content.mjs",
     "predev": "npm run content",
-    "prebuild": "npm run content",
+    "prebuild": "npm run content && npm run gen:images",
     "measure": "node scripts/measure-all.mjs",
     "measure:one": "node scripts/measure-site.mjs",
     "measure:diff": "node scripts/measure-diff.mjs",
@@ -42,7 +42,8 @@
     "probe": "node scripts/probe.mjs",
     "ship": "node scripts/publish.mjs",
     "verify:fleet": "node scripts/verify-fleet.mjs",
-    "verify:fleet:deep": "node scripts/verify-fleet.mjs --browser"
+    "verify:fleet:deep": "node scripts/verify-fleet.mjs --browser",
+    "gen:images": "node scripts/gen-images.mjs"
   },
   "browserslist": [
     "defaults",
