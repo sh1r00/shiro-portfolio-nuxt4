@@ -47,7 +47,8 @@
     "fix:headers": "node scripts/fix-headers.mjs",
     "postbuild": "npm run fix:headers && npm run check:headers",
     "check:headers": "node scripts/check-headers.mjs",
-    "audit:buttons": "node scripts/button-audit.mjs"
+    "audit:buttons": "node scripts/button-audit.mjs",
+    "audit:share": "node scripts/audit-share.mjs"
   },
   "browserslist": [
     "defaults",
