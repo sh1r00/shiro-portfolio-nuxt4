@@ -28,10 +28,21 @@ const anchorId = computed(() => (props.workId ? `work-${props.workId}` : undefin
 
 const shareOpen = ref(false)
 const shareField = ref<HTMLInputElement | null>(null)
+
+/**
+ * The native share sheet belongs on a phone — not on "any device that reports touch".
+ *
+ * A touchscreen laptop reports `pointer: coarse` while still having a trackpad and a mouse. Routing those to
+ * `navigator.share()` is how a desktop visitor ends up clicking Share and getting nothing: on several Chrome
+ * builds the sheet never settles, so the promise stays pending, no toast appears, nothing is logged — and the
+ * page reads as frozen because the interaction is still hijacked. Require `(hover: none)` as well: a device you
+ * point at is a device that wants a copyable link.
+ */
 const canNativeShare = () =>
   typeof navigator !== 'undefined' &&
   typeof navigator.share === 'function' &&
-  window.matchMedia('(pointer: coarse)').matches
+  window.matchMedia('(pointer: coarse)').matches &&
+  window.matchMedia('(hover: none)').matches
 
 /** Clipboard only exists in a secure context; on http:// it is undefined and the old code threw. */
 async function copyLink(): Promise<boolean> {
@@ -47,13 +58,21 @@ async function copyLink(): Promise<boolean> {
 async function share() {
   if (!shareUrl.value) return
 
-  // 1. A phone with a share sheet gets the share sheet — that is where the destinations live.
+  // 1. A phone with a share sheet gets the share sheet — that is where the destinations live. Raced against a
+  //    timer, because a sheet that never settles must not swallow the interaction: the panel is always better
+  //    than a dead click.
   if (canNativeShare()) {
     try {
-      await navigator.share({ title: props.title, text: `${props.title} — shiro`, url: shareUrl.value })
-      return
+      const settled = await Promise.race([
+        navigator.share({ title: props.title, text: `${props.title} — shiro`, url: shareUrl.value }).then(
+          () => 'shared',
+          () => 'shared', // dismissed or refused — either way it settled
+        ),
+        new Promise((resolve) => setTimeout(() => resolve('timeout'), 1500)),
+      ])
+      if (settled === 'shared') return
     } catch {
-      // dismissed, or the platform refused — fall through rather than fail silently
+      // fall through to a path that always does something
     }
   }
 
