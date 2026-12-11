@@ -45,16 +45,18 @@ async function run(label, contextOptions) {
   await page.locator('.project-card-share').first().scrollIntoViewIfNeeded()
   await page.locator('.project-card-share').first().click({ timeout: 5000 })
   await page.waitForTimeout(2200) // longer than the 1500ms race
-  const panel = await page.locator('.project-card-share-panel').count()
+  // The panel is its own molecule now (MSharePanel) — assert on the dialog, not on a class this card used
+  // to own, or the test reports a dead control that is in fact open.
+  const panel = await page.locator('.project-card-share-slot [role="dialog"], .share-panel').count()
 
   // The panel legitimately covers the card, so close it before testing the link — otherwise the click is
   // obscured and the probe reports a dead link that is really a dialog doing its job.
   let closed = 'n/a'
   if (panel > 0) {
     try {
-      await page.locator('.project-card-share-panel-btn--ghost').first().click({ timeout: 3000 })
+      await page.locator('.share-panel-btn--ghost').first().click({ timeout: 3000 })
       await page.waitForTimeout(300)
-      closed = (await page.locator('.project-card-share-panel').count()) === 0 ? 'closed' : 'STILL OPEN'
+      closed = (await page.locator('.share-panel').count()) === 0 ? 'closed' : 'STILL OPEN'
     } catch (e) {
       closed = `close failed: ${e.message.split('\n')[0].slice(0, 40)}`
     }
