@@ -21,7 +21,6 @@ export default defineNuxtConfig({
   modules: [
   '@pinia/nuxt',
   '@nuxtjs/i18n',
-  '@vite-pwa/nuxt',
   'nuxt-security',
   ],
   css: ['~/assets/css/main.css'],
@@ -143,6 +142,12 @@ export default defineNuxtConfig({
         { property: 'og:image:height', content: '630' },
         { property: 'og:image:alt', content: 'shiro — full-stack web development portfolio' },
         { name: 'twitter:card', content: 'summary_large_image' },
+        // Install prompt without a service worker: the manifest declares the icons and colours, and iOS reads the
+        // apple-mobile-web-app-* hints below. There is deliberately no worker to register — see public/sw.js.
+        { name: 'theme-color', content: '#6C5CE7' },
+        { name: 'apple-mobile-web-app-capable', content: 'yes' },
+        { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },
+        { name: 'apple-mobile-web-app-title', content: 'shiro' },
       ],
       link: [
         // One mark across every site: SVG first (sharp at any size), PNG fallbacks for older
@@ -151,48 +156,12 @@ export default defineNuxtConfig({
         { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32.png' },
         { rel: 'icon', type: 'image/png', sizes: '16x16', href: '/favicon-16.png' },
         { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon-180.png' },
+        { rel: 'manifest', href: '/manifest.webmanifest' },
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
         { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap' },
         { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap' },
       ],
-    },
-  },
-  pwa: {
-    registerType: 'autoUpdate',
-    devOptions: { enabled: false },
-    manifest: {
-      name: 'shiro — Portfolio',
-      short_name: 'shiro',
-      description: 'shiro, where style meets function',
-      theme_color: '#6C5CE7',
-      background_color: '#ffffff',
-      display: 'standalone',
-      icons: [
-        {
-          src: 'icons/icon-192.png',
-          sizes: '192x192',
-          type: 'image/png',
-        },
-        {
-          src: 'icons/icon-512.png',
-          sizes: '512x512',
-          type: 'image/png',
-        },
-        {
-          src: 'icons/icon-512.png',
-          sizes: '512x512',
-          type: 'image/png',
-          purpose: 'maskable',
-        },
-      ],
-    },
-    workbox: {
-      // SSR has no precached index.html — a navigateFallback to "/" would throw
-      // "non-precached-url" and blank the page. Disable navigation fallback so the
-      // server renders every route; the SW only precaches static assets.
-      navigateFallback: null,
-      globPatterns: ['**/*.{js,css,png,svg,ico,webp,woff2}'],
     },
   },
 })

@@ -29,7 +29,7 @@
     "check:screenshots": "node scripts/check-screenshots.mjs",
     "content": "node scripts/build-content.mjs",
     "predev": "npm run content",
-    "prebuild": "npm run content && npm run gen:images",
+    "prebuild": "npm run content && npm run gen:images && npm run gen:icons",
     "measure": "node scripts/measure-all.mjs",
     "measure:one": "node scripts/measure-site.mjs",
     "measure:diff": "node scripts/measure-diff.mjs",
@@ -51,7 +51,9 @@
     "audit:share": "node scripts/audit-share.mjs",
     "audit:share-pages": "node scripts/audit-share-pages.mjs",
     "audit:share-targets": "node scripts/audit-share-targets.mjs",
-    "audit:nav": "node scripts/audit-nav-overlap.mjs"
+    "audit:nav": "node scripts/audit-nav-overlap.mjs",
+    "gen:icons": "node scripts/gen-icons.mjs",
+    "audit:pwa": "node scripts/audit-pwa-retired.mjs"
   },
   "browserslist": [
     "defaults",
@@ -66,7 +68,6 @@
     "@nuxtjs/seo": "^5.3.2",
     "@pinia/nuxt": "^0.11.3",
     "@tailwindcss/vite": "^4.3.2",
-    "@vite-pwa/nuxt": "^1.1.1",
     "bcryptjs": "^3.0.3",
     "nuxt": "^4.4.8",
     "nuxt-security": "^2.6.0",
