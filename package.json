@@ -1,7 +1,7 @@
 {
   "name": "shiro-portfolio",
   "version": "1.0.0",
-  "description": "shiro, where style meets function \u2014 Nuxt 4 Portfolio",
+  "description": "shiro, where style meets function — Nuxt 4 Portfolio",
   "private": true,
   "type": "module",
   "theme": {

@@ -1,42 +1,29 @@
 #!/usr/bin/env node
 /**
- * fix-headers.mjs — one source of truth for the security headers on prerendered pages.
+ * fix-headers.mjs — stop `_headers` from declaring the same header twice.
  *
- * nuxt-security writes a `_headers` block per prerendered route (it has to: those pages have no nonce, so
- * their CSP is a hash list written into the file). The Worker then serves the same page and nuxt-security
- * adds its headers at runtime as well — so every prerendered page carried each header twice.
+ * nuxt-security writes a `/*` block carrying the seven baseline security headers, then repeats all of them in
+ * a block per prerendered route (which also carries that page's CSP hash list). Cloudflare applies both to a
+ * match, joins them with a comma, and the live response showed:
  *
- * Mostly that is untidy. One case is not: Cloudflare joins duplicate headers with a comma, and the live
- * response showed `strict-transport-security: max-age=15552000; includeSubDomains, max-age=15552000;
- * includeSubDomains` — a value browsers are entitled to reject, which would silently remove HSTS protection.
+ *   strict-transport-security: max-age=15552000; includeSubDomains, max-age=15552000; includeSubDomains
  *
- * The Worker demonstrably serves these pages (the response carries `origin-agent-cluster: ?1`, which only the
- * runtime sets), so the runtime is the source of truth for those headers and `_headers` keeps only what the
- * runtime does not provide: the per-page CSP hashes, the cache directives, and the content type.
+ * A browser is entitled to reject that value outright, which would remove HSTS protection entirely — the
+ * duplicate is not just untidy, it is the one case that breaks.
  *
- * Idempotent. Prints what it removed, so a silent no-op is visible as a zero.
+ * So the global block stays the single source for the headers it declares, and each per-route block keeps only
+ * what is genuinely per-page: the CSP (its hash list differs per page), the content type, and any cache
+ * directive. Headers that exist ONLY in a route block are left alone — they have no duplicate to remove.
+ *
+ * First attempt stripped those headers everywhere, which removed them from prerendered pages that are served
+ * from the asset layer and never see the runtime: the pages went out with no HSTS, no XFO, no nosniff. Hence
+ * "dedupe against the global block", never "delete because the runtime must do it".
+ *
+ * Idempotent. Prints what it removed so a no-op is visible as a zero.
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 
 const FILE = '.output/public/_headers'
-
-// Headers the runtime always sends; keeping them in `_headers` only duplicates (or corrupts) them.
-const RUNTIME_OWNED = new Set([
-  'strict-transport-security',
-  'x-frame-options',
-  'x-content-type-options',
-  'x-download-options',
-  'x-permitted-cross-domain-policies',
-  'x-xss-protection',
-  'referrer-policy',
-  'permissions-policy',
-  'cross-origin-embedder-policy',
-  'cross-origin-opener-policy',
-  'cross-origin-resource-policy',
-  'origin-agent-cluster',
-  'access-control-allow-origin',
-  'x-dns-prefetch-control',
-])
 
 if (!existsSync(FILE)) {
   console.log(`fix-headers: ${FILE} not found — nothing to do (no prerendered pages?)`)
@@ -44,35 +31,56 @@ if (!existsSync(FILE)) {
 }
 
 const lines = readFileSync(FILE, 'utf8').split('\n')
-const out = []
-let removed = 0
-let keptRoutes = 0
 
+// split into blocks: a route line (no leading space) followed by its indented header lines
+const blocks = []
 for (const line of lines) {
-  const header = /^\s+([a-zA-Z-]+)\s*:/.exec(line)
-  if (header && RUNTIME_OWNED.has(header[1].toLowerCase())) {
-    removed += 1
+  if (/^\S/.test(line) && line.trim()) blocks.push({ route: line.trim(), headerLines: [] })
+  else if (blocks.length && /^\s+\S/.test(line)) blocks[blocks.length - 1].headerLines.push(line)
+  else blocks.length && blocks[blocks.length - 1].headerLines.push(line)
+}
+
+const globalBlock = blocks.find((b) => b.route === '/*')
+if (!globalBlock) {
+  console.log('fix-headers: no /* block found — nothing to dedupe against, file left untouched')
+  process.exit(0)
+}
+
+const globalHeaders = new Set(
+  globalBlock.headerLines
+    .map((l) => /^\s+([a-zA-Z-]+)\s*:/.exec(l)?.[1]?.toLowerCase())
+    .filter(Boolean),
+)
+
+let removed = 0
+let touched = 0
+const out = []
+for (const block of blocks) {
+  if (block.route === '/*') {
+    out.push(block.route, ...block.headerLines)
     continue
   }
-  if (/^\S/.test(line) && line.trim()) keptRoutes += 1
-  out.push(line)
-}
-
-// collapse any block that lost every header (a route line followed by nothing)
-const cleaned = []
-for (let i = 0; i < out.length; i += 1) {
-  const line = out[i]
-  if (/^\S/.test(line) && line.trim()) {
-    const next = out[i + 1]
-    if (!next || !/^\s+\S/.test(next)) continue // orphan route line — drop it
+  const kept = []
+  let dropped = 0
+  for (const line of block.headerLines) {
+    const name = /^\s+([a-zA-Z-]+)\s*:/.exec(line)?.[1]?.toLowerCase()
+    if (name && globalHeaders.has(name)) {
+      removed += 1
+      dropped += 1
+      continue
+    }
+    kept.push(line)
   }
-  cleaned.push(line)
+  if (dropped) touched += 1
+  // a block that lost everything would leave an orphan route line, which Cloudflare rejects
+  if (kept.length) out.push(block.route, ...kept)
+  else removed += 1
 }
 
-writeFileSync(FILE, cleaned.join('\n'), 'utf8')
+writeFileSync(FILE, out.join('\n'), 'utf8')
 
-const longest = Math.max(...cleaned.map((l) => l.length))
+const longest = Math.max(...out.map((l) => l.length))
 console.log(
-  `fix-headers: ${removed} duplicated header line(s) removed · ${keptRoutes} route block(s) seen · ` +
-    `longest line now ${longest}/2000`,
+  `fix-headers: ${removed} duplicated line(s) removed across ${touched} route block(s) · ` +
+    `global block declares ${globalHeaders.size} header(s) · longest line ${longest}/2000`,
 )
