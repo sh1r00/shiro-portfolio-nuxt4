@@ -31,7 +31,16 @@ const packMailto = computed(() => {
 // The recipient lands scrolled to the same card, which is the thing being recommended.
 const siteUrl = useRuntimeConfig().public.siteUrl
 const shareUrl = computed(() => `${siteUrl}/agent-skills#pack-${props.item.slug}`)
-const { share } = useShare()
+const shareOpen = ref(false)
+const shareCopied = ref(false)
+const { share: runShare } = useShare()
+
+async function share() {
+  const outcome = await runShare(props.item.title, shareUrl.value)
+  if (outcome === 'shared') return
+  shareCopied.value = outcome === 'copied'
+  shareOpen.value = true
+}
 </script>
 
 <template>
@@ -43,11 +52,16 @@ const { share } = useShare()
         type="button"
         class="pack-share"
         :aria-label="$t('works.share_aria', { title: item.title })"
-        @click="share(item.title, shareUrl)"
+        @click="share"
       >
         <AIcon name="share" size="sm" />
       </button>
     </header>
+
+    <!-- Every outcome except the native sheet renders here — a click can never produce nothing. -->
+    <div v-if="shareOpen" class="pack-share-slot" @keydown.esc="shareOpen = false">
+      <MSharePanel :url="shareUrl" :copied="shareCopied" @close="shareOpen = false" />
+    </div>
 
     <p class="pack-blurb" :lang="locale === 'en' ? undefined : 'en'">{{ item.blurb }}</p>
 
@@ -84,6 +98,12 @@ const { share } = useShare()
 .pack:hover {
   border-color: var(--md-sys-color-primary);
   transform: translateY(-2px);
+}
+
+.pack-share-slot {
+  position: relative;
+  z-index: 5;
+  margin-top: 0.75rem;
 }
 
 .pack-share {

@@ -27,31 +27,20 @@ const shareUrl = computed(() => (props.workId ? `${siteUrl}${projectPath({ id: p
 const anchorId = computed(() => (props.workId ? `work-${props.workId}` : undefined))
 
 const shareOpen = ref(false)
-const shareField = ref<HTMLInputElement | null>(null)
+const shareCopied = ref(false)
 
-// The share behaviour lives in one place (app/composables/useShare.ts). This card used to carry its own copy,
-// which meant fixing the homepage left /agent-skills broken. The panel is this card's `onManual` fallback.
-const { share: runShare, copy } = useShare()
+// The share behaviour lives in one place (app/composables/useShare.ts) and the visible outcome lives in one
+// component (MSharePanel). This card used to carry its own copy of both, which is how the homepage got fixed
+// while /agent-skills stayed broken.
+const { share: runShare } = useShare()
 
 async function share() {
-  await runShare(props.title, shareUrl.value, () => {
-    shareOpen.value = true
-    void nextTick().then(() => shareField.value?.select())
-  })
+  const outcome = await runShare(props.title, shareUrl.value)
+  if (outcome === 'shared') return
+  shareCopied.value = outcome === 'copied'
+  shareOpen.value = true
 }
 
-async function copyFromPanel() {
-  if (await copy(shareUrl.value)) {
-    toast.success(t('works.link_copied'))
-    shareOpen.value = false
-  } else {
-    shareField.value?.select() // leave it selected so a long-press / Ctrl+C works
-  }
-}
-
-function onShareKey(event: KeyboardEvent) {
-  if (event.key === 'Escape') shareOpen.value = false
-}
 </script>
 
 <template>
@@ -120,36 +109,9 @@ function onShareKey(event: KeyboardEvent) {
       <span class="project-card-share-label">{{ $t('works.share') }}</span>
     </button>
 
-    <!-- The fallback that makes the control honest: when there is no share sheet and no clipboard (http://,
-         a locked-down browser, an older phone), the link appears instead of the button doing nothing. -->
-    <div
-      v-if="shareOpen"
-      class="project-card-share-panel"
-      role="dialog"
-      :aria-label="$t('works.share')"
-      @keydown="onShareKey"
-    >
-      <label class="project-card-share-panel-label" :for="`share-url-${workId}`">{{ $t('works.share') }}</label>
-      <input
-        :id="`share-url-${workId}`"
-        ref="shareField"
-        class="project-card-share-panel-input"
-        :value="shareUrl"
-        readonly
-        @focus="($event.target as HTMLInputElement).select()"
-      />
-      <div class="project-card-share-panel-actions">
-        <button type="button" class="project-card-share-panel-btn" @click="copyFromPanel">
-          {{ $t('works.copy_link') }}
-        </button>
-        <button
-          type="button"
-          class="project-card-share-panel-btn project-card-share-panel-btn--ghost"
-          @click="shareOpen = false"
-        >
-          {{ $t('works.close') }}
-        </button>
-      </div>
+    <!-- Every outcome except the native sheet renders here, so a click can never produce nothing. -->
+    <div v-if="shareOpen" class="project-card-share-slot" @keydown.esc="shareOpen = false">
+      <MSharePanel :url="shareUrl" :copied="shareCopied" @close="shareOpen = false" />
     </div>
   </article>
 </template>
@@ -205,76 +167,22 @@ function onShareKey(event: KeyboardEvent) {
   outline-offset: 2px;
 }
 
-/* Share fallback panel. Mobile-first: it spans the card on a phone (thumb reach, no hover), and becomes a
-   compact card from 640px up. Every control is ≥44px, and the URL field is readonly + auto-selected so a
-   long-press copy works on a device that never gave us a clipboard. */
-.project-card-share-panel {
+/* Where the shared panel sits. The panel itself owns its look (MSharePanel); this only anchors it under the
+   share control. Mobile-first: it spans the card on a phone, and becomes a compact card from 640px up. */
+.project-card-share-slot {
   position: absolute;
   top: 3.4rem;
   left: 0.5rem;
   right: 0.5rem;
   z-index: 5;
-  display: grid;
-  gap: 0.5rem;
-  padding: 0.75rem;
-  border: 1px solid var(--md-sys-color-outline);
-  border-radius: 1rem;
-  background: var(--md-sys-color-surface-container-high);
-  box-shadow: 0 18px 40px -20px rgb(0 0 0 / 45%);
 }
 
 @media (min-width: 640px) {
-  .project-card-share-panel {
+  .project-card-share-slot {
     left: 0.85rem;
     right: auto;
     width: min(22rem, 90%);
   }
-}
-
-.project-card-share-panel-label {
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--md-sys-color-on-surface-variant);
-}
-
-.project-card-share-panel-input {
-  width: 100%;
-  min-height: 2.75rem;
-  padding: 0 0.6rem;
-  border: 1px solid var(--md-sys-color-outline-variant);
-  border-radius: 0.6rem;
-  background: var(--md-sys-color-surface);
-  color: inherit;
-  font-size: 0.85rem;
-}
-
-.project-card-share-panel-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
-}
-
-.project-card-share-panel-btn {
-  min-height: 2.75rem;
-  border: 1px solid var(--md-sys-color-primary);
-  border-radius: 999px;
-  background: var(--md-sys-color-primary);
-  color: var(--md-sys-color-on-primary);
-  font-size: 0.85rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.project-card-share-panel-btn--ghost {
-  background: transparent;
-  color: var(--md-sys-color-primary);
-}
-
-.project-card-share-panel-btn:focus-visible {
-  outline: 2px solid var(--md-sys-color-primary);
-  outline-offset: 2px;
 }
 
 .project-card-share-label {

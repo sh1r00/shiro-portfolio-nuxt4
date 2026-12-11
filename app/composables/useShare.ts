@@ -13,8 +13,6 @@
 export type ShareOutcome = 'shared' | 'copied' | 'manual'
 
 export function useShare() {
-  const { t } = useI18n()
-
   /**
    * A phone has a share sheet; a touchscreen laptop has a share sheet *name* but a trackpad in its hand.
    * Requiring `(hover: none)` as well as `(pointer: coarse)` keeps desktop visitors on the copyable-link path.
@@ -38,15 +36,13 @@ export function useShare() {
   }
 
   /**
-   * @param onManual renders a fallback (a panel with the URL) when neither the sheet nor the clipboard works.
-   *                 Without it the caller still gets a toast, so the interaction is never silent.
+   * Performs the share and reports what happened. It never calls a toast: `OToast` is mounted only in the admin
+   * layout, so on public pages a toast is written to the store and rendered nowhere — which is precisely how a
+   * successful copy used to look like nothing at all. Callers render `MSharePanel` for every outcome except
+   * `shared`.
    */
-  async function share(title: string, url: string, onManual?: () => void): Promise<ShareOutcome> {
-    if (!url) {
-      // Nothing to share is a data problem, not a UI one — say so rather than swallowing the click.
-      useToastStore().error(t('works.share_failed'))
-      return 'manual'
-    }
+  async function share(title: string, url: string): Promise<ShareOutcome> {
+    if (!url) return 'manual'
 
     if (wantsSheet()) {
       const settled = await Promise.race([
@@ -57,21 +53,9 @@ export function useShare() {
         new Promise<'timeout'>((resolve) => setTimeout(() => resolve('timeout'), 1500)),
       ])
       if (settled === 'shared') return 'shared'
-      // else: the sheet never settled — fall through instead of hanging
     }
 
-    if (await copy(url)) {
-      useToastStore().success(t('works.link_copied'))
-      return 'copied'
-    }
-
-    if (onManual) {
-      onManual()
-      return 'manual'
-    }
-
-    useToastStore().error(t('works.share_failed'))
-    return 'manual'
+    return (await copy(url)) ? 'copied' : 'manual'
   }
 
   return { share, copy }
