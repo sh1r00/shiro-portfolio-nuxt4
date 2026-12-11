@@ -91,7 +91,15 @@ for (const anchor of [...new Set(anchors)]) {
     const target = document.getElementById(id)
     const header = document.querySelector('header.site-header')
     if (!target || !header) return null
-    const tb = target.getBoundingClientRect().top
+    // For <main> the box itself sits at y=0 — you cannot scroll above the top of the document — while its content
+    // is offset by the reserved header height. Measure the first thing inside it, which is what a person reads.
+    const box = target.tagName === 'MAIN'
+      ? ([...target.querySelectorAll('h1,h2,p,article,section,div')].find((el) => {
+          const r = el.getBoundingClientRect()
+          return r.height > 8 && (el.textContent || '').trim()
+        }) || target)
+      : target
+    const tb = box.getBoundingClientRect().top
     const hb = header.getBoundingClientRect().bottom
     return { top: Math.round(tb), navBottom: Math.round(hb), overlap: Math.round(hb - tb) }
   }, anchor)
