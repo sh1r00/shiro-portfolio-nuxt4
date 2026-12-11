@@ -29,10 +29,10 @@ if (argv.includes('--help')) {
 }
 const fileFlag = argv.indexOf('--file')
 const FILE = fileFlag >= 0 ? argv[fileFlag + 1] : '.output/public/_headers'
-// Cloudflare's documented limit for a _headers line is 2000 characters. Raised deliberately to 2600 while the
-// toast host is reintroduced: whether Workers static assets actually enforce that limit is the open question, and
-// this build is the experiment. Set back once the answer is measured.
-const LIMIT = 2600
+// Cloudflare enforces this one exactly: a deploy with a 2072-character line failed with
+//   Invalid _headers configuration: Line 131: Line exceeds limit of 2000 characters
+// so the limit is real, not a Pages-era relic. Anything that grows the per-page CSP hash list has to fit inside it.
+const LIMIT = 2000
 
 if (!existsSync(FILE)) {
   console.log(`check-headers: ${FILE} not found — nothing built to check`)

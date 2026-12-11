@@ -60,7 +60,7 @@ async function share() {
 
     <!-- Every outcome except the native sheet renders here — a click can never produce nothing. -->
     <div v-if="shareOpen" class="pack-share-slot" @keydown.esc="shareOpen = false">
-      <MSharePanel :url="shareUrl" :copied="shareCopied" @close="shareOpen = false" />
+      <MSharePanel :url="shareUrl" :title="item.title" :copied="shareCopied" @close="shareOpen = false" />
     </div>
 
     <p class="pack-blurb" :lang="locale === 'en' ? undefined : 'en'">{{ item.blurb }}</p>

@@ -111,7 +111,7 @@ async function share() {
 
     <!-- Every outcome except the native sheet renders here, so a click can never produce nothing. -->
     <div v-if="shareOpen" class="project-card-share-slot" @keydown.esc="shareOpen = false">
-      <MSharePanel :url="shareUrl" :copied="shareCopied" @close="shareOpen = false" />
+      <MSharePanel :url="shareUrl" :title="title" :copied="shareCopied" @close="shareOpen = false" />
     </div>
   </article>
 </template>

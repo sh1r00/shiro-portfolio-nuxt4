@@ -78,7 +78,8 @@
     "link_copied": "Link copied — it opens this project in the portfolio",
     "share_failed": "Could not copy the link",
     "copy_link": "Copy link",
-    "close": "Close"
+    "close": "Close",
+    "share_more": "More options"
   },
   "stats": {
     "title": "By the Numbers",
