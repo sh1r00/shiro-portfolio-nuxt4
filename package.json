@@ -53,7 +53,8 @@
     "audit:share-targets": "node scripts/audit-share-targets.mjs",
     "audit:nav": "node scripts/audit-nav-overlap.mjs",
     "gen:icons": "node scripts/gen-icons.mjs",
-    "audit:pwa": "node scripts/audit-pwa-retired.mjs"
+    "audit:pwa": "node scripts/audit-pwa-retired.mjs",
+    "audit:toast": "node scripts/audit-toast-host.mjs"
   },
   "browserslist": [
     "defaults",

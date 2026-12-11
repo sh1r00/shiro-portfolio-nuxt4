@@ -32,18 +32,10 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <!-- The toast host lives here, not in the layout.
-       A toast needs somewhere to render, and for a long time nothing did: OToast was mounted only in the admin
-       layout, so "Message sent" and every failure on this form were written into the store and displayed nowhere.
-       Mounting it in the layout fixed that but cost a sha384 hash on all eight prerendered /work/* pages, pushing
-       their CSP line to 2072 characters — which Cloudflare rejects outright ("Line exceeds limit of 2000
-       characters"). This section is on the homepage, which is server-rendered and therefore has no _headers entry,
-       so the cost is zero and the feedback is real. ClientOnly is required: useToastStore() during prerender
-       returns 500 under the Cloudflare preset. -->
-  <ClientOnly>
-    <OToast />
-  </ClientOnly>
-
+  <!-- Toasts are rendered by app/plugins/toast-host.client.ts, which owns one live region for the whole app. The
+       host used to be a component mounted here because the layout could not afford it: the CSP hash on the eight
+       prerendered /work/* pages was already at 1998 of Cloudflare's 2000-character limit. A plugin adds no inline
+       script, so it costs nothing and every route gets one. -->
   <section id="contact" class="contact-section py-20 md:py-28 bg-[var(--md-sys-color-surface-container-low)]">
     <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="contact-heading">

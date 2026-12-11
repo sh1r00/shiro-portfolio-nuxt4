@@ -48,6 +48,32 @@ main {
   scroll-margin-top: var(--nav-h);
 }
 
+/* The toast host (app/plugins/toast-host.client.ts). Positioned from CSS rather than Tailwind classes so a purge
+   pass cannot silently remove the only thing keeping toasts on screen. Mobile-first: full width minus the gutter
+   on a phone, a fixed card from 640px up. `pointer-events` is off on the wrapper so an idle host never blocks a
+   click, and back on for each toast so its dismiss button works. */
+.toast-host {
+  position: fixed;
+  inset-inline: 1rem;
+  bottom: 1rem;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+@media (min-width: 640px) {
+  .toast-host {
+    inset-inline: auto 1rem;
+    width: min(24rem, calc(100vw - 2rem));
+  }
+}
+
+.toast-host > * {
+  pointer-events: auto;
+}
+
 /* An in-page anchor must land below the header, not under it. `scroll-padding-top` on :root only covers the
    scrolling box; targets need their own margin because they carry the position. */
 [id] {

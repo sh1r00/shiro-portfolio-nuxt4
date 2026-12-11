@@ -38,6 +38,5 @@ async function handleLogout() {
       <slot />
     </main>
 
-    <OToast />
   </div>
 </template>
