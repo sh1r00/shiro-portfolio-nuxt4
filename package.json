@@ -1,7 +1,7 @@
 {
   "name": "shiro-portfolio",
   "version": "1.0.0",
-  "description": "shiro, where style meets function \u2014 Nuxt 4 Portfolio",
+  "description": "shiro, where style meets function — Nuxt 4 Portfolio",
   "private": true,
   "type": "module",
   "theme": {
@@ -46,7 +46,8 @@
     "gen:images": "node scripts/gen-images.mjs",
     "fix:headers": "node scripts/fix-headers.mjs",
     "postbuild": "npm run fix:headers && npm run check:headers",
-    "check:headers": "node scripts/check-headers.mjs"
+    "check:headers": "node scripts/check-headers.mjs",
+    "audit:buttons": "node scripts/button-audit.mjs"
   },
   "browserslist": [
     "defaults",
