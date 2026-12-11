@@ -41,31 +41,34 @@ const page = await ctx.newPage()
 await page.goto(url, { waitUntil: 'networkidle', timeout: 60000 })
 await page.waitForTimeout(settle)
 
-// Answer consent if it is up. Ordered from the least-permissive choice that still closes the dialog.
-const consentLabels = [/necessary only/i, /reject all/i, /decline/i, /accept all/i, /^accept$/i, /^ok$/i, /got it/i, /close/i]
-let dismissed = 'no consent dialog found'
-for (const label of consentLabels) {
-  const button = page.getByRole('button', { name: label }).first()
-  if ((await button.count()) === 0) continue
-  try {
-    await button.click({ timeout: 2500 })
-  } catch {
-    continue
+// Dismiss prompt layers, in passes. Declining consent often reveals the NEXT prompt — an "Install the app" card is
+// exactly what a phone-first marketplace shows once the cookie dialog is out of the way — so one pass is not enough.
+const LAYERS = [
+  { why: 'consent', labels: [/necessary only/i, /reject all/i, /decline/i, /accept all/i, /^accept$/i] },
+  { why: 'install/promo', labels: [/not now/i, /no,? thanks/i, /^no$/i, /maybe later/i, /^later$/i, /^dismiss$/i, /^close$/i, /got it/i] },
+]
+const dismissed = []
+for (let pass = 0; pass < 3; pass += 1) {
+  let clickedSomething = false
+  for (const layer of LAYERS) {
+    for (const label of layer.labels) {
+      const button = page.getByRole('button', { name: label }).first()
+      if ((await button.count()) === 0) continue
+      try {
+        await button.click({ timeout: 2000 })
+      } catch {
+        continue
+      }
+      await page.waitForTimeout(500)
+      dismissed.push(`${layer.why}: "${label.source}"`)
+      clickedSomething = true
+      break
+    }
+    if (clickedSomething) break
   }
-  // wait for the dialog to actually leave the screen before capturing
-  await page
-    .waitForFunction(
-      (re) => ![...document.querySelectorAll('[role="dialog"], aside, [class*="consent" i]')].some((el) => {
-        const r = el.getBoundingClientRect()
-        return r.width > 200 && r.height > 80 && new RegExp(re, 'i').test(el.textContent || '')
-      }),
-      label.source,
-      { timeout: 5000 },
-    )
-    .catch(() => {})
-  dismissed = `clicked "${label.source}"`
-  break
+  if (!clickedSomething) break
 }
+if (!dismissed.length) dismissed.push('no prompt found')
 
 await page.waitForTimeout(600)
 await page.screenshot({ path: out, type: 'png' })
@@ -73,6 +76,6 @@ const size = await page.evaluate(() => ({ w: innerWidth, h: innerHeight }))
 
 await browser.close()
 console.log(`capture: ${url}`)
-console.log(`  consent: ${dismissed}`)
+console.log(`  dismissed: ${dismissed.join(' → ')}`)
 console.log(`  wrote ${out} at ${size.w}×${size.h}`)
 console.log('  next: npm run gen:images')
