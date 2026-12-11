@@ -59,23 +59,36 @@ for (const t of targets.tiles || []) {
 }
 console.log(`  ${targets.hasCopy ? '✓' : '✗'} copy-link control present`)
 
-// ---------- 2. toast on a failure the user causes ----------
+// ---------- 2. does the toast host actually render a toast? ----------
+// Not via the contact form: its fields are `required`, so the browser blocks an empty submit with its own
+// validation bubble and the handler never runs. Instead push a toast straight into the store and assert the host
+// renders it — that is the thing that was missing (the store was updated, nothing displayed).
 await page.goto(BASE + '/', { waitUntil: 'networkidle' })
-await page.locator('#contact').scrollIntoViewIfNeeded().catch(() => {})
-const submit = page.locator('#contact button[type="submit"], #contact form button').first()
-let toastState = 'no submit control found'
-try {
-  await submit.click({ timeout: 4000 })
-  await page.waitForTimeout(1200)
-  const toasts = await page.locator('[role="status"], [role="alert"]').allTextContents()
-  const visible = await page.locator('[role="status"], [role="alert"]').count()
-  toastState = visible ? `${visible} visible: "${toasts.join(' | ').slice(0, 80)}"` : 'NOTHING VISIBLE'
-  if (!visible) bad += 1
-} catch (e) {
-  toastState = `submit click failed: ${e.message.split('\n')[0].slice(0, 50)}`
-  bad += 1
+let toastState
+const pushed = await page.evaluate(() => {
+  const app = document.querySelector('#__nuxt')?.__vue_app__
+  const pinia = app?.config?.globalProperties?.$pinia
+  const state = pinia?.state?.value
+  const key = state ? Object.keys(state).find((k) => Array.isArray(state[k]?.toasts)) : null
+  if (!key) return { error: 'no toast store found' }
+  state[key].toasts.push({ id: 'audit-probe', message: 'audit probe toast', type: 'error' })
+  return { key }
+})
+await page.waitForTimeout(400)
+if (pushed.error) {
+  toastState = pushed.error
+} else {
+  const host = page.locator('.fixed.bottom-4.right-4')
+  const hostCount = await host.count()
+  const text = (await host.textContent().catch(() => '') || '').trim()
+  toastState = hostCount === 0
+    ? 'no toast host in the DOM'
+    : text.includes('audit probe toast')
+      ? `host rendered the toast (store: ${pushed.key})`
+      : `host present, toast NOT rendered (text: "${text.slice(0, 40)}")`
 }
-console.log(`  ${toastState.startsWith('NOTHING') || toastState.includes('failed') ? '✗' : '✓'} empty-form submit → ${toastState}`)
+if (!toastState.startsWith('host rendered')) bad += 1
+console.log(`  ${toastState.startsWith('host rendered') ? '✓' : '✗'} toast host → ${toastState}`)
 
 await browser.close()
 console.log(bad === 0 ? '\nall share targets and the failure toast check out' : `\n${bad} problem(s) found`)
