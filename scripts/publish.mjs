@@ -79,6 +79,28 @@ async function main() {
   }
 
   const paths = list('--paths')
+
+  // A stray positional argument means a flag's value was split on spaces, so everything after the first
+  // token was silently dropped. That shipped a broken deploy on 10 Dec 2026: `--paths app/ public/img/ …`
+  // staged only `app/`, the components referenced WebP files that were never committed, and every image on
+  // the live homepage 404'd. Refuse rather than guess what was meant.
+  const KNOWN_VALUE_FLAGS = new Set(['--paths', '--message-file', '--probe', '--base', '--only'])
+  const strays = []
+  for (let i = 0; i < argv.length; i += 1) {
+    const token = argv[i]
+    if (token.startsWith('--')) {
+      if (KNOWN_VALUE_FLAGS.has(token)) i += 1 // skip its value
+      continue
+    }
+    strays.push(token)
+  }
+  if (strays.length) {
+    return fail(
+      `unexpected argument(s): ${strays.join(' ')}\n` +
+        `  --paths takes ONE comma-separated list: --paths "a/b,c/d,e/f"\n` +
+        `  (space-separated values are not supported, because the extra tokens are dropped silently)`,
+    )
+  }
   const messageFile = one('--message-file')
   const gates = list('--gates', ['typecheck', 'test:unit', 'build'])
   const probes = list('--probe')
