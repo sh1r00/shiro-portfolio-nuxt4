@@ -45,7 +45,7 @@
     "verify:fleet:deep": "node scripts/verify-fleet.mjs --browser",
     "gen:images": "node scripts/gen-images.mjs",
     "fix:headers": "node scripts/fix-headers.mjs",
-    "postbuild": "npm run fix:headers && npm run check:headers",
+    "postbuild": "npm run fix:headers && npm run check:headers && npm run check:images",
     "check:headers": "node scripts/check-headers.mjs",
     "audit:buttons": "node scripts/button-audit.mjs",
     "audit:share": "node scripts/audit-share.mjs",
@@ -54,7 +54,8 @@
     "audit:nav": "node scripts/audit-nav-overlap.mjs",
     "gen:icons": "node scripts/gen-icons.mjs",
     "audit:pwa": "node scripts/audit-pwa-retired.mjs",
-    "audit:toast": "node scripts/audit-toast-host.mjs"
+    "audit:toast": "node scripts/audit-toast-host.mjs",
+    "check:images": "node scripts/check-images.mjs"
   },
   "browserslist": [
     "defaults",
