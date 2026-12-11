@@ -72,6 +72,20 @@ function fail(msg, detail) {
   return false
 }
 
+/**
+ * A usage error is not a failed command.
+ *
+ * `fail()` ends with "(no output captured — if this was a spawn error, the command could not start)", which is
+ * exactly right when a gate or a `git` call dies silently and nonsense when the problem is that the arguments
+ * were wrong: it reads like a second, unrelated error under the first one.
+ */
+function usage(msg) {
+  log(`\n✗ ${msg}`)
+  log('  run with --help to see the accepted form')
+  exitCode = 1
+  return false
+}
+
 async function main() {
   if (!argv.length || has('--help')) {
     log(HELP)
@@ -95,7 +109,7 @@ async function main() {
     strays.push(token)
   }
   if (strays.length) {
-    return fail(
+    return usage(
       `unexpected argument(s): ${strays.join(' ')}\n` +
         `  --paths takes ONE comma-separated list: --paths "a/b,c/d,e/f"\n` +
         `  (space-separated values are not supported, because the extra tokens are dropped silently)`,
@@ -108,9 +122,9 @@ async function main() {
   const workflow = one('--workflow', 'deploy.yml')
   const dry = has('--dry-run')
 
-  if (!paths.length) return fail('--paths is required (explicit paths; there is no "add everything" mode)')
+  if (!paths.length) return usage('--paths is required (explicit paths; there is no "add everything" mode)')
   const bad = paths.filter((p) => p === '.' || p === ':' || p.includes('*') || p === '-A')
-  if (bad.length) return fail(`refusing glob/all paths: ${bad.join(', ')} — name the files`)
+  if (bad.length) return usage(`refusing glob/all paths: ${bad.join(', ')} — name the files`)
   // A deleted file is a legitimate thing to publish: `git add` records the removal. So a path is only wrong
   // when it is neither on disk nor in the index — which is what the first version got wrong, refusing to
   // publish the very commit that retired four scripts.
@@ -123,15 +137,15 @@ async function main() {
     }
   }
   const missing = paths.filter((p) => !existsSync(resolve(p)) && !tracked(p))
-  if (missing.length) return fail(`these paths are neither on disk nor tracked: ${missing.join(', ')}`)
+  if (missing.length) return usage(`these paths are neither on disk nor tracked: ${missing.join(', ')}`)
 
   let message = ''
   if (messageFile === '-') message = readFileSync(0, 'utf8').trim()
   else if (messageFile) {
-    if (!existsSync(messageFile)) return fail(`message file not found: ${messageFile}`)
+    if (!existsSync(messageFile)) return usage(`message file not found: ${messageFile}`)
     message = readFileSync(messageFile, 'utf8').trim()
   }
-  if (!message) return fail('--message-file is required and must not be empty')
+  if (!message) return usage('--message-file is required and must not be empty')
 
   if (dry) {
     log('DRY RUN — nothing will be changed\n')
