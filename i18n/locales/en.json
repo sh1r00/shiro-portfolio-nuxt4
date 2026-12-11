@@ -121,7 +121,8 @@
     "error": "Something went wrong. Please try again.",
     "phone": "Phone",
     "location": "Location",
-    "mailto_cta": "Email me directly"
+    "mailto_cta": "Email me directly",
+    "missing_fields": "Please fill in your name, email and message."
   },
   "about": {
     "title": "About shiro",

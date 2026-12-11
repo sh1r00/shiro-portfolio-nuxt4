@@ -9,7 +9,12 @@ const error = ref('')
 
 async function handleSubmit() {
   const { name, email, message } = formData.value
-  if (!name || !email || !message) return
+  // This used to return silently: press Send with an empty form and nothing happened at all — no message, no
+  // highlight, no request. A visitor has no way to tell that from a broken button. Say what is missing.
+  if (!name || !email || !message) {
+    toast.error(t('contact.missing_fields'))
+    return
+  }
   submitted.value = false
   sending.value = true
   error.value = ''

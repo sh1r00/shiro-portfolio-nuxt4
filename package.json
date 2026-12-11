@@ -49,7 +49,8 @@
     "check:headers": "node scripts/check-headers.mjs",
     "audit:buttons": "node scripts/button-audit.mjs",
     "audit:share": "node scripts/audit-share.mjs",
-    "audit:share-pages": "node scripts/audit-share-pages.mjs"
+    "audit:share-pages": "node scripts/audit-share-pages.mjs",
+    "audit:share-targets": "node scripts/audit-share-targets.mjs"
   },
   "browserslist": [
     "defaults",

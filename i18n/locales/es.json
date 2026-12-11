@@ -121,7 +121,8 @@
     "error": "Algo salió mal. Inténtalo de nuevo.",
     "phone": "Teléfono",
     "location": "Ubicación",
-    "mailto_cta": "Envíame un correo"
+    "mailto_cta": "Envíame un correo",
+    "missing_fields": "Completa tu nombre, correo y mensaje."
   },
   "about": {
     "title": "Sobre shiro",
