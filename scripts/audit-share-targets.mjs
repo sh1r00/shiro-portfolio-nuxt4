@@ -78,7 +78,9 @@ await page.waitForTimeout(400)
 if (pushed.error) {
   toastState = pushed.error
 } else {
-  const host = page.locator('.fixed.bottom-4.right-4')
+  // `[data-toast-host]` is set by app/plugins/toast-host.client.ts. Keying on the old utility classes meant this
+  // broke silently the moment the host moved into a plugin.
+  const host = page.locator('[data-toast-host]')
   const hostCount = await host.count()
   const text = (await host.textContent().catch(() => '') || '').trim()
   toastState = hostCount === 0
