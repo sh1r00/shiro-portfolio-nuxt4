@@ -105,6 +105,25 @@ portfolio row. Harmless today, but it means the SEED is not a description of pro
 **Needs your call:** drop the self-entry from the SEED (recommended — a portfolio is not a portfolio
 piece, and it keeps the seed honest), or keep it and show the site as a card.
 
+### 12. Three pages ship no `canonical`, and only one ships `hreflang`
+
+Measured against production 2026-12-12. `useLocaleHead({ seo: true })` is called in `app/app.vue`,
+`app/pages/index.vue` and `app/pages/agent-skills.vue`, but the output does not follow:
+
+| Route | `canonical` | `hreflang` |
+|---|---|---|
+| `/agent-skills` | yes | en / es / am / x-default |
+| `/blog` | yes | none |
+| `/hire`, `/case-studies`, `/method` | **none** | **none** |
+
+A global call in `app.vue` is evidently not enough — the page that calls it itself is the page that gets
+the tags. Canonical is the one tag that stops duplicate-content consolidation across
+`workers.dev` / `pages.dev` aliases, so this is a real SEO defect, not cosmetics. `BUILD_PLAN.md` Phase 5
+stays open for the same reason.
+
+**Action:** call `useLocaleHead({ seo: true })` (or an equivalent `useHead` link block) in every page that
+is prerendered or served under a second host, then re-verify the emitted tags rather than the source.
+
 ## Closed — with the evidence
 
 Kept, not deleted: each of these was open once, and the retraction is the useful part.

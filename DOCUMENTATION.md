@@ -198,8 +198,9 @@ binding; Better Auth and Drizzle provide authentication and database access.
 Open work is tracked in **[TODO.md](TODO.md)**, and every entry there is re-derived from the repo or the
 live site rather than remembered. As of the 2026-12-12 sweep it holds: `/es` + `/am` prerendering, two
 pages that still hardcode English chrome, case-study body images (the markdown renderer has no `<img>`
-branch), the three siblings without an analytics beacon, Dice Arena's unconfigured social sign-in, `/hire`
-proof facts, the 14 Dec Netlify credit check, and one row where the seed and production disagree.
+branch), missing `canonical`/`hreflang` on `/hire`, `/case-studies` and `/method`, the three siblings
+without an analytics beacon, Dice Arena's unconfigured social sign-in, `/hire` proof facts, the 14 Dec
+Netlify credit check, and one row where the seed and production disagree.
 
 Resolved items are kept in TODO.md's **Closed — with the evidence** section, not deleted — the stale
 project counts ("16+ / 4 live / 19"), the empty thumbnails, the stale `*.netlify.app` seed URLs, the

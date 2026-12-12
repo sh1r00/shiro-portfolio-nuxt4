@@ -32,14 +32,26 @@
 
 ### Phase 5 — SEO
 - [ ] Add `useLocaleHead({ seo: true })` for per-locale `canonical` + `hreflang`.
+  - **Attempted, not delivered — measured 2026-12-12.** The call exists in `app/app.vue`,
+    `app/pages/index.vue` and `app/pages/agent-skills.vue`, but the emitted HTML only carries
+    `canonical` on `/agent-skills` and `/blog`; `/hire`, `/case-studies` and `/method` have **none**, and
+    `hreflang` appears on `/agent-skills` alone (en/es/am/x-default). A global call is evidently not
+    enough — see the status checkpoint and TODO.md item 12.
 
 ### Phase 6 — Content as data
 - [ ] Extract skills/templates/projects/screenshots arrays into a single content module (or Nuxt Content).
+  - **Partly done.** `app/data/` now holds `case-studies.json` (+ `case-studies/*.md`), `blogPosts.ts`,
+    `agentSkills.json`, `hireProof.ts`, `image-variants.json`, `content.generated.json`. The one array
+    still inline is `OSkillsSection.vue`'s 8 `{ key, icon }` pairs — a presentational map whose labels
+    already come from `skills.*` locale keys, so it is defensible as-is.
 
 ### Phase 7 — Full atom composition (in progress)
 - [x] `MProjectCard` → `AImage` + `ABadge`; `OStatsSection`/`OSkillsSection` → `ACard`;
       `OContactSection`/`OHeroSection`/`OAboutSection` → `AButton`.
 - [ ] Convert headings/paragraphs to `AText` and emoji to `AIcon` (visual-regression risk — do carefully).
+  - **Half done.** Emoji → `AIcon` landed in Phase 10 across `OStatsSection`, `OSkillsSection`,
+    `MProjectCard`, `OFooter`, `ONavbar` and the admin layout. `AText.vue` exists but is imported
+    **nowhere** — the headings/paragraphs half was never started.
 
 ### Phase 8 — Database + admin (libSQL-backed works + footer gear admin) · ✅
 - [x] SSG → SSR (`nuxt build`; `netlify.toml` uses `npm run build`, Nitro `netlify` preset).
@@ -72,3 +84,36 @@
 - `npm run build` — clean SSR output (was `generate`/SSG).
 - Runtime smoke: `node .output/server/index.mjs` → `/api/works`, `/api/admin/session`, login.
 - Flip `[ ]` → `[x]` as each phase lands.
+
+## Status checkpoint — 2026-12-12 (measured, not remembered)
+
+Appended, not rewritten: Phases 1–4 and 8–10 still describe how the repo got here. Two things moved
+underneath them, and three boxes are not what their status implies.
+
+### Host and pipeline drifted from Phases 8 / 10
+
+- **Host is Cloudflare Workers**, not Netlify: `nitro.preset: 'cloudflare_module'`,
+  `wrangler.name: 'shiro-portfolio'`, `assets.html_handling: 'drop-trailing-slash'`. The `netlify.toml`
+  and the "Nitro `netlify` preset" wording in Phase 8 are historical.
+- **Deploys run through `.github/workflows/deploy.yml`**: gates on every push (npm pin, `npm ci`,
+  `typecheck`, `test:unit`, crawl surface, link check), then sync → build → `wrangler deploy` on push to
+  master, then a live verification (routes 200 **and** security headers on the live response) repeated
+  daily at 06:17 UTC. Netlify is no longer in the path.
+- Unchanged in substance: Turso `libsql://` in production, local `file:` in dev; R2 for uploads when
+  `R2_*` is set, local `public/uploads/` otherwise.
+
+### No box flipped — because no box became true
+
+| Box | State | Evidence |
+|---|---|---|
+| Phase 5 canonical + hreflang | **open**, attempted | `useLocaleHead({ seo: true })` is called in `app.vue`, `index.vue`, `agent-skills.vue`, yet live HTML carries `canonical` on `/agent-skills` and `/blog` only — `/hire`, `/case-studies`, `/method` have none, and `hreflang` exists on `/agent-skills` alone (en/es/am/x-default). Tracked as TODO.md item 12. |
+| Phase 6 content as data | **partial** | Data modules exist for case studies, blog, agent skills, hire proof and image variants. `OSkillsSection.vue` still holds 8 `{ key, icon }` pairs inline — labels already come from `skills.*` keys. |
+| Phase 7 headings → `AText` | **not started** | `AText.vue` exists and is imported nowhere; the emoji → `AIcon` half landed in Phase 10. |
+
+### Verified commands at this checkpoint
+
+- `npm run build` → exit 0, **25** prerendered HTML files, `fix-headers` removed **175** duplicate lines,
+  longest header line **1924 / 2000**, `check-images` OK.
+- `npm run test:unit` → **29 / 29** across 5 files.
+- `npm run test:e2e` → exists, but **nothing runs it** — `deploy.yml` has no Playwright step (session
+  ledger #10). Treat e2e as a manual gate until that is wired.
