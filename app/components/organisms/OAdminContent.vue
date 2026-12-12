@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const toast = useToastStore()
+const toast = useToast()
 
 const form = ref({ about_bio: '', contact_email: '', contact_phone: '', contact_location: '' })
 const loading = ref(true)

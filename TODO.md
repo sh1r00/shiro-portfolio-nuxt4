@@ -8,15 +8,36 @@
 
 ## Open
 
-### 1. The `/es` and `/am` routes are not prerendered
+### 1. ~~The `/es` and `/am` routes are not prerendered~~ — CLOSED 2026-12-12
 
-Measured: `nitro.prerender.routes` in `nuxt.config.ts` lists `/agent-skills`, `/blog`, `/case-studies`,
-`/hire`, `/method`, the blog slugs and the work slugs — English only. `/es/**` and `/am/**` still render
-per request.
+Fixed, and it was worth more than the locale variants: **`/` is prerendered too, in all three
+locales** (78 routes, up from 22). `nitro.prerender.routes` is now generated from one `LOCALES` array
+plus one `LOCALISED_ROUTES` list, so a new locale or a new page cannot silently fall back to
+per-request rendering. Measured after the build: `index.html`, `es/index.html` and `am/index.html`
+each ~105 KB with `lang` set correctly and the works grid present.
 
-**Action:** add the locale variants once the English set is proven in production. `/` stays excluded on
-purpose — the works grid is DB-driven (`useWorks()` → `/api/works`), so prerendering it would freeze the
-project list at build time. **Effort:** ~1 h.
+Three defects had to be fixed first, all of them latent because `/` had never been prerendered:
+
+1. **`useWorks()` read the DB through `/api/works`, which has no database during a prerender.** The
+   build runs inside the Cloudflare worker sandbox, where `TURSO_DATABASE_URL` does not exist (the
+   Worker gets secrets from the dashboard, not from the build). At prerender time the grid now reads
+   `app/data/portfolio.snapshot.json` — the file `sync:portfolio` already refreshes before every
+   deploy — and the API stays the source of truth at runtime.
+2. **Two components touched a Pinia store at setup** (`useWorks`, then `OContactSection`), which has
+   no active instance during a prerender: `Cannot read properties of undefined (reading '_s')`, surfacing
+   only as `[500] Server Error`. Fixed as a class, not a site: `app/composables/useToast.ts` resolves
+   the store lazily, and every `useToastStore()` call site now uses it. **Rule: no component in this
+   repo may touch a Pinia store at setup time.**
+3. **The CSP hit Cloudflare's 2000-character header limit** — 2072 chars at 78 routes, because
+   `hashScripts` hashes the inert per-page JSON payload, so the allowlist grows with page count. The
+   policy now ships as a per-page `<meta http-equiv="Content-Security-Policy">` (`ssg.nitroHeaders:
+   false`), where no length limit applies; hashes are unchanged, `X-Frame-Options: DENY` still covers
+   `frame-ancestors` (which a meta CSP cannot express), and both live checks now assert the policy
+   *enforces* rather than that it arrives as a header.
+
+**Trade-off accepted:** the home grid is frozen at build time, so a project added to the database
+appears on the next release instead of instantly. That is the price of serving a pageview as a static
+asset instead of a Worker invocation — see `docs/cloudflare-compute-budget-2026-12-12.md`, Phase 2.
 
 ### 2. Two pages still hardcode English chrome
 

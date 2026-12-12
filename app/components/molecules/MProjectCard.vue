@@ -19,7 +19,7 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
-const toast = useToastStore()
+const toast = useToast()
 const siteUrl = useRuntimeConfig().public.siteUrl
 
 // Share the project's canonical URL: its case-study page when it has one, else the numeric hop.

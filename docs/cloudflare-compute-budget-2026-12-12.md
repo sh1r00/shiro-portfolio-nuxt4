@@ -98,18 +98,21 @@ all — its live verification moved into a new `live` job that asserts every sit
 - Risk: a fix sits deployed-but-not-live until a tag. Mitigated by the `live` job — drift is
   loud the next morning, not silent.
 
-### Phase 2 — Take the portfolio off per-request SSR (~1–2 h)
+### Phase 2 — Take the portfolio off per-request SSR — **DONE 2026-12-12**
 
-Add `/`, `/{es,am}` and the `/{es,am}/**` variants of the already-prerendered English set to
-`nitro.prerender.routes`. This is TODO.md item 1 and BUILD_PLAN Phase 5 in one move.
+`nitro.prerender.routes` is generated from one `LOCALES` array and one `LOCALISED_ROUTES` list, so all
+three locales get the full route set and `/` is included. **78 routes prerendered** (was 22, English
+only). Measured: `index.html`, `es/index.html`, `am/index.html` each ~105 KB, `lang` correct per
+locale, works grid present from the build-time snapshot.
 
-- `/` is currently excluded because the works grid is DB-driven (`useWorks()` → `/api/works`).
-  The deploy job already runs `npm run sync:portfolio` against Turso **before** the build, so a
-  build-time snapshot exists; the grid can be frozen at build time and refreshed on the next
-  deploy. Trade-off: a new project row appears on deploy, not instantly — acceptable once
-  deploys are batched (Phase 1).
-- After this, a visitor pageview is served from Workers Static Assets: **zero Worker CPU**.
-  Only `/api/*` and `/admin` still invoke the Worker.
+Three defects surfaced and were fixed on the way — all latent because `/` had never been prerendered:
+the DB-backed grid called `/api/works` from inside the worker sandbox (no `TURSO_DATABASE_URL` there),
+two components touched a Pinia store at setup (no active instance → `[500] Server Error`), and the CSP
+hash allowlist outgrew Cloudflare's 2000-character `_headers` line at 78 routes (2072). Details and the
+class-level fixes are in `TODO.md` item 1.
+
+After this, a visitor pageview is served from Workers Static Assets: **zero Worker CPU**. Only
+`/api/*` and `/admin` still invoke the Worker.
 
 ### Phase 3 — Fix yieldgrid's per-invocation CPU — **root cause measured; patch blocked on the source**
 

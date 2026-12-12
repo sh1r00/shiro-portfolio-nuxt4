@@ -8,7 +8,7 @@ const showForm = ref(false)
 const saving = ref(false)
 const form = reactive({ title: '', url: '', thumbnail: '', kind: 'template' as WorkItem['kind'], sort_order: 0 })
 
-const toast = useToastStore()
+const toast = useToast()
 const uploading = ref(false)
 
 async function handleUpload(e: Event) {

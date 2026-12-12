@@ -2,7 +2,7 @@
 definePageMeta({ layout: 'default' })
 
 const { login } = useAdmin()
-const toast = useToastStore()
+const toast = useToast()
 const router = useRouter()
 const username = ref('')
 const password = ref('')

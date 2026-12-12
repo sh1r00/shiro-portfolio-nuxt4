@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const { t } = useI18n()
-const toast = useToastStore()
+const toast = useToast()
 
 const formData = ref({ name: '', email: '', message: '' })
 const submitted = ref(false)

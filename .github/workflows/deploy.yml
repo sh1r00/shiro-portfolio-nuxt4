@@ -158,10 +158,20 @@ jobs:
             [ "$code" = "200" ] || { echo "::error::$path returned $code"; exit 1; }
           done
           # Security headers must be present on the live response, not just in _headers.
+          #
+          # CSP moved to a per-page <meta http-equiv="Content-Security-Policy"> on 2026-12-12: the
+          # hash allowlist grows with every prerendered page, and at 78 routes the _headers copy hit
+          # Cloudflare's 2000-character line limit (2072). So this asserts that the policy ENFORCES
+          # somewhere a browser will read it, rather than that it arrives as a header — the weaker
+          # claim would pass while the site shipped with no policy at all.
           headers=$(curl -sI --max-time 30 "$base/")
-          for h in content-security-policy strict-transport-security x-frame-options; do
+          for h in strict-transport-security x-frame-options; do
             echo "$headers" | grep -qi "^$h:" || { echo "::error::missing $h"; exit 1; }
           done
+          if ! curl -s --max-time 30 "$base/" | grep -qi 'http-equiv="Content-Security-Policy"'; then
+            echo "$headers" | grep -qi "^content-security-policy:" \
+              || { echo "::error::no Content-Security-Policy in the document or the response headers"; exit 1; }
+          fi
 
   # The daily run used to redeploy, which meant thirty builds a month on the free tier whether or not
   # anything had changed. This job keeps the half of that run which actually has value — proving that
@@ -199,7 +209,14 @@ jobs:
       - name: Security headers are on the live response
         run: |
           set -eu
-          headers=$(curl -sI --max-time 30 "${{ vars.NUXT_PUBLIC_SITE_URL }}/")
-          for h in content-security-policy strict-transport-security x-frame-options; do
+          base="${{ vars.NUXT_PUBLIC_SITE_URL }}"
+          headers=$(curl -sI --max-time 30 "$base/")
+          for h in strict-transport-security x-frame-options; do
             echo "$headers" | grep -qi "^$h:" || { echo "::error::missing $h"; exit 1; }
           done
+          # Same rule as the deploy job: CSP is enforced from the document's <meta> since the hash
+          # allowlist outgrew Cloudflare's 2000-character header line at 78 prerendered routes.
+          if ! curl -s --max-time 30 "$base/" | grep -qi 'http-equiv="Content-Security-Policy"'; then
+            echo "$headers" | grep -qi "^content-security-policy:" \
+              || { echo "::error::no Content-Security-Policy in the document or the response headers"; exit 1; }
+          fi

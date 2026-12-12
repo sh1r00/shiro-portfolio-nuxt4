@@ -12,7 +12,7 @@ export interface Inquiry {
 // signed session cookie is sent; CSRF is covered by the SameSite=lax cookie (single-user
 // admin) — nuxt-security's xssValidator/csrf are disabled to avoid POST-body breakage.
 export function useAdmin() {
-  const toast = useToastStore()
+  const toast = useToast()
   const items = ref<WorkItem[]>([])
   const inquiries = ref<Inquiry[]>([])
   const loading = ref(false)
