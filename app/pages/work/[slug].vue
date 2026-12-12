@@ -113,7 +113,8 @@ function goBack() {
     </header>
 
     <!-- Bodies are authored in English only. Marked so a screen reader stops reading them with the
-         page's locale phonetics; see TODO.md #4 for translating the chrome. -->
+         page's locale phonetics; the chrome translation (this file's "CASE STUDY" kicker included) is
+         TODO.md item 2, because the i18n lockstep test cannot see a hardcoded English string. -->
     <section v-if="bodyHtml" class="cs-section cs-body" lang="en" v-html="bodyHtml"></section>
 
     <p class="cs-section text-sm text-[var(--md-sys-color-on-surface-variant)]">

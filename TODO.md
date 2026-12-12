@@ -1,240 +1,163 @@
-# TODO — spoofed / placeholder / conflicting data
+# TODO — verified open work
 
-> Living list of every number, screenshot, and DB record that is not yet backed by a
-> verified source of truth. Anything here is either (a) placeholder content that must
-> be replaced with real data, or (b) a known inconsistency between the code, the seed,
-> and the production Turso database.
+> **Rule for this file:** nothing stays here on memory. Every entry was re-derived from the repository
+> or the live site on the date shown, and anything resolved moves to **Closed — with the evidence**
+> instead of being deleted. A stale TODO causes a re-audit; a deleted one causes a re-investigation.
+>
+> Last full sweep: **2026-12-12** (repo at `987eed9`, production `shiro-portfolio.rasisg.workers.dev`).
 
-## 1. Conflicting project counts (highest priority)
+## Open
 
-The site reports the project count in several places, and the numbers do **not** agree
-with each other or with the code's own source of truth (`server/utils/database-init.ts`
-SEED, which now contains **8 live + 12 templates = 20**). Reported on the deployed site:
+### 1. The `/es` and `/am` routes are not prerendered
 
-| Where | Reported value | Source of truth in code |
-|---|---|---|
-| `<meta>` / head description | "16+" projects | dynamic — `OStatsSection`/`OAboutSection` compute from `/api/works` |
-| Stats strip (`OStatsSection`) | "16+ / 4 live" | now dynamic: `live + templates`, `templates`, `live`, `3` languages |
-| Skills / somewhere | "19 projects" | no hardcoded number in code today |
-| About (`OAboutSection`) | "19" projects | now dynamic: `live + templates` |
-| Works grid | 7 live projects shown | SEED has 8 `kind: 'live'`; 7 of them have case studies |
+Measured: `nitro.prerender.routes` in `nuxt.config.ts` lists `/agent-skills`, `/blog`, `/case-studies`,
+`/hire`, `/method`, the blog slugs and the work slugs — English only. `/es/**` and `/am/**` still render
+per request.
 
-The code is already **dynamic** (counts are computed from `/api/works`, which reads
-`portfolio_items`), so after a fresh seed the strip will read **20 / 12 / 8 / 3**.
-The stale "16+ / 4 / 19" figures live in the **production Turso database**, which has
-drifted from the seed and which this task did **not** touch.
+**Action:** add the locale variants once the English set is proven in production. `/` stays excluded on
+purpose — the works grid is DB-driven (`useWorks()` → `/api/works`), so prerendering it would freeze the
+project list at build time. **Effort:** ~1 h.
 
-**Action:** reconcile the production `portfolio_items` table against the SEED (or
-accept the dynamic counts and stop advertising hardcoded numbers in meta/copy), then
-delete every hardcoded count so the only number shown is the computed one.
+### 2. Two pages still hardcode English chrome
 
-## 2. Placeholder / broken thumbnails
+Measured 2026-12-12: the `/blog` chrome is clean, but two other pages were missed by the i18n pass —
 
-Fixed in code (seed now references real assets) but **not yet reflected in production DB**:
+- `app/pages/work/[slug].vue:105` → `<p class="cs-kicker">CASE STUDY</p>`
+- `app/pages/case-studies/index.vue:27` → `Read the case study ↗`
 
-- `server/utils/database-init.ts` SEED had **12 empty `thumbnail` strings**. They now
-  reference the real 1280×800 PNGs in `public/img/` (see the diff). These only take
-  effect on a **fresh database init** — the existing production DB still has empty/stale
-  thumbnails until re-seeded or updated via `scripts/update-*.mjs`.
-- `SH1R00 Portfolio` had no image; added a branded **SVG preview card** at
-  `public/img/shiro-portfolio.svg` (project name + host + tagline + monogram — no fake stats).
-- `Yack-Shack` still references an **external** URL
-  (`https://yack-shack.pages.dev/icons/yak-banner.svg`). It is a remote dependency that
-  will break if that host changes path. **Consider vendoring a local copy** into
-  `public/img/` and pointing the seed at it.
-- **Stale seed URLs**: many `portfolio_items.url` values are old `*.netlify.app` URLs,
-  while `app/data/caseStudies.ts` and `scripts/capture-*.mjs` use the current
-  `*.pages.dev` / `*.workers.dev` / `*.vercel.app` / `*.onrender.com` URLs (e.g.
-  `shop-tulu.netlify.app` vs `shop-tulu.pages.dev`, `marketing-campaign-gen.netlify.app`
-  vs `marketing-gen.pages.dev`). **Action:** determine the canonical host for each project
-  and align the seed, case studies, and capture scripts to it.
+Neither string has a locale key. The `i18n-lockstep` unit test only compares en/es/am against each other,
+so it structurally cannot catch hardcoded English in a component.
 
-## 3. Case-study vs works-grid mismatches
+**Action:** add the keys to all three locale files in one change (the lockstep rule).
 
-- `app/data/caseStudies.ts` has **7** case studies, all "live" projects.
-- The SEED has **8** `kind: 'live'` entries. The extra two are `SH1R00 Portfolio`
-  (the site itself — fine) and `Yack-Shack` (no case study).
-- `Dice Arena` is a case study **and** is shown via `MProjectSpotlight` (deployment
-  case study), but it is **not** in the `portfolio_items` seed — it appears in the
-  spotlight only. Decide whether Dice Arena belongs in the works grid as a regular card.
+### 3. Case-study bodies cannot contain images
 
-## 4. Blog chrome is hardcoded English
+Measured: `app/utils/renderMarkdown.ts` has no `![alt](path)` branch — it handles headings, paragraphs,
+code, bold, links and lists only. The long-form bodies therefore carry no image markdown, or they would
+emit broken `<img>` references.
 
-`app/pages/blog/[slug].vue` and `app/pages/blog/index.vue` contain hardcoded English UI
-strings ("CASE STUDY", "Weaknesses", "Fixes", "Lessons", "More case studies", "Not found",
-"Read the case study", "← Back to works"). This violates the i18n-lockstep convention
-(never hardcode English). The case-study **bodies** are long-form English content (fine),
-but the page **chrome** should move to `i18n/locales/{en,es,am}.json`. The `i18n-lockstep`
-unit test only checks the three locale files against each other, so it will not catch
-hardcoded strings in components.
+**Action:** extend the renderer with an `<img>` branch, then add real `public/img/*` paths.
 
-## 5. Case-study bodies contain no images (by design)
+### 4. Three sibling sites have no analytics beacon
 
-`app/utils/renderMarkdown.ts` does not render `![alt](path)` image syntax (it only
-handles headings, paragraphs, code, bold, links, and lists). The long-form bodies
-therefore contain **no** image markdown to avoid broken `<img>` references. If images
-are wanted in the bodies, extend the renderer with an `<img>` branch first, then add
-real `public/img/*.png` paths.
+Measured in the estate sweep: `useAnalyticsBeacon` + `analytics-beacon.client.ts` exist in **6** repos
+(betting-system, credit-wizard, dice-arena-prototype, marketing-gen, meti-site, trades-app/frontend).
+Absent in **Shop-Tulu, twitch-like-clone, Yack-Shack**.
 
-## 6. Notify-me capture on /agent-skills (blocked on payments)
+**Action:** ship the composable + one plugin line to those three. **Awaiting your go** — the ledger's #6.
 
-The pack CTA currently composes a mailto ("Email me about this pack"). When the Agensi listing — or
-any real checkout — goes live, replace it with a **notify-me field** that stores an address. That
-needs two things that do not exist yet:
+### 5. `ANALYTICS_BEACON_ORIGINS` must list every reporting host
 
-- a real `marketplaceUrl` in `app/data/agentSkills.json` (it is `"#"` today; the card renders a
-  mailto while it stays that way), and
-- somewhere to keep addresses: a Nitro route + KV/D1, or an existing form service. Not built, because
-  an address with nowhere to go is worse than asking for an email.
+The beacon endpoint fails closed (503) when the allowlist is empty, and the allowlist is a Worker secret
+the repository cannot read. Adding a client without adding its origin produces silence, not an error.
 
-Decided 2026-12-07: enquiry form ships now as mailto-compose to joedoe98210@gmail.com; notify-me waits
-for payments.
+**Action:** once item 4 lands, verify each reporting host is in the secret, then prove one beacon returns
+**204** from production and writes a row.
 
-## 7. Prerender the locale variants
+### 6. `/admin` per-site detail cannot show referrers or countries for beacon sites
 
-T8 prerenders English only (`/agent-skills`, `/blog`, 7 posts). `/es/**` and `/am/**` still render per
-request. Add them once the English set is proven in production, and revisit `/` — it is excluded
-because the works grid is DB-driven (`useWorks()` → `useFetch('/api/works')`), so prerendering it
-would freeze the project list at build time.
+Only the server-to-server ingest carries them; the beacon payload is `{ path }` by design (no cookies, no
+IP, no visitor id). Cosmetic for now — `visitors` stays 0 rather than becoming an invented number.
 
-## 7. ~~/agent-skills does not prerender~~ — RESOLVED 2026-12-08
+**Action:** add a referrer/country field to the beacon payload before promising those columns.
 
-Was: 500 inside the cloudflare_module prerenderer, fine at runtime and under node-server. `negotiate`
-(disable CSP script hashing) had already been ruled out.
+### 7. `/agent-skills` notify-me is blocked on payments
 
-**Cause.** Bisected in three builds. Stubbing the template fixed it, so the script was innocent. Rendering
-only `<MAgentSkillCard>` reproduced it, so the card was the culprit. Replacing its `useShare()` call fixed
-it. `useShare()` instantiated the toast Pinia store at *setup*, and `/agent-skills` was the only prerendered
-route that touched a store — fine at runtime, fatal during prerender under this preset.
+Measured: `app/data/agentSkills.json` still has `"marketplaceUrl": "#"`, and there is nowhere to store an
+address (no Nitro route + KV/D1). Decided 2026-12-07: the enquiry CTA ships as a mailto to
+joedoe98210@gmail.com; notify-me waits for a real checkout. Still the right call — an address with nowhere
+to go is worse than asking for an email.
 
-**Fix.** The store is now resolved inside `share()` instead of at setup. It is only ever needed on a click,
-which never happens while rendering, so nothing is lost. `/agent-skills` is back in `prerender.routes` and
-the build is 25 routes.
+### 8. Dice Arena social sign-in is unconfigured in production
 
-**Transferable lesson.** "Works at runtime, fails only when prerendered" points at setup-time side effects,
-not at the page's data. Bisect the template before the script: a 12,000-byte page stubbed to `<div>` is a
-cheaper test than reading every import.
+Measured 2026-12-12: `GET https://sh1r00-dice-arena.rasisg.workers.dev/api/auth/providers` →
+`{"providers":[]}`, HTTP 200. The code supports Google and Discord; the Worker holds only
+`BETTER_AUTH_SECRET`. Pre-existing, not introduced by the 2026-12-08 redeploy.
 
-## 8. Dice Arena: social sign-in unconfigured in production
+**Blocked on:** Google/Discord client IDs + secrets — only you can create them. Ledger #7.
 
-`/api/auth/providers` returns an empty list and the Worker holds only `BETTER_AUTH_SECRET`. The code
-supports Google and Discord; the deployment has neither `*_CLIENT_ID`/`*_CLIENT_SECRET` set. Pre-existing,
-not introduced by the 2026-12-08 redeploy.
+### 9. `/hire` is thinner than it reads
 
-## 9. Deployment drift (all projects)
+Measured: the page is `OHireHero` + `OHireProof` + `OHireFacts`. The four proof metrics exist and are
+defensible, but they carry **no measurement date**; there is **no** collaborators block and **no** client
+quotes — those were never built. They are features needing facts, not thin copy to pad.
 
-Dice Arena was live on a build eleven days older than its repository: a finished CSP, HSTS header and
-sitemap existed in code and had never shipped. Nothing errored. A deploy-on-push step per project would
-make "what is live" and "what is in main" impossible to diverge.
+**Blocked on:** the facts themselves — dated measurements, names/roles of people who agreed to be
+mentioned, and two real quotes with attribution and permission. Anything invented here is exactly what the
+case studies were rewritten to stop making. Ledger #7.
 
-## 10. `_headers` has a 2000-character ceiling — SOLVED, with a gate
+### 10. Netlify credits — re-check 14 Dec 2026
 
-Cloudflare rejects any line in the generated `_headers` file over 2000 characters, and nuxt-security writes
-one CSP line per prerendered page containing a hash for every inline script. At 22 prerendered pages that
-line reached **2005** and the deploy failed with `code: 100324`.
+Free tier meters **credits**, not bandwidth: 15 per production deploy, 20 per GB, 2 per 10,000 requests.
+After deleting 30 sites (36 → 6), the remaining six sat at **150 / 300** with the cycle ending 21 Dec.
+Baseline present: `../.analytics-backups/netlify-credits-baseline-20261210.json` (609 bytes).
 
-Two rounds of work, 11 Dec 2026:
+**Action on 14 Dec:** compare the counter against the baseline. If it is climbing with no deploys, the
+drain is web requests and the six move to Cloudflare (unlimited bandwidth and requests on the free tier).
+Ledger #8.
 
-1. **The real cause was duplication.** `_headers` carried a global `/*` block with seven security headers and
-   repeated all seven in all 25 per-route blocks. Cloudflare merges them with a comma, and
-   `strict-transport-security: max-age=…; includeSubDomains, max-age=…; includeSubDomains` is a value a browser
-   may reject outright — HSTS was silently at risk on every prerendered page. `scripts/fix-headers.mjs` (a
-   `postbuild` step) now dedupes each route block against the global one and leaves the per-page CSP hash list
-   alone, because those hashes genuinely differ per page. 175 duplicated lines removed.
-2. **Restored `frame-ancestors 'none'`**, which an earlier pass had traded away for headroom: the CSP now says
-   `'none'` and `X-Frame-Options: DENY` on both the SSR homepage and prerendered pages.
+### 11. Seed and production disagree by exactly one row
 
-**The budget is now enforced, not remembered.** `scripts/check-headers.mjs` runs in the same `postbuild` and
-fails the build on: a header duplicated inside a block, a global header repeated in a route block, any line over
-2000 characters, an orphan route line, or a missing `/*` block. Current worst page: **1924 / 2000**.
+Measured 2026-12-12: `server/utils/database-init.ts` SEED holds **9** `kind: 'live'` rows, including
+**SH1R00 Portfolio**; the live `/api/works` returns **8 live + 1 upcoming + 12 templates = 21**, with no
+portfolio row. Harmless today, but it means the SEED is not a description of production.
 
-If it bites again the escape is to serve HTML through the Worker (`assets.run_worker_first`) so the CSP uses a
-runtime nonce and no hash list is needed. Note: `https:` must stay in font-src/style-src — the site loads Google
-Fonts; removing it broke Inter and Material Symbols in production.
+**Needs your call:** drop the self-entry from the SEED (recommended — a portfolio is not a portfolio
+piece, and it keeps the seed honest), or keep it and show the site as a card.
 
+## Closed — with the evidence
 
-## 11. Federated analytics: every live site reports into the portfolio
+Kept, not deleted: each of these was open once, and the retraction is the useful part.
 
-The portfolio collects and displays its own analytics in `/admin`. Sibling sites feed the same dashboard, so
-one screen answers "how is the estate doing".
+### ~§1 Conflicting project counts — closed, never was a code defect
 
-**Decided (2026-12-08):** retention is indefinite until deleted; a report older than **7 days** is stale;
-sibling sites report **top paths** as well as totals; collection is automatic and always current.
+Grepping `16+` and `19 projects` across `app/`, `i18n/` and `nuxt.config.ts` returns nothing in code — the
+figures existed only in this file and `DOCUMENTATION.md`. The counts are computed, not asserted:
+`OStatsSection` renders `live.length + templates.length` from `useWorks()`. Live payload is
+8 live + 1 upcoming + 12 templates, so the strip reads **21 / 12 / 8 / 3**. Both documents corrected
+2026-12-12.
 
-**How it works now — beacons, not a midnight job.** The original plan was a nightly push: each sibling
-summarises its own day at midnight and posts a total. That needs a server, a database and a scheduler on every
-sibling, and three of them are static generations with none of the three. So the running total is collected
-continuously instead: one beacon per pageview, incremented into the day's row. At midnight there is nothing to
-run, because the total is already current.
+### ~§2 Placeholder / broken thumbnails — closed
 
-- `POST /api/analytics/beacon` — body `{ path }`; the site is identified by its **Origin header**, never by the
-  payload. Allowlist configured as `ANALYTICS_BEACON_ORIGINS="host,host"`; fails closed (503) with none.
-  Query strings are stripped before storage, because they carry tokens. No cookies, no IP, no visitor id —
-  `visitors` stays 0 for beacon sites rather than becoming an invented number.
-- `POST /api/analytics/ingest` — the server-to-server daily summary, still supported for sites that do have a
-  scheduler. Key-bound to the reporting host, `ANALYTICS_INGEST_KEYS="host:key,host:key"`.
-- Storage: `analytics_site_reports` (day totals) + `analytics_site_paths` (one row per path per day, so the
-  increment is an upsert rather than a read-modify-write on a JSON column).
-- `/admin` merges both sources and marks a site stale past 7 days.
+All 21 live rows return a non-empty `/img/...` thumbnail; **zero** `*.netlify.app` URLs remain (canonical
+`pages.dev` / `workers.dev` / `vercel.app` / `onrender.com`); the Yack-Shack banner is vendored locally at
+`/img/yak-banner.svg`. Verified against production, not the seed, 2026-12-12.
 
-**Proved locally, not assumed:** allowed origin → 204; foreign origin → 403; no origin → 400; repeated hits
-increment rather than duplicating; `/loans?utm_source=x` stored as `/loans`. Rows verified in Turso
-(3 pageviews, `/loans`=2, `/`=1) then deleted, because a probe is not traffic.
+### ~§3 Case-study vs works-grid mismatch — closed
 
-**Still to do:**
-1. Ship the four-line client beacon to each sibling (a `useAnalyticsBeacon()` composable + one plugin line).
-2. Add the sibling hosts to `ANALYTICS_BEACON_ORIGINS` on the Worker once the client exists.
-3. Per-site detail in `/admin` currently shows paths; referrers/countries need a beacon field before they can
-   be shown for beacon sites (they are only available from server-to-server ingest).
+**8** case studies on disk, **8** live rows in production: a clean 1:1. `MProjectSpotlight` no longer exists
+in the repository, and Dice Arena is an ordinary card (id 24, `/img/dice-arena.png`), so the old "spotlight
+only, not in the grid" ambiguity is gone.
 
-## 12. Deployment drift — RESOLVED 2026-12-11
+### ~§4 Blog chrome hardcoded — resolved for `/blog`; the defect had moved
 
-`.github/workflows/deploy.yml` runs the gates on every push, deploys on push to master, verifies the live site
-afterwards (routes return 200 **and** the security headers are on the live response), and repeats the
-verification daily at 06:17 UTC so "it was deployed" is asserted rather than remembered.
+No hardcoded chrome strings remain under `app/pages/blog/`. The same class of defect survived on two other
+pages, and is now item **2** above rather than a closed line.
 
-The secrets and variables below all exist now: every publish on 11 Dec 2026 went through this pipeline, CI is
-green (`295c536 success`), and the live site serves the current commit. Kept here as the record of what the
-pipeline needs, and as the checklist if the account is ever rebuilt.
+### ~§5 / ~§7 `/agent-skills` prerender 500 — resolved 2026-12-08
 
-**Secrets** (Settings → Secrets and variables → Actions)
-- `CLOUDFLARE_API_TOKEN` — Workers edit permission for this account
-- `CLOUDFLARE_ACCOUNT_ID`
-- `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` — needed by `sync:portfolio`
+Cause: `useShare()` instantiated the toast Pinia store at *setup*, and `/agent-skills` was the only
+prerendered route that touched a store — fine at runtime, fatal under `cloudflare_module`. Fix: the store
+resolves inside `share()`, which is only ever needed on a click. Transferable lesson, kept in the
+`nuxt.config.ts` comment: *"works at runtime, fails only when prerendered"* points at setup-time side
+effects — bisect the template before the script.
 
-**Variables**
-- `NUXT_PUBLIC_SITE_URL` — the canonical origin
-- `DEPLOY_ENABLED` — set to `true` to switch deployment on
+### ~§9 Deployment drift — closed by the pipeline
 
-## 13. `/hire`: metrics and collaborators bullets — needs real facts
+`.github/workflows/deploy.yml` runs the gates on every push, deploys on push to master, verifies the live
+site afterwards (routes return 200 **and** the security headers are on the live response), and repeats that
+verification daily at 06:17 UTC. "It was deployed" is now asserted, not remembered.
 
-The `/hire` page makes claims a hiring manager will check. Two blocks are still thin: a short list of measured
-outcomes (with the date each was measured), and who I have worked alongside.
+### ~§10 `_headers` 2000-character ceiling — solved, with a gate
 
-**Blocked on:** the facts themselves — numbers I can defend, and names/roles of collaborators who agreed to be
-mentioned. Anything invented here is exactly the kind of claim the case studies were rewritten to stop making.
+`scripts/fix-headers.mjs` dedupes each route block against the global one (175 duplicated lines removed,
+which also removed a comma-merged HSTS value a browser may reject); `scripts/check-headers.mjs` fails the
+build on a header duplicated inside a block, a global header repeated per route, any line over 2000
+characters, an orphan route line, or a missing `/*` block. Worst page when last measured: **1924 / 2000**.
+Escape hatch if it bites again: serve HTML through the Worker (`assets.run_worker_first`) so the CSP uses a
+runtime nonce and no hash list. `https:` must stay in `font-src` / `style-src` — the site loads Google Fonts.
 
-**When the facts exist:** they go into `hireProof`/content as data (not prose strings), each carrying its
-measurement date, and the measured-figure gate stays green.
+### ~§12 Rebuild checklist — deploy pipeline
 
-## 14. `/hire`: two client quotes — needs real words
-
-Two short quotes from clients, with attribution and permission. Not paraphrased, not invented — the whole value
-of a quote is that it is someone else's sentence.
-
-**Blocked on:** the words and permission from the people themselves.
-
-## 15. Netlify: re-check on 14 Dec 2026
-
-Netlify Free meters **credits**, not bandwidth: 15 per production deploy, 20 per GB, 2 per 10,000 requests.
-After deleting 30 sites (36 → 6) the remaining six were at **150 / 300 credits**, with the cycle ending
-**21 Dec**. Baseline saved at `../.analytics-backups/netlify-credits-baseline-20261210.json`.
-
-**Action on 14 Dec:** compare the credit counter against that baseline. If it is still climbing with no deploys,
-the drain is web requests, and the six sites move to Cloudflare (unlimited bandwidth and requests on the free
-tier).
-
-
-The other projects need the same file with their own build and deploy commands; the verification step is the
-part worth copying verbatim, because it is what caught the CSP that killed hydration and the 307 on every
-prerendered route.
+Secrets: `CLOUDFLARE_API_TOKEN` (Workers edit), `CLOUDFLARE_ACCOUNT_ID`, `TURSO_DATABASE_URL`,
+`TURSO_AUTH_TOKEN`. Variables: `NUXT_PUBLIC_SITE_URL`, `DEPLOY_ENABLED=true`.

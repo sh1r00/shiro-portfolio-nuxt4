@@ -60,7 +60,7 @@ export default defineNuxtConfig({
     //     all. Both are now explicit: `'none'` in the policy, DENY on the header (`xFrameOptions`), which
     //     costs 23 characters here and keeps the second signal honest.
     // Ceiling if pages keep growing: serve HTML through the Worker so the CSP uses a runtime nonce
-    // instead of a growing hash list. See TODO.md.
+    // instead of a growing hash list. See TODO.md, "Closed — with the evidence" (~§10).
     headers: {
       xFrameOptions: 'DENY',
       contentSecurityPolicy: {

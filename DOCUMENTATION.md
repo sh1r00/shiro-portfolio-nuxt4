@@ -195,11 +195,12 @@ binding; Better Auth and Drizzle provide authentication and database access.
 
 ## TODO / Roadmap
 
-Open work and known spoofed/placeholder/conflicting data are tracked in
-**[TODO.md](TODO.md)**. Highlights:
+Open work is tracked in **[TODO.md](TODO.md)**, and every entry there is re-derived from the repo or the
+live site rather than remembered. As of the 2026-12-12 sweep it holds: `/es` + `/am` prerendering, two
+pages that still hardcode English chrome, case-study body images (the markdown renderer has no `<img>`
+branch), the three siblings without an analytics beacon, Dice Arena's unconfigured social sign-in, `/hire`
+proof facts, the 14 Dec Netlify credit check, and one row where the seed and production disagree.
 
-- Reconcile the stale production counts ("16+ / 4 live / 19") against the dynamic,
-  seed-derived counts (now 20 / 8 live / 12 templates).
-- Re-seed or update the production DB so thumbnails and URLs match the current seed/capture scripts.
-- Align stale `*.netlify.app` seed URLs with the canonical `*.pages.dev` / `*.workers.dev` hosts.
-- Move the `/blog` page chrome (hardcoded English) into the i18n locale files.
+Resolved items are kept in TODO.md's **Closed — with the evidence** section, not deleted — the stale
+project counts ("16+ / 4 live / 19"), the empty thumbnails, the stale `*.netlify.app` seed URLs, the
+`/blog` chrome i18n, and the case-study/works-grid mismatch were all measured fixed on 2026-12-12.
