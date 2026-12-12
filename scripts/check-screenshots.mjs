@@ -14,15 +14,14 @@
  */
 import { readFileSync, existsSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { chromium } from 'playwright'
-
+import { launch } from './lib/browser.mjs'
 const ROOT = process.cwd()
 const VIEWPORT = { width: 1280, height: 800 }
 
 const snapshot = JSON.parse(readFileSync(resolve(ROOT, 'app/data/portfolio.snapshot.json'), 'utf8'))
 const live = snapshot.items.filter((i) => i.kind === 'live')
 
-const browser = await chromium.launch({ channel: 'chrome' })
+const browser = await launch({ channel: 'chrome' })
 // Animations wreck an average hash: the same page 10 minutes apart can read as 28 bits different.
 // Reduced motion plus an animation kill-switch makes the comparison about layout and content.
 const context = await browser.newContext({ viewport: VIEWPORT, reducedMotion: 'reduce' })

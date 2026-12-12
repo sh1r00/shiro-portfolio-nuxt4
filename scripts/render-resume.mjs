@@ -16,7 +16,7 @@
  *   RMikael-Resume-2026       email / detailed: 2 pages.
  *   -1page     ATS / job portals: 1 page, no image, no QR — parsers cannot read either.
  */
-import { chromium } from 'playwright'
+import { launch } from './lib/browser.mjs'
 import { existsSync } from 'node:fs'
 
 const DIR = 'D:/Documents/resumes'
@@ -28,7 +28,7 @@ const jobs = [
   ['Resume-TODO.html', 'Resume-TODO.pdf', { top: '16mm', right: '16mm', bottom: '15mm', left: '16mm' }],
 ]
 
-const browser = await chromium.launch({ channel: 'chrome' })
+const browser = await launch({ channel: 'chrome' })
 for (const [src, out, margin] of jobs) {
   const input = `${DIR}/${src}`
   if (!existsSync(input)) {

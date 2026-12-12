@@ -7,15 +7,15 @@
  * worst case (a `navigator.share` that never settles, plus no clipboard) and requires a visible response from
  * each: a panel, a toast, or an inline field. Silence is a failure.
  */
-import { chromium } from 'playwright'
-
+import { errors } from 'playwright'
+import { launch } from './lib/browser.mjs'
 const BASE = process.env.PROBE_URL || 'https://shiro-portfolio.rasisg.workers.dev'
 const PAGES = [
   { path: '/', label: 'homepage cards', selector: '.project-card-share' },
   { path: '/agent-skills', label: 'agent-skill packs', selector: '.pack-share' },
 ]
 
-const browser = await chromium.launch()
+const browser = await launch()
 let failures = 0
 
 for (const target of PAGES) {

@@ -6,7 +6,7 @@
  * YieldGrid card shipped. Detection is objective: a visible fixed/sticky box of real size whose text talks about
  * cookies or consent, before anything is clicked.
  */
-import { chromium } from 'playwright'
+import { launch } from './lib/browser.mjs'
 import { readFileSync } from 'node:fs'
 
 const snapshot = JSON.parse(readFileSync('app/data/portfolio.snapshot.json', 'utf8'))
@@ -14,7 +14,7 @@ const list = Array.isArray(snapshot)
   ? snapshot
   : snapshot.projects || snapshot.works || Object.values(snapshot).find(Array.isArray) || []
 
-const browser = await chromium.launch()
+const browser = await launch()
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } })
 const page = await ctx.newPage()
 

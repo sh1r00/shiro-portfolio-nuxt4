@@ -21,8 +21,8 @@
  * gap is visible without turning the pipeline permanently red — a permanently red pipeline is one people
  * learn to ignore.
  */
-import { chromium } from 'playwright'
-
+import { request } from 'playwright'
+import { launch } from './lib/browser.mjs'
 const COLLECTOR = 'shiro-portfolio.rasisg.workers.dev'
 
 const SITES = [
@@ -98,7 +98,7 @@ if (withBrowser) {
   beacons = new Map()
   // Identified so the collector can drop these visits — the guard must let beacons send to observe them, but
   // its own traffic must never appear as a visitor.
-  const browser = await chromium.launch({
+  const browser = await launch({
     channel: 'chrome',
     args: ['--user-agent=Mozilla/5.0 (compatible; hermes-verify/1.0)'],
   })

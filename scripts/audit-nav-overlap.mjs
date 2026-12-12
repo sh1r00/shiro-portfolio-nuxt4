@@ -12,8 +12,7 @@
  *
  * Usage: node scripts/audit-nav-overlap.mjs [base-url]
  */
-import { chromium } from 'playwright'
-
+import { launch } from './lib/browser.mjs'
 const BASE = (process.argv.slice(2).find((a) => !a.startsWith('-')) || 'https://shiro-portfolio.rasisg.workers.dev').replace(/\/$/, '')
 const VIEWPORTS = [
   { label: 'phone', width: 390, height: 844 },
@@ -25,7 +24,7 @@ const routes = await fetch(`${BASE}/sitemap.xml`)
   .then((xml) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname))
   .then((paths) => ['/', ...new Set(paths)].sort())
 
-const browser = await chromium.launch()
+const browser = await launch()
 const problems = []
 
 for (const vp of VIEWPORTS) {

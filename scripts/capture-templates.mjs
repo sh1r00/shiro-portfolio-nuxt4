@@ -17,7 +17,7 @@ const templates = [
   { slug: 'bike-store', url: 'https://bike-store-dxg.pages.dev' },
 ]
 
-const browser = await chromium.launch({ channel: 'msedge' })
+const browser = await launch({ channel: 'msedge' })
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 })
 
 for (const t of templates) {

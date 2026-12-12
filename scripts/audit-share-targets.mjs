@@ -10,10 +10,9 @@
  *  2. Submitting the contact form with nothing in it surfaces a visible message — the toast host that used to be
  *     missing.
  */
-import { chromium } from 'playwright'
-
+import { launch } from './lib/browser.mjs'
 const BASE = process.env.PROBE_URL || 'https://shiro-portfolio.rasisg.workers.dev'
-const browser = await chromium.launch()
+const browser = await launch()
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } })
 const page = await ctx.newPage()
 

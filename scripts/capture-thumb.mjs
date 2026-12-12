@@ -15,8 +15,7 @@
  *
  * Then regenerate the WebP ladder: npm run gen:images
  */
-import { chromium } from 'playwright'
-
+import { launch } from './lib/browser.mjs'
 const args = process.argv.slice(2)
 const positional = args.filter((a) => !a.startsWith('--'))
 const waitFlag = args.indexOf('--wait')
@@ -28,7 +27,7 @@ if (positional.length < 2) {
 }
 const [url, out] = positional
 
-const browser = await chromium.launch()
+const browser = await launch()
 const ctx = await browser.newContext({
   viewport: { width: 1280, height: 800 },
   deviceScaleFactor: 1,

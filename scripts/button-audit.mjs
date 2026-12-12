@@ -11,7 +11,8 @@
  *
  * Usage: node scripts/button-audit.mjs [url]
  */
-import { chromium, devices } from 'playwright'
+import { devices } from 'playwright'
+import { launch } from './lib/browser.mjs'
 
 const PAGE_URL = argvUrl()
 
@@ -146,7 +147,7 @@ async function audit(page, label, { touch }) {
   }
 }
 
-const browser = await chromium.launch()
+const browser = await launch()
 
 // phone, with touch
 const phone = await browser.newContext({ ...devices['iPhone 13'] })

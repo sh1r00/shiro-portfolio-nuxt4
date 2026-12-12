@@ -158,7 +158,7 @@ async function collectPass(browserRef, url, waitMs) {
 
 try {
   const { chromium } = await import('playwright')
-  browser = await chromium.launch({ channel: 'chrome' })
+  browser = await launch({ channel: 'chrome' })
 
   // Read the browser's own UA once, then append the marker: a realistic UA keeps the sites behaving
   // normally, and the marker keeps the probe out of the analytics.

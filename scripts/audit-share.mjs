@@ -13,10 +13,11 @@
  *
  * Both must leave the page responsive: after the share click, the card link must still open.
  */
-import { chromium, devices } from 'playwright'
+import { devices } from 'playwright'
+import { launch } from './lib/browser.mjs'
 
 const URL = process.env.PROBE_URL || 'https://shiro-portfolio.rasisg.workers.dev/'
-const browser = await chromium.launch()
+const browser = await launch()
 
 async function run(label, contextOptions) {
   const ctx = await browser.newContext(contextOptions)

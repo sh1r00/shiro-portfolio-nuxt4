@@ -12,8 +12,7 @@
  *
  * Usage: node scripts/audit-toast-host.mjs [base-url]
  */
-import { chromium } from 'playwright'
-
+import { launch } from './lib/browser.mjs'
 const BASE = (process.argv.slice(2).find((a) => !a.startsWith('-')) || 'https://shiro-portfolio.rasisg.workers.dev').replace(/\/$/, '')
 const ROUTES = [
   { path: '/', kind: 'homepage (SSR)' },
@@ -23,7 +22,7 @@ const ROUTES = [
   { path: '/blog', kind: 'blog index (prerendered)' },
 ]
 
-const browser = await chromium.launch()
+const browser = await launch()
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } })
 const page = await ctx.newPage()
 let failures = 0

@@ -9,8 +9,8 @@
  * light then dark, and prints JSON. Every count is printed with its denominator: a check that
  * scanned nothing must not look like a pass.
  */
-import { chromium } from 'playwright'
-
+import { errors } from 'playwright'
+import { launch } from './lib/browser.mjs'
 const BASE = (process.env.AUDIT_BASE || 'http://localhost:3211').replace(/\/$/, '')
 const PAGES = ['/', '/agent-skills']
 const VIEWPORTS = [
@@ -114,7 +114,7 @@ const measure = () => {
   return out
 }
 
-const browser = await chromium.launch({ channel: 'chrome' })
+const browser = await launch({ channel: 'chrome' })
 const results = []
 for (const path of PAGES) {
   for (const vp of VIEWPORTS) {

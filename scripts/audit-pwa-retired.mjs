@@ -13,10 +13,9 @@
  *
  * Usage: node scripts/audit-pwa-retired.mjs [base-url]
  */
-import { chromium } from 'playwright'
-
+import { launch } from './lib/browser.mjs'
 const BASE = (process.argv.slice(2).find((a) => !a.startsWith('-')) || 'https://shiro-portfolio.rasisg.workers.dev').replace(/\/$/, '')
-const browser = await chromium.launch()
+const browser = await launch()
 let failures = 0
 const say = (ok, msg) => {
   console.log(`  ${ok ? '✓' : '✗'} ${msg}`)

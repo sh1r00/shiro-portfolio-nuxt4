@@ -46,7 +46,7 @@ const projects = studies
 mkdirSync(OUT, { recursive: true })
 
 // Use the system Edge/Chrome (no Playwright browser download needed).
-const browser = await chromium.launch({ channel: 'msedge' })
+const browser = await launch({ channel: 'msedge' })
 
 // Identify the capture as a probe. The portfolio's collector drops beacons whose user-agent carries
 // `hermes-verify`; without it a capture run counts as a visit on all eight sites. Found the hard way: three
