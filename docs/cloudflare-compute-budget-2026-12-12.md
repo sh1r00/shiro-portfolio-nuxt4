@@ -120,28 +120,26 @@ Diagnosed 2026-12-12 against the live site and the account analytics:
 | `curl -I https://yieldgridresearch.com/` → `Cache-Control: no-store` | no cache in the chain may keep a copy; **every visit is a full Worker render** |
 | no `cf-cache-status` header on any of five probes | confirms nothing is being served from the edge cache |
 | TTFB 0.43 – 1.24 s over five runs, median **0.73 s** (case study measured 0.588 s on 10 Dec) | slower than the published number, i.e. drifting the wrong way |
-| `exceededResources` on **1 529 of ~5 053** invocations over two days | ~30 % of renders exceed the Free plan's **10 ms per-invocation cap** |
-| p50 CPU **~28 ms** | ~3× the cap, so this is structural, not a spike |
+| `exceededResources` on **1 355 of 7 652** invocations over three days (17.7 %), **497 of 2 055** in the last day (24.2 %) | ~1 render in 4 is killed instead of served |
 
-Root cause: a data-driven SSR page marked `no-store`. Nothing is cached, so every visitor pays a
-full render that fetches live market prices and builds 138 KB of HTML — at three times the CPU the
-Free plan allows, so roughly one in three attempts is killed instead of served.
+**Correction, made within the hour by our own monitor.** The first version of this section said
+yieldgrid's ~28 ms p50 CPU was "3× the Free plan's 10 ms cap" and that the cap explained the
+failures. The usage probe falsified that on its first run: **shiro-portfolio reports p50 18.2 ms and
+sh1r00-dice-arena 62.2 ms, both with zero `exceededResources`.** A single global 10 ms CPU threshold
+cannot produce that, so the ratio argument was wrong and is withdrawn. What remains certain is the
+status breakdown; what the limit actually *is* (memory on the 128 MB Free ceiling, or one specific
+heavy path) is still unidentified — and identifying it needs the observation data, not more arithmetic.
 
-The fix is already written into the site's own case study as its #1 open item:
+Root cause of the *burn*, which is independent of that: a data-driven SSR page marked `no-store`.
+Nothing is cached, so every visitor pays a full render that fetches live market prices and builds
+138 KB of HTML. The fix is already written into the site's own case study as its #1 open item:
 
 ```http
 Cache-Control: public, max-age=0, s-maxage=30, stale-while-revalidate=120
 ```
 
-Two effects, and they are different: it collapses **invocation count** (a 30-second edge cache
-means repeat visits never reach the Worker, which is the burn) and it fixes the site's worst
-performance metric at the same time.
-
-**Honest caveat:** caching does not reduce the CPU of the invocation that fills the cache. On a
-miss the render still costs ~28 ms against a 10 ms cap, so the fix must be paired with less work
-per render — prerender the shell, move the market fetch to the cron Worker, or drop the
-per-invocation cost below the cap. Caching alone converts "fails a third of the time" into "fails
-a third of the time, less often".
+That collapse in **invocation count** is the burn fix, and it fixes the site's worst performance
+metric at the same time. It is not, on its own, the failure fix: a cache-miss still renders.
 
 **Blocker:** the YieldGrid application source is **not on this machine**. `D:\Documents\Business
 Plans\YieldGrid` holds only the plan, brand concepts and marketing; a bounded search of `D:` for
@@ -158,22 +156,33 @@ cloned or its path supplied.
 Each tranche = one commit series, **one deploy, one probe**. That is the discipline change:
 `1 tranche = 1 deploy`, replacing `1 commit = 1 deploy`.
 
-### Phase 5 — Track it instead of discovering it (~30 min)
+### Phase 5 — Track it instead of discovering it — **DONE 2026-12-12 (usage); quota still needs a scope**
 
-A read-only probe (`scripts/cf-usage.mjs`, already written as a scratch script today) that
-records, per UTC day and per Worker: requests, errors, `exceededResources` count, p50 CPU.
-Written to `.measure/cloudflare-usage.jsonl`, one line per run, appended by a daily cron.
+`scripts/cf-usage.mjs` (`npm run usage:cf`) is the monitor. Read-only: it queries
+`workersInvocationsAdaptive` for requests, errors, the full `status` breakdown and p50/p99 durations
+per Worker, appends one JSON line per run to `.measure/cloudflare-usage.jsonl`, and prints only what
+matters.
 
-Alert only on a threshold, so it is silent when nothing is wrong:
+`npm run usage:cf:quiet` is the watchdog shape — **empty stdout means healthy**, which is what the
+daily cron runs via `~/AppData/Local/hermes/scripts/cf-usage-watchdog.sh`.
 
-- any `exceededResources` > 0 on a Worker that is supposed to be healthy,
-- daily requests > 50 % of the allowance,
-- `clientDisconnected` rate > 5 % (a hint that invocations are being killed by the client
-  because they are too slow).
+Thresholds are deliberately narrow, and built only on signals whose meaning is certain:
 
-**Blocker:** the token at `~/.hermes/.hermese_keys/Cloudflare/Admin/API_token.txt` can read
-GraphQL analytics but not Billing or Workers Builds. To track *quota* rather than *usage*,
-it needs `Account Billing: Read` and `Workers Builds: Read` added.
+| Signal | Level | Why it is trustworthy |
+|---|---|---|
+| `exceededResources` > 0 | **alert** | it is the Worker telling us it died |
+| daily requests > 50 % of 100 000 | **alert** | the one Free allowance that is a plain count |
+| `clientDisconnected` > 5 % | warn | callers giving up before the render finished |
+| p50 > 100 ms on a Worker serving > 500/day | warn | **cost** signal, explicitly not a limit test |
+
+Duration quantiles carry **no threshold**, because the first run of this monitor falsified the
+obvious one (see Phase 3). An alert that always fires is an alert that gets muted.
+
+**Still blocked:** the token at `~/.hermes/.hermese_keys/Cloudflare/Admin/API_token.txt` can read
+GraphQL analytics but returns 403 on `/subscriptions` (plan, included allowances) and
+`/builds/builds` (Workers Builds minutes). The monitor reports those as **`null` with the missing
+scope named** — never as zero, because a zero reads as "fine". Adding `Account Billing: Read` and
+`Workers Builds: Read` to that token is the whole remaining task.
 
 ---
 
@@ -187,9 +196,10 @@ it needs `Account Billing: Read` and `Workers Builds: Read` added.
 
 ## 5. Order of work
 
-1. Phase 1 (30 min) — the only change that reduces burn immediately and can never make the
-   site worse.
-2. Phase 5 (30 min) — so the next session can measure instead of discover.
-3. Phase 3 (30 min + fix) — the only *live defect* here.
-4. Phase 2 (1–2 h) — the structural win, once deploys are quiet.
-5. Phase 4 (2 × ~1 h) — the queue, one deploy each.
+1. ~~Phase 1~~ — **done 2026-12-12** (`e5c1968`, `abb5802`): a commit can no longer build the Worker.
+2. ~~Phase 5~~ — **done 2026-12-12**: `npm run usage:cf`; quota meters still need two token scopes.
+3. **Phase 3** — the only *live defect* here, and its burn half is one header. **Blocked on the
+   YieldGrid source**, which is not on this machine.
+4. **Phase 2** — the structural win, now the top unblocked item: prerender `/`, `/es`, `/am` and the
+   locale variants so a pageview stops costing a Worker invocation.
+5. **Phase 4** — the queue, two tranches, one deploy each.

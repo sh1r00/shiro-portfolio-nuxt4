@@ -55,7 +55,9 @@
     "gen:icons": "node scripts/gen-icons.mjs",
     "audit:pwa": "node scripts/audit-pwa-retired.mjs",
     "audit:toast": "node scripts/audit-toast-host.mjs",
-    "check:images": "node scripts/check-images.mjs"
+    "check:images": "node scripts/check-images.mjs",
+    "usage:cf": "node scripts/cf-usage.mjs",
+    "usage:cf:quiet": "node scripts/cf-usage.mjs --quiet"
   },
   "browserslist": [
     "defaults",
