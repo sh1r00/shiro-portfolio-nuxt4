@@ -8,7 +8,23 @@
 // So: try the bundled browser first (fast, hermetic), then fall back to the system Chrome, then Edge. The audits only
 // need a real engine with layout and JS — any of the three is honest for what they measure.
 
-import { chromium } from 'playwright'
+import { existsSync } from 'node:fs'
+import { resolve } from 'node:path'
+
+// Repo-local browser store, so this project's browsers cannot be pruned by another project's `playwright install`.
+//
+// Playwright keeps its browsers in ONE machine-wide cache unless PLAYWRIGHT_BROWSERS_PATH says otherwise, and
+// `playwright install` garbage-collects builds it considers unused. On 2026-12-11 an install in TradingBot deleted
+// the Chromium build these audits need and all seven went red. A local store makes that impossible: installing
+// elsewhere touches a different directory entirely.
+//
+// Must be set before playwright is imported, hence the dynamic import below (the env is read at module init).
+const localStore = resolve(process.cwd(), '.playwright-browsers')
+if (!process.env.PLAYWRIGHT_BROWSERS_PATH && existsSync(localStore)) {
+  process.env.PLAYWRIGHT_BROWSERS_PATH = localStore
+}
+
+const { chromium } = await import('playwright')
 
 export async function launch(overrides = {}) {
   const attempts = [

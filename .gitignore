@@ -26,3 +26,6 @@ public/uploads/
 
 # measurement artefacts (npm run measure)
 .measure/
+
+# repo-local Playwright browsers (installed with PLAYWRIGHT_BROWSERS_PATH=./.playwright-browsers)
+.playwright-browsers/
