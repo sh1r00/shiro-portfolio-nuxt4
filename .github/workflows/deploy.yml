@@ -5,15 +5,29 @@ name: deploy
 # deployed. Nothing errored — the old build passed, the site loaded, the repo looked healthy. The only
 # thing missing was the act of deploying.
 #
-# Push-to-deploy removes the human step that gets skipped during a busy week, which is exactly the week
-# a security fix is waiting.
+# Push-to-deploy removed that human step — and then over-corrected. Between 2026-12-07 and 12-11 this
+# repository took 106 commits, and every one of them rebuilt and redeployed the Worker on the free
+# Cloudflare tier. The failure mode moved from "never deploys" to "deploys constantly", which is how
+# the build allowance gets spent without anyone noticing.
+#
+# The shape that fixes both, since 2026-12-12:
+#   - every push to master  -> gates only (typecheck, unit, crawl surface, links): no build of the site
+#   - a `v*` tag or a manual run -> build + deploy + verify live
+#   - the daily 06:17 run   -> verification only, so drift is still caught every day at zero build cost
+# A commit is not a release. A release is a tag.
 
 on:
+  # A push to master runs the gates and NOTHING ELSE. It used to deploy, and that policy cost the
+  # Cloudflare allowance: 106 commits in five days (2026-12-07..11) meant up to 106 full
+  # `npm ci` + build + `wrangler deploy` runs on the free tier. A commit is not a release.
   push:
     branches: [master]
+    # A tag IS the release. `git tag v1.2.3 && git push --tags` deploys; nothing else does.
+    tags: ['v*']
   workflow_dispatch:
   # Run on a schedule too: a manual deploy that never happened is invisible, so once a day we assert
-  # that what is live matches the repository rather than assuming it.
+  # that what is live matches the repository rather than assuming it. As of 2026-12-12 this run
+  # VERIFIES ONLY — it no longer redeploys, which was 30 unnecessary builds a month.
   schedule:
     - cron: '17 6 * * *'
 
@@ -68,11 +82,12 @@ jobs:
     name: Build and deploy
     needs: verify
     runs-on: ubuntu-latest
-    # Only deploy from the default branch, and only once the repository variable DEPLOY_ENABLED is
-    # set to 'true'. That switch exists so this workflow can be committed before the credentials are:
-    # without it, every push would show a red X for a missing secret, and a permanently red pipeline
-    # is one people learn to ignore. Add the secrets, set the variable, and the switch turns it live.
-    if: github.ref == 'refs/heads/master' && vars.DEPLOY_ENABLED == 'true'
+    # Two switches, both required. DEPLOY_ENABLED exists so this workflow could be committed before
+    # the credentials were: without it, every push would show a red X for a missing secret, and a
+    # permanently red pipeline is one people learn to ignore. The second is the burn guard added
+    # 2026-12-12 — a release tag or an explicit manual run, never a commit to master. On the free
+    # tier the build allowance is the scarce resource, and `verify` above already runs on every push.
+    if: vars.DEPLOY_ENABLED == 'true' && (startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch')
     environment:
       name: production
       url: https://shiro-portfolio.rasisg.workers.dev
@@ -136,6 +151,47 @@ jobs:
           done
           # Security headers must be present on the live response, not just in _headers.
           headers=$(curl -sI --max-time 30 "$base/")
+          for h in content-security-policy strict-transport-security x-frame-options; do
+            echo "$headers" | grep -qi "^$h:" || { echo "::error::missing $h"; exit 1; }
+          done
+
+  # The daily run used to redeploy, which meant thirty builds a month on the free tier whether or not
+  # anything had changed. This job keeps the half of that run which actually has value — proving that
+  # what is LIVE still matches the repository — at zero build cost. It never deploys, so it can never
+  # be the reason the allowance runs out.
+  live:
+    name: Live parity (no deploy)
+    needs: verify
+    runs-on: ubuntu-latest
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    steps:
+      - name: Every route in the sitemap answers 200
+        run: |
+          set -eu
+          base="${{ vars.NUXT_PUBLIC_SITE_URL }}"
+          for path in / /agent-skills /case-studies /blog /work/shop-tulu /sitemap.xml /robots.txt; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$base$path")
+            echo "$path -> $code"
+            [ "$code" = "200" ] || { echo "::error::$path returned $code"; exit 1; }
+          done
+
+          # Drift detector: a page that exists in the repository but has quietly stopped being served
+          # is the failure this whole workflow was written for. Capped so a broken sitemap cannot turn
+          # into thousands of requests.
+          urls=$(curl -s --max-time 30 "$base/sitemap.xml" | grep -o '<loc>[^<]*</loc>' | sed 's|<loc>||;s|</loc>||' | head -60)
+          [ -n "$urls" ] || { echo "::error::sitemap.xml listed no URLs"; exit 1; }
+          echo "sitemap: $(echo "$urls" | wc -l) URL(s) checked"
+          fail=0
+          for u in $urls; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$u")
+            [ "$code" = "200" ] || { echo "::error::$u returned $code"; fail=1; }
+          done
+          [ "$fail" = "0" ] || exit 1
+
+      - name: Security headers are on the live response
+        run: |
+          set -eu
+          headers=$(curl -sI --max-time 30 "${{ vars.NUXT_PUBLIC_SITE_URL }}/")
           for h in content-security-policy strict-transport-security x-frame-options; do
             echo "$headers" | grep -qi "^$h:" || { echo "::error::missing $h"; exit 1; }
           done

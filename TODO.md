@@ -124,6 +124,26 @@ stays open for the same reason.
 **Action:** call `useLocaleHead({ seo: true })` (or an equivalent `useHead` link block) in every page that
 is prerendered or served under a second host, then re-verify the emitted tags rather than the source.
 
+### 13. `scripts/audit-share.mjs` has no retry
+
+Measured 2026-12-12: no `retry` / `attempt` / sleep logic anywhere in the script, so one slow
+third-party response is reported as a defect. Decided 2026-12-11 (ledger #12): **A — two attempts,
+10 s apart, then fail**. It was absent from this file until today, which is how a decided item stays
+open for a day: checklists drift, decisions do not.
+
+**Action:** wrap the per-target probe in a two-attempt loop with a 10 s gap, and report the attempt
+count in the output so a retried success is visible rather than silent.
+
+### 14. Playwright never runs in CI
+
+Measured 2026-12-12: `.github/workflows/deploy.yml` runs typecheck, unit tests, crawl-surface and link
+checks — `npm run test:e2e` appears nowhere. The e2e suite therefore runs only when someone remembers,
+which is the same class of failure the deploy workflow was written to fix (see ~§9).
+
+**Action:** ~30 min — install browsers, start the `.output` preview, run the suite. The repo already
+keeps its browsers in a repo-local store (`.playwright-browsers`, commit `987eed9`) precisely so a
+runner does not depend on a shared cache.
+
 ## Closed — with the evidence
 
 Kept, not deleted: each of these was open once, and the retraction is the useful part.
@@ -180,3 +200,16 @@ runtime nonce and no hash list. `https:` must stay in `font-src` / `style-src` �
 
 Secrets: `CLOUDFLARE_API_TOKEN` (Workers edit), `CLOUDFLARE_ACCOUNT_ID`, `TURSO_DATABASE_URL`,
 `TURSO_AUTH_TOKEN`. Variables: `NUXT_PUBLIC_SITE_URL`, `DEPLOY_ENABLED=true`.
+
+### ~§13 Deploy-on-every-commit — closed by policy, 2026-12-12
+
+The estate spent its Cloudflare allowance on builds. This repository took **106 commits in five days**
+(2026-12-07..11: 21 / 27 / 10 / 30 / 18) and each push to `master` ran `npm ci` + `npm run build` +
+`wrangler deploy` on the **Free** plan; the daily 06:17 cron redeployed again whether or not anything
+had changed. Push-to-deploy had been introduced to stop an eleven-day drift (~§9) and it over-corrected:
+the failure moved from "never deploys" to "deploys constantly", and nothing measured either.
+
+Now: every push runs the gates only; `deploy` requires a `v*` tag or a manual run; the daily job runs
+the new `live` job, which asserts every URL in the sitemap answers 200 and that the security headers are
+on the live response — the drift guarantee kept, at zero build cost. Release is `git tag v1.2.3 &&
+git push --tags`. Measured context lives in `docs/cloudflare-compute-budget-2026-12-12.md`.
